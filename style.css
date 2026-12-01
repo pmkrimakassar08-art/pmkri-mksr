@@ -924,3 +924,14 @@ details[open] > summary .disclosure-icon::after { visibility: hidden; }
 #beranda .identity-bar .round-arrow {
   border-color: rgba(75, 23, 39, 0.3);
 }
+.site-header .nav-links a,
+.site-header .nav-links a[aria-current="page"],
+#navigasi .nav-links a {
+  color: #A00000;
+  font-weight: 700;
+}
+
+.nav-links a:hover {
+  color: #A00000;
+  font-weight: 700;
+}
