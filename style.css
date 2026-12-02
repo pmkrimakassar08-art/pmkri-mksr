@@ -935,3 +935,23 @@ details[open] > summary .disclosure-icon::after { visibility: hidden; }
   color: #D90000;
   font-weight: 700;
 }
+.nav-links a {
+  color: #ff0000 !important;
+  font-weight: 700;
+}
+
+.nav-links a:hover,
+.nav-links a[aria-current="page"] {
+  color: #d90000 !important;
+  font-weight: 700;
+}
+.nav-links a {
+  color: #ff0000 !important;
+  font-weight: 700;
+}
+
+.nav-links a:hover,
+.nav-links a[aria-current="page"] {
+  color: #d90000 !important;
+  font-weight: 700;
+}
