@@ -1,3 +1,4 @@
+/* PMKRI Makassar | Bagan pengurus v3 */
 @font-face {
   font-family: "DM Sans";
   src: url("assets/dm-sans.woff2") format("woff2");
@@ -72,7 +73,8 @@ address { font-style: normal; }
 
 .container {
   width: min(var(--content-width), calc(100% - var(--gutter) * 2));
-  margin-inline: auto;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .visually-hidden, .skip-link:not(:focus) {
@@ -93,20 +95,6 @@ address { font-style: normal; }
   padding: 8px 15px;
   background: var(--white);
   color: var(--wine);
-}
-
-.site-header .nav-links a,
-.site-header .nav-links a[aria-current="page"] {
-  color: #FFEA00;
-}
-#navigasi .nav-links a {
-  color: #FFFF00; !important;
-}  
-
-}
-
-}
-
 }
 
 .navbar {
@@ -586,47 +574,6 @@ details[open] > summary .disclosure-icon::after { visibility: hidden; }
   color: var(--ink);
 }
 
-.board-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
-
-.board-card {
-  display: grid;
-  min-height: 119px;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 15px;
-  padding: 17px;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--white);
-}
-
-.initials {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 1px solid #decbb5;
-  border-radius: 50%;
-  background: var(--linen);
-  color: var(--wine);
-  font: 400 1.25rem/1 var(--serif);
-}
-
-.board-card p { margin-bottom: 3px; color: var(--gold-ink); font-size: .78rem; font-weight: 700; line-height: 1.35; }
-.board-card h3 { color: var(--wine-dark); font: 400 clamp(1.37rem, 2.1vw, 1.74rem)/1.05 var(--serif); overflow-wrap: anywhere; }
-
-.board-card-lead {
-  min-height: 135px;
-  grid-column: 1 / -1;
-  gap: 20px;
-  padding: clamp(18px, 3vw, 31px);
-  border-color: transparent;
-  background: linear-gradient(108deg, var(--wine-darker), var(--wine));
-}
-
-.board-card-lead .initials { width: 58px; height: 58px; border-color: var(--rule-light); background: #fff6ed14; color: var(--gold); font-size: 1.55rem; }
-.board-card-lead p { color: var(--gold); }
-.board-card-lead h3 { color: var(--white); font-size: clamp(1.93rem, 3.5vw, 2.96rem); }
 .filter-empty { padding: 18px; border: 1px dashed var(--rule-strong); border-radius: 5px; color: var(--muted); }
 
 .contact-layout { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); align-items: start; gap: clamp(20px, 5vw, 65px); }
@@ -699,7 +646,6 @@ details[open] > summary .disclosure-icon::after { visibility: hidden; }
   .navbar { gap: 14px; }
   .nav-links { gap: 2px; }
   .nav-links a { padding-inline: 8px; }
-  .board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .value-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -786,12 +732,9 @@ details[open] > summary .disclosure-icon::after { visibility: hidden; }
   .values-line span + span::before { margin-right: 7px; }
   .section-heading { align-items: start; flex-direction: column; padding-bottom: 18px; margin-bottom: 21px; }
   .tab-list button { padding-inline: 9px; font-size: .87rem; }
-  .timeline, .value-grid, .board-grid, .contact-layout { grid-template-columns: 1fr; }
+  .timeline, .value-grid, .contact-layout { grid-template-columns: 1fr; }
   .program summary { min-height: 65px; }
   .board-filter { width: 100%; }
-  .board-card { min-height: 85px; }
-  .board-card-lead { min-height: 105px; gap: 12px; }
-  .board-card-lead .initials { width: 48px; height: 48px; }
   .footer-motto { width: 100%; padding-left: 49px; }
 }
 
@@ -802,7 +745,6 @@ details[open] > summary .disclosure-icon::after { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-
 #beranda {
   display: flex;
   flex-direction: column;
@@ -815,53 +757,40 @@ details[open] > summary .disclosure-icon::after { visibility: hidden; }
   margin-top: auto;
 }
 
-#daftar-pengurus > .board-card:not(.board-card-lead):nth-child(even)::after {
-  left: auto;
-  right: calc(0px - var(--cabang) - 2px);
+#beranda > .identity-bar {
+  background: transparent;
+  border-top: 0;
+  color: #4b1727;
 }
 
-/* Garis utama di tengah bagan. */
-#daftar-pengurus > .board-card:not(.board-card-lead):nth-child(even)::before {
-  top: calc(0px - var(--jarak-baris) - 2px);
-  bottom: -2px;
-  right: calc(0px - var(--cabang) - 2px);
-  width: 2px;
+#beranda .identity-bar .eyebrow-light,
+#beranda .identity-bar .round-arrow {
+  color: #4b1727;
 }
 
-#daftar-pengurus > .board-card:nth-last-child(2):nth-child(even)::before {
-  bottom: calc(50% - 2px);
+#beranda .identity-bar .identity-values,
+#beranda .identity-bar .round-arrow {
+  border-color: rgba(75, 23, 39, 0.3);
+}
+/* Navigasi di atas latar terang. */
+.site-header { z-index: 20; }
+.site-header .navbar { padding-left: clamp(16px, 3vw, 48px); padding-right: clamp(16px, 3vw, 48px); }
+.site-header .brand > img { width: clamp(54px, 5vw, 72px); height: auto; }
+.site-header .nav-links a,
+html.has-js body > .site-header .nav-links a { color: #941b31; font-weight: 700; }
+.site-header .nav-links a:hover, .site-header .nav-links a[aria-current="page"],
+html.has-js body > .site-header .nav-links a:hover,
+html.has-js body > .site-header .nav-links a[aria-current="page"] {
+  color: #8b142a;
+  background: #f2e3dc;
+}
+html.has-js body > .site-header .nav-toggle { color: #731831; border-color: #c9a17a; }
+@media (max-width: 840px) {
+  html.has-js body > .site-header .nav-content { background: #fffaf4; }
+  .site-header .nav-toggle { z-index: 1; }
+  .site-header .nav-content { left: 0; right: 0; top: 100%; }
 }
 
-/* Di HP, garis utama pindah ke kiri. */
-@media (max-width: 700px) {
-  #daftar-pengurus {
-    --cabang: 16px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  #daftar-pengurus > .board-card:not(.board-card-lead) {
-    margin-left: 26px;
-  }
-
-  #daftar-pengurus > .board-card:not(.board-card-lead):nth-child(n)::after,
-  #daftar-pengurus > .board-card:not(.board-card-lead):nth-child(n)::before {
-    left: calc(0px - var(--cabang) - 2px);
-    right: auto;
-  }
-
-  #daftar-pengurus > .board-card:not(.board-card-lead):nth-child(n)::before {
-    content: "";
-    position: absolute;
-    top: calc(0px - var(--jarak-baris) - 2px);
-    bottom: -2px;
-    width: 2px;
-    background: var(--garis-bagan);
-    pointer-events: none;
-  }
-
-  #daftar-pengurus > .board-card:not(.board-card-lead):last-child::before {
-    bottom: calc(50% - 2px);
-  
 .foto-pengurus {
   width: 100px;
   height: 100px;
@@ -888,8 +817,22 @@ details[open] > summary .disclosure-icon::after { visibility: hidden; }
     height: 95px;
   }
 }
-/* PMKRI Makassar — tempel di akhir style.css.
+
+/* Bagan Pengurus PMKRI Makassar.
    Urutan di HTML: Ketua, Sekretaris Jenderal, Bendahara, lalu 6 presidium. */
+#pengurus > .container {
+  margin-left: auto;
+  margin-right: auto;
+}
+#pengurus.section { padding: clamp(24px, 3vw, 44px) 0 48px; }
+#pengurus .section-heading { align-items: center; margin-bottom: 24px; padding-bottom: 18px; }
+#pengurus .section-heading h2 { font-size: clamp(34px, 4.4vw, 62px); line-height: 1.07; }
+#pengurus .board-filter { padding: 0 14px; }
+#pengurus .board-filter input { min-width: 0; padding-left: 8px; }
+@media (max-width: 760px) {
+  #pengurus .section-heading { flex-direction: column; align-items: flex-start; }
+  #pengurus .board-filter { width: 100%; margin-top: 10px; }
+}
 #daftar-pengurus.board-grid {
   --garis: #af8047;
   --sela: 24px;
@@ -904,7 +847,7 @@ details[open] > summary .disclosure-icon::after { visibility: hidden; }
   align-items: stretch;
   justify-items: center;
   padding: 0;
-  margin: 32px auto 0;
+  margin: 24px auto 0;
   width: 100%;
   max-width: 1440px;
   box-sizing: border-box;
@@ -984,3 +927,253 @@ details[open] > summary .disclosure-icon::after { visibility: hidden; }
   margin: 0 14px 0 0;
   background: #f9edd6;
   color: #701529;
+  border: 2px solid #dbb780;
+  border-radius: 50%;
+  font: 600 18px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: 0;
+}
+#daftar-pengurus > .board-card p {
+  padding: 0;
+  margin: 0 0 5px;
+  font: 700 13px/1.32 Arial, sans-serif;
+  color: #ffe4b3;
+  letter-spacing: .01em;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+#daftar-pengurus > .board-card h3 {
+  padding: 0;
+  margin: 0;
+  font: 600 clamp(18px, 1.5vw, 22px)/1.18 Georgia, "Times New Roman", serif;
+  color: #fffdf8;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+/* Ketua di tengah atas, Sekretaris Jenderal di cabang kanan. */
+#daftar-pengurus.board-grid > .board-card:nth-child(1) {
+  grid-area: 1 / 1 / 2 / -1;
+  width: min(94%, 522px);
+  background: linear-gradient(115deg, #491424, #751c31);
+  padding: 20px 26px;
+}
+#daftar-pengurus > .board-card:nth-child(1) h3 {
+  font-size: clamp(22px, 2vw, 27px);
+}
+#daftar-pengurus > .board-card:nth-child(1) > .initials {
+  width: 58px;
+  height: 58px;
+  font-size: 22px;
+  margin-right: 18px;
+}
+#daftar-pengurus.board-grid > .board-card:nth-child(2) {
+  grid-area: 2 / 3 / 3 / -1;
+  width: min(340px, calc(100% - var(--lengan) - 6px));
+  margin-left: var(--lengan);
+  justify-self: start;
+  min-height: 94px;
+  background: linear-gradient(115deg, #811933, #6a162a);
+}
+#daftar-pengurus.board-grid > .board-card:nth-child(2)::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: auto; right: auto; bottom: auto; left: auto;
+  left: calc(0px - var(--lengan));
+  top: calc(50% - 1px);
+  height: 2px;
+  width: var(--lengan);
+  background: var(--garis);
+  border: 0;
+  transform: none;
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* Dua presidium di baris atas, empat di bawah, Bendahara di tengah. */
+@media (min-width: 1051px) {
+  #daftar-pengurus.board-grid > .board-card:nth-child(4),
+  #daftar-pengurus.board-grid > .board-card:nth-child(5) {
+    --sela: min(12vw, 184px);
+    width: min(68%, 416px);
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(4) {
+    grid-area: 3 / 1 / 4 / 3;
+    justify-self: end;
+    margin-right: calc(var(--sela) / 2);
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(5) {
+    grid-area: 3 / 3 / 4 / 5;
+    justify-self: start;
+    margin-left: calc(var(--sela) / 2);
+  }
+}
+#daftar-pengurus.board-grid > .board-card:nth-child(6) { grid-area: 4 / 1; }
+#daftar-pengurus.board-grid > .board-card:nth-child(7) { grid-area: 4 / 2; }
+#daftar-pengurus.board-grid > .board-card:nth-child(8) { grid-area: 4 / 3; }
+#daftar-pengurus.board-grid > .board-card:nth-child(9) { grid-area: 4 / 4; }
+#daftar-pengurus.board-grid > .board-card:nth-child(3) {
+  grid-area: 5 / 1 / 6 / -1;
+  width: min(86%, 314px);
+  min-height: 90px;
+  background: linear-gradient(115deg, #811933, #6a162a);
+}
+
+/* Sambungan antarkartu mengikuti lebar kolom. */
+#daftar-pengurus.board-grid > .board-card:nth-child(n+4)::before {
+  display: block;
+  content: "";
+  position: absolute;
+  top: auto; right: auto; bottom: auto; left: auto;
+  top: calc(0px - var(--naik));
+  left: calc(50% - 1px);
+  width: calc(100% + var(--sela) + 2px);
+  height: var(--naik);
+  box-sizing: border-box;
+  border: 0;
+  border-left: 2px solid var(--garis);
+  border-top: 2px solid var(--garis);
+  background: none;
+  transform: none;
+  opacity: 1;
+  pointer-events: none;
+}
+#daftar-pengurus.board-grid > .board-card:nth-child(4)::before {
+  border-top-style: dashed;
+}
+#daftar-pengurus.board-grid > .board-card:nth-child(5)::before,
+#daftar-pengurus.board-grid > .board-card:nth-child(9)::before {
+  width: 2px;
+  border-top: 0;
+}
+
+/* Dua kolom untuk tablet dan ponsel. */
+@media (max-width: 1050px) {
+  #daftar-pengurus.board-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(6, auto);
+    max-width: 800px;
+    --lengan: clamp(20px, 5vw, 50px);
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(2) { grid-area: 2 / 2; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(4) { grid-area: 3 / 1; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(5) { grid-area: 3 / 2; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(6) { grid-area: 4 / 1; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(7) { grid-area: 4 / 2; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(8) { grid-area: 5 / 1; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(9) { grid-area: 5 / 2; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(3) { grid-row: 6; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(7)::before {
+    width: 2px;
+    border-top: 0;
+  }
+}
+@media (max-width: 680px), (min-width: 1051px) and (max-width: 1220px) {
+  #daftar-pengurus.board-grid {
+    --sela: 18px;
+    --naik: 19px;
+    row-gap: 38px;
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+2) {
+    padding: 14px 8px;
+    text-align: center;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #daftar-pengurus > .board-card:nth-child(n+2) > div { flex: none; width: 100%; }
+  #daftar-pengurus > .board-card:nth-child(n+2) > .initials {
+    margin: 0 0 8px;
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 680px) {
+  #daftar-pengurus.board-grid { --sela: 16px; margin-top: 22px; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(1) {
+    width: min(96%, 380px);
+    padding: 15px 12px;
+    min-height: 92px;
+  }
+  #daftar-pengurus > .board-card:nth-child(1) > .initials {
+    width: 44px;
+    height: 44px;
+    font-size: 17px;
+    margin-right: 12px;
+  }
+  #daftar-pengurus > .board-card p { font-size: 12px; }
+  #daftar-pengurus > .board-card h3 { font-size: 17px; }
+  #daftar-pengurus > .board-card:nth-child(1) h3 { font-size: 20px; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(3) { width: 68%; }
+}
+
+#daftar-pengurus > .board-card > img.foto-pengurus {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  margin-right: 14px;
+  object-fit: cover;
+}
+@media (max-width: 680px), (min-width: 1051px) and (max-width: 1220px) {
+  #daftar-pengurus > .board-card:nth-child(n+2) > img.foto-pengurus {
+    margin: 0 0 8px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Pada layar laptop, usahakan seluruh bagan terlihat sekaligus. */
+@media (min-width: 1051px) and (max-height: 960px) {
+  #pengurus.section { padding-top: 16px; padding-bottom: 24px; }
+  #pengurus .section-heading { margin-bottom: 16px; padding-bottom: 12px; }
+  #pengurus .section-heading h2 { font-size: clamp(40px, 3.5vw, 52px); }
+  #daftar-pengurus.board-grid {
+    --naik: clamp(14px, 2vh, 20px);
+    row-gap: calc(2 * var(--naik));
+    margin-top: 16px;
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n) {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    min-height: clamp(74px, 10vh, 92px);
+    padding: 11px 14px;
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(1) { padding: 11px 20px; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(1) > .initials { width: 50px; height: 50px; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+2) > div { flex: 1; width: auto; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+2) > .initials {
+    width: 40px; height: 40px; margin: 0 11px 0 0; font-size: 16px;
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+2) > img.foto-pengurus { margin: 0 11px 0 0; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+4) h3 { font-size: clamp(17px, 1.32vw, 20px); }
+}
+@media (min-width: 1051px) and (max-width: 1220px) and (max-height: 960px) {
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+4) { padding: 10px; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+4) p { font-size: 12px; }
+}
+#pengurus .site-footer { margin-top: 36px; padding: 26px 0 17px; }
+#pengurus .brand-footer strong { color: var(--wine); }
+#pengurus .brand-footer small { color: var(--muted); }
+#pengurus .filter-empty { margin-bottom: 30px; }
+
+/* Hasil pencarian ditampilkan tanpa garis atau tempat kosong. */
+#daftar-pengurus.board-grid > .board-card[hidden] { display: none; }
+#daftar-pengurus.board-grid.is-filtered {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 340px));
+  grid-template-rows: none;
+  gap: 24px;
+  justify-content: center;
+}
+#daftar-pengurus.board-grid.is-filtered::before,
+#daftar-pengurus.board-grid.is-filtered > .board-card::before {
+  display: none;
+}
+#daftar-pengurus.board-grid.is-filtered > .board-card:nth-child(n) {
+  grid-area: auto;
+  justify-self: center;
+  margin: 0;
+  width: 98%;
+}

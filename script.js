@@ -332,16 +332,17 @@ renderPage();
 window.addEventListener("hashchange", () => renderPage(true));
 
 const boardSearch = document.getElementById("cari-pengurus");
-const boardCards = [...document.querySelectorAll(".board-card")].map((card) => ({
+const boardGrid = document.getElementById("daftar-pengurus");
+const boardCards = [...document.querySelectorAll("#daftar-pengurus > .board-card")].map((card) => ({
   card,
   text: [...card.querySelectorAll("h3, p")].map((element) => element.textContent).join(" ").toLocaleLowerCase("id"),
 }));
 const emptyBoard = document.querySelector("[data-board-empty]");
 const boardStatus = document.querySelector("[data-board-status]");
 
-if (boardSearch && emptyBoard && boardStatus) {
+if (boardGrid && boardSearch && emptyBoard && boardStatus) {
   document.querySelector("[data-board-filter]").hidden = false;
-  boardSearch.addEventListener("input", () => {
+  const filterBoard = () => {
     const search = boardSearch.value.trim().toLocaleLowerCase("id");
     const words = search.split(/\s+/).filter(Boolean);
     let matches = 0;
@@ -350,9 +351,14 @@ if (boardSearch && emptyBoard && boardStatus) {
       card.hidden = !visible;
       if (visible) matches += 1;
     });
+    boardGrid.classList.toggle("is-filtered", words.length > 0);
+    boardGrid.hidden = matches === 0;
     emptyBoard.hidden = matches > 0;
     boardStatus.textContent = search ? matches + " pengurus ditemukan." : "";
-  });
+  };
+  boardSearch.addEventListener("input", filterBoard);
+  boardSearch.addEventListener("search", filterBoard);
+  filterBoard();
 }
 
 const copyAddress = document.querySelector("[data-copy-address]");
