@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Pasang Foto Pengurus • PMKRI Makassar</title>
+<style>
+:root { color-scheme:light; --merah:#781e33; --tinta:#381b24; --garis-lembut:#e6d7c4; --kertas:#f9f6ef; --pucat:#fffdf9; }
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; color:var(--tinta); background:var(--kertas); font:15px/1.5 "Segoe UI",Arial,sans-serif; }
+[hidden] {display:none!important}
+h1,h2,p { margin:0; }
+button,input {font:inherit}
+button { cursor:pointer; color:inherit; font-weight:600; border:0; padding:0; background:transparent; }
+button:disabled { cursor:default; opacity:.52; }
+:focus-visible { outline:3px solid #b77e31; outline-offset:4px; }
+.wrap {width:min(1216px,calc(100% - clamp(24px,8vw,112px))); margin:0 auto}
+.bar {background:var(--pucat);border-bottom:1px solid var(--garis-lembut);}
+.row {display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap}
+.bar .row {padding:14px 0}
+.brand {display:flex;align-items:center;gap:12px; font-weight:700; font-size:16px; color:var(--merah); line-height:1.24;}
+.brand span {display:block;font:italic 15px Georgia,serif; color:#745748; margin-top:3px}
+.badge { width:42px; height:42px; display:grid;place-items:center; background:#701c31;color:#f8e3bf;border-radius:11px }
+.actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.btn {display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:11px 16px; border-radius:9px; font-size:14px; border:1px solid #ddc8af; background:var(--pucat); color:#6b2633; min-height:44px;line-height:1.3;}
+.btn:hover:not(:disabled) {background:#f4e7da}
+.mainbtn {background:var(--merah);color:white;border-color:var(--merah)}
+.mainbtn:hover:not(:disabled) {background:#581223}
+svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.badge svg {width:26px;height:26px}
+.head { border-bottom:1px solid var(--garis-lembut); padding:26px 0 17px; }
+h1 {font:600 clamp(31px,4vw,46px)/1.15 Georgia,serif;letter-spacing:-.03em}
+h1 em {color:var(--merah);font-weight:400}
+.head p {font-size:15px;color:#674f47;margin-top:6px}
+.tools {display:flex; align-items:center; gap:22px;}
+.count {font-size:14px; font-weight:600;color:var(--merah)}
+.scale {width:118px;height:6px;background:#eaded0;border-radius:6px;margin-top:6px;overflow:hidden}
+#progress {width:0;height:100%;background:#a3783b}
+.toggle {display:inline-flex;gap:7px;align-items:center;cursor:pointer;font-size:14px;}
+.toggle input {accent-color:#781e33; width:17px;height:17px; margin:0;}
+#notice:not(:empty) {margin:16px auto 0; border:1px solid #d7ceb2; padding:12px 15px;background:#fffcf3; color:#532731; font-size:14px; border-radius:8px}
+#notice.fail {background:#ffedeb;color:#7d1723;}
+/* Bagan menggunakan aturan yang sama dengan halaman Pengurus. */
+#daftar-pengurus.board-grid {
+  --garis: #af8047;
+  --sela: 24px;
+  --lengan: clamp(42px, 7vw, 98px);
+  --naik: 24px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(5, auto);
+  gap: 48px 0;
+  align-items: stretch;
+  justify-items: center;
+  padding: 0;
+  margin: 24px auto 0;
+  width: 100%;
+  max-width: 1440px;
+  box-sizing: border-box;
+  background: none;
+  overflow: visible;
+}
+
+/* Garis tengah dari Ketua sampai Bendahara. */
+#daftar-pengurus.board-grid::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: auto; right: auto; bottom: auto; left: auto;
+  top: 12px;
+  bottom: 12px;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: auto;
+  background: var(--garis);
+  border: 0;
+  transform: none;
+  opacity: 1;
+  z-index: -1;
+  pointer-events: none;
+}
+
+#daftar-pengurus.board-grid::after,
+#daftar-pengurus > .board-card::before,
+#daftar-pengurus > .board-card::after {
+  content: none;
+  display: none;
+}
+
+#daftar-pengurus.board-grid > .board-card {
+  position: relative;
+  top: auto; right: auto; bottom: auto; left: auto;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: flex-start;
+  justify-self: center;
+  order: 0;
+  grid-area: auto;
+  box-sizing: border-box;
+  width: calc(100% - var(--sela));
+  min-width: 0;
+  max-width: none;
+  height: auto;
+  min-height: 110px;
+  padding: 18px 16px;
+  margin: 0;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #9d2234, #81192b);
+  color: #fffaf0;
+  box-shadow: 0 0 0 2px #fffaf2, 0 0 0 3px #ddc9ac,
+              0 6px 12px rgba(63, 25, 26, .09);
+  overflow: visible;
+  transform: none;
+  text-align: left;
+  gap: 0;
+}
+
+#daftar-pengurus > .board-card > div {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  text-align: inherit;
+}
+#daftar-pengurus > .board-card > .initials {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin: 0 14px 0 0;
+  background: #f9edd6;
+  color: #701529;
+  border: 2px solid #dbb780;
+  border-radius: 50%;
+  font: 600 18px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: 0;
+}
+#daftar-pengurus > .board-card p {
+  padding: 0;
+  margin: 0 0 5px;
+  font: 700 13px/1.32 Arial, sans-serif;
+  color: #ffe4b3;
+  letter-spacing: .01em;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+#daftar-pengurus > .board-card h3 {
+  padding: 0;
+  margin: 0;
+  font: 600 clamp(18px, 1.5vw, 22px)/1.18 Georgia, "Times New Roman", serif;
+  color: #fffdf8;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+/* Ketua di tengah atas, Sekretaris Jenderal di cabang kanan. */
+#daftar-pengurus.board-grid > .board-card:nth-child(1) {
+  grid-area: 1 / 1 / 2 / -1;
+  width: min(94%, 522px);
+  background: linear-gradient(115deg, #491424, #751c31);
+  padding: 20px 26px;
+}
+#daftar-pengurus > .board-card:nth-child(1) h3 {
+  font-size: clamp(22px, 2vw, 27px);
+}
+#daftar-pengurus > .board-card:nth-child(1) > .initials {
+  width: 58px;
+  height: 58px;
+  font-size: 22px;
+  margin-right: 18px;
+}
+#daftar-pengurus.board-grid > .board-card:nth-child(2) {
+  grid-area: 2 / 3 / 3 / -1;
+  width: min(340px, calc(100% - var(--lengan) - 6px));
+  margin-left: var(--lengan);
+  justify-self: start;
+  min-height: 94px;
+  background: linear-gradient(115deg, #811933, #6a162a);
+}
+#daftar-pengurus.board-grid > .board-card:nth-child(2)::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: auto; right: auto; bottom: auto; left: auto;
+  left: calc(0px - var(--lengan));
+  top: calc(50% - 1px);
+  height: 2px;
+  width: var(--lengan);
+  background: var(--garis);
+  border: 0;
+  transform: none;
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* Dua presidium di baris atas, empat di bawah, Bendahara di tengah. */
+@media (min-width: 1051px) {
+  #daftar-pengurus.board-grid > .board-card:nth-child(4),
+  #daftar-pengurus.board-grid > .board-card:nth-child(5) {
+    --sela: min(12vw, 184px);
+    width: min(68%, 416px);
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(4) {
+    grid-area: 3 / 1 / 4 / 3;
+    justify-self: end;
+    margin-right: calc(var(--sela) / 2);
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(5) {
+    grid-area: 3 / 3 / 4 / 5;
+    justify-self: start;
+    margin-left: calc(var(--sela) / 2);
+  }
+}
+#daftar-pengurus.board-grid > .board-card:nth-child(6) { grid-area: 4 / 1; }
+#daftar-pengurus.board-grid > .board-card:nth-child(7) { grid-area: 4 / 2; }
+#daftar-pengurus.board-grid > .board-card:nth-child(8) { grid-area: 4 / 3; }
+#daftar-pengurus.board-grid > .board-card:nth-child(9) { grid-area: 4 / 4; }
+#daftar-pengurus.board-grid > .board-card:nth-child(3) {
+  grid-area: 5 / 1 / 6 / -1;
+  width: min(86%, 314px);
+  min-height: 90px;
+  background: linear-gradient(115deg, #811933, #6a162a);
+}
+
+/* Sambungan antarkartu mengikuti lebar kolom. */
+#daftar-pengurus.board-grid > .board-card:nth-child(n+4)::before {
+  display: block;
+  content: "";
+  position: absolute;
+  top: auto; right: auto; bottom: auto; left: auto;
+  top: calc(0px - var(--naik));
+  left: calc(50% - 1px);
+  width: calc(100% + var(--sela) + 2px);
+  height: var(--naik);
+  box-sizing: border-box;
+  border: 0;
+  border-left: 2px solid var(--garis);
+  border-top: 2px solid var(--garis);
+  background: none;
+  transform: none;
+  opacity: 1;
+  pointer-events: none;
+}
+#daftar-pengurus.board-grid > .board-card:nth-child(4)::before {
+  border-top-style: dashed;
+}
+#daftar-pengurus.board-grid > .board-card:nth-child(5)::before,
+#daftar-pengurus.board-grid > .board-card:nth-child(9)::before {
+  width: 2px;
+  border-top: 0;
+}
+
+/* Dua kolom untuk tablet dan ponsel. */
+@media (max-width: 1050px) {
+  #daftar-pengurus.board-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(6, auto);
+    max-width: 800px;
+    --lengan: clamp(20px, 5vw, 50px);
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(2) { grid-area: 2 / 2; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(4) { grid-area: 3 / 1; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(5) { grid-area: 3 / 2; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(6) { grid-area: 4 / 1; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(7) { grid-area: 4 / 2; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(8) { grid-area: 5 / 1; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(9) { grid-area: 5 / 2; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(3) { grid-row: 6; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(7)::before {
+    width: 2px;
+    border-top: 0;
+  }
+}
+@media (max-width: 680px), (min-width: 1051px) and (max-width: 1220px) {
+  #daftar-pengurus.board-grid {
+    --sela: 18px;
+    --naik: 19px;
+    row-gap: 38px;
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+2) {
+    padding: 14px 8px;
+    text-align: center;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #daftar-pengurus > .board-card:nth-child(n+2) > div { flex: none; width: 100%; }
+  #daftar-pengurus > .board-card:nth-child(n+2) > .initials {
+    margin: 0 0 8px;
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 680px) {
+  #daftar-pengurus.board-grid { --sela: 16px; margin-top: 22px; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(1) {
+    width: min(96%, 380px);
+    padding: 15px 12px;
+    min-height: 92px;
+  }
+  #daftar-pengurus > .board-card:nth-child(1) > .initials {
+    width: 44px;
+    height: 44px;
+    font-size: 17px;
+    margin-right: 12px;
+  }
+  #daftar-pengurus > .board-card p { font-size: 12px; }
+  #daftar-pengurus > .board-card h3 { font-size: 17px; }
+  #daftar-pengurus > .board-card:nth-child(1) h3 { font-size: 20px; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(3) { width: 68%; }
+}
+
+#daftar-pengurus > .board-card > img.foto-pengurus {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  margin-right: 14px;
+  object-fit: cover;
+}
+@media (max-width: 680px), (min-width: 1051px) and (max-width: 1220px) {
+  #daftar-pengurus > .board-card:nth-child(n+2) > img.foto-pengurus {
+    margin: 0 0 8px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Pada layar laptop, usahakan seluruh bagan terlihat sekaligus. */
+@media (min-width: 1051px) and (max-height: 960px) {
+  #pengurus.section { padding-top: 16px; padding-bottom: 24px; }
+  #pengurus .section-heading { margin-bottom: 16px; padding-bottom: 12px; }
+  #pengurus .section-heading h2 { font-size: clamp(40px, 3.5vw, 52px); }
+  #daftar-pengurus.board-grid {
+    --naik: clamp(14px, 2vh, 20px);
+    row-gap: calc(2 * var(--naik));
+    margin-top: 16px;
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n) {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    min-height: clamp(74px, 10vh, 92px);
+    padding: 11px 14px;
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(1) { padding: 11px 20px; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(1) > .initials { width: 50px; height: 50px; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+2) > div { flex: 1; width: auto; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+2) > .initials {
+    width: 40px; height: 40px; margin: 0 11px 0 0; font-size: 16px;
+  }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+2) > img.foto-pengurus { margin: 0 11px 0 0; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+4) h3 { font-size: clamp(17px, 1.32vw, 20px); }
+}
+@media (min-width: 1051px) and (max-width: 1220px) and (max-height: 960px) {
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+4) { padding: 10px; }
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+4) p { font-size: 12px; }
+}
+#pengurus .site-footer { margin-top: 36px; padding: 26px 0 17px; }
+#pengurus .brand-footer strong { color: var(--wine); }
+#pengurus .brand-footer small { color: var(--muted); }
+#pengurus .filter-empty { margin-bottom: 30px; }
+
+/* Hasil pencarian ditampilkan tanpa garis atau tempat kosong. */
+#daftar-pengurus.board-grid > .board-card[hidden] { display: none; }
+#daftar-pengurus.board-grid.is-filtered {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 340px));
+  grid-template-rows: none;
+  gap: 24px;
+  justify-content: center;
+}
+#daftar-pengurus.board-grid.is-filtered::before,
+#daftar-pengurus.board-grid.is-filtered > .board-card::before {
+  display: none;
+}
+#daftar-pengurus.board-grid.is-filtered > .board-card:nth-child(n) {
+  grid-area: auto;
+  justify-self: center;
+  margin: 0;
+  width: 98%;
+}
+
+/* Potret pengurus PMKRI. Nama lengkap tersedia di sebelah foto. */
+#daftar-pengurus.board-grid > .board-card > img.potret-pmkri {
+  display: block;
+  box-sizing: border-box;
+  width: 64px;
+  height: 76px;
+  flex: none;
+  margin: 0 14px 0 0;
+  object-fit: cover;
+  object-position: center;
+  background: #f9edd6;
+  border: 2px solid #f8e7c7;
+  border-radius: 9px;
+  box-shadow: 0 2px 6px #310d1c30;
+}
+#daftar-pengurus.board-grid > .board-card > img.potret-pmkri + .initials {
+  display: none;
+}
+#daftar-pengurus.board-grid > .board-card > img.potret-pmkri ~ div p {
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255,237,205,.35);
+}
+#daftar-pengurus.board-grid > .board-card-lead > img.potret-pmkri {
+  width: 79px;
+  height: 94px;
+  margin-right: 18px;
+}
+@media (min-width: 1051px) and (max-height: 960px) {
+  #daftar-pengurus.board-grid > .board-card > img.potret-pmkri {
+    width: 54px;
+    height: 64px;
+    margin: 0 11px 0 0;
+  }
+  #daftar-pengurus.board-grid > .board-card-lead > img.potret-pmkri {
+    width: 64px;
+    height: 76px;
+    margin-right: 15px;
+  }
+}
+@media (max-width: 680px), (min-width: 1051px) and (max-width: 1220px) and (min-height: 961px) {
+  #daftar-pengurus.board-grid > .board-card:nth-child(n+2) > img.potret-pmkri {
+    width: 60px;
+    height: 71px;
+    margin: 0 0 9px;
+  }
+}
+@media (max-width: 680px) {
+  #daftar-pengurus.board-grid > .board-card-lead > img.potret-pmkri {
+    width: 62px;
+    height: 74px;
+    margin: 0 12px 0 0;
+  }
+}
+@media (max-width: 370px) {
+  #daftar-pengurus.board-grid > .board-card-lead > img.potret-pmkri {
+    width: 51px;
+    height: 61px;
+    margin-right: 9px;
+  }
+}
+
+#daftar-pengurus.board-grid > article button.pick {
+ position:absolute;inset:0;top:0;bottom:0;left:0;right:0;width:100%;height:100%;border-radius:inherit; z-index:1;
+}
+.pick:focus-visible,.pick:hover {box-shadow:inset 0 0 0 2px #efcb87}
+.pick .cam {
+ position:absolute;top:-10px;right:-7px;background:#fffaf1; color:#78263c;
+ display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid #e1c499; box-shadow:0 1px 3px #45092524;
+}
+.cam svg {width:16px;height:16px;}
+.pick:hover .cam {background:#ffe1ad}
+.preview .pick {display:none}
+.tips {border-top:1px solid var(--garis-lembut); margin-top:28px; padding:18px 0 26px; display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap;color:#735647;font-size:14px }
+.tips p {display:flex;align-items:flex-start; gap:8px;}
+.tips summary {cursor:pointer; font-weight:650; color:var(--merah);}
+.tips details[open] {flex:1 0 100%; min-width:0}
+.tips ol {line-height:1.7;margin:8px 0 0;padding-left:22px}
+#overlay {position:fixed;z-index:6;top:0;bottom:0;left:0;right:0;display:flex;align-items:flex-start;overflow:auto;background:rgba(42,12,20,.63);padding:18px;}
+.dialog {margin:auto;max-width:100%;width:445px;background:var(--pucat);padding:24px;border-radius:18px;box-shadow:0 15px 55px #2405145c}
+.dialog h2 {font:600 24px/1.22 Georgia,serif;margin:3px 0 6px}
+.job {font-size:13px;color:var(--merah);font-weight:700}
+.hint {color:#75594b;font-size:14px;}
+#crop {display:block; width:min(240px,100%,34vh); min-width:130px; height:auto; margin:16px auto 12px; background:#f2e6d5; outline:2px solid #dbbb8d; border-radius:10px; cursor:grab; touch-action:none; }
+#crop:active {cursor:grabbing;}
+.zoom {display:flex;align-items:center;gap:12px; font-size:14px; justify-content:center;}
+.zoom input {width:55%;accent-color:var(--merah);}
+.zoom output {font-variant-numeric:tabular-nums;min-width:45px}
+.line {display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:15px}
+.line button {color:#781e33; font-size:14px; padding:4px 0; text-decoration:underline; text-underline-offset:3px}
+.dialog .actions {justify-content:flex-end;margin-top:16px;border-top:1px solid var(--garis-lembut);padding-top:16px}
+#cropError {color:#95192e; margin:6px 0 0; font-size:14px;}
+@media(max-width:740px){
+ .bar .row {padding:14px 0;gap:12px}
+ .bar .actions {width:100%;gap:8px}
+ .bar .btn {padding:10px 8px;font-size:13px; flex:1;}
+ .head {padding:16px 0 15px;gap:12px}
+ .head p {font-size:14px}
+ .tools {width:100%;justify-content:space-between;}
+ .dialog {padding:18px}
+ .pick .cam {width:26px;height:26px;right:-4px;top:-8px}
+ #overlay {padding:12px}
+ .tips {font-size:13px}
+}
+@media(max-width:380px){.bar .btn svg{display:none}.dialog .btn{padding:10px 12px}}
+.brand,.actions,.btn,.toggle,.zoom {gap:0}
+.badge {margin-right:12px}
+.actions > button + button {margin-left:12px}
+.btn svg {margin-right:8px}
+.toggle input {margin-right:7px}
+.zoom input {margin:0 9px}
+.tips p svg {margin-right:6px}
+.tips p {gap:0}
+@media(max-width:740px) {
+ .bar .actions {gap:0;margin-top:8px}
+ .bar .row {gap:0}
+ .bar .btn + .btn {margin-left:8px}
+ .head {gap:0}
+ .tools {margin-top:12px}
+ .btn svg {margin-right:4px}
+ .tips {gap:0}
+ .tips details {margin-top:12px}
+}
+</style></head>
+<body>
+<header class="bar"><div class="wrap row">
+<div class="brand"><div class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8v4m-8 4v-4h16v4m-8-4v4"/><rect x="1" y="16" width="6" height="5.5" rx="1"/><rect x="9" y="16" width="6" height="5.5" rx="1"/><rect x="17" y="16" width="6" height="5.5" rx="1"/></svg></div>
+<div>PMKRI Makassar<span>Sanctus Albertus Magnus</span></div></div>
+<div class="actions"><button class="btn" id="restore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5h7l2 3h9v12H3zM3 11h18"/></svg>Buka hasil sebelumnya</button>
+<button id="download" disabled class="btn mainbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Unduh index.html</button></div>
+</div></header>
+<main class="wrap">
+<div class="head row"><div><h1>Foto <em>pengurus</em></h1><p>Klik kartu pengurus untuk memilih foto dan mengatur posisi wajah.</p></div>
+<div class="tools"><div class="count"><span id="count" role="status">0 dari 9 foto</span><div class="scale"><div id="progress"></div></div></div>
+<label class="toggle"><input id="preview" type="checkbox"> Pratinjau bagan</label></div></div>
+<p id="notice" role="status"></p>
+<noscript>Aktifkan JavaScript di peramban agar bisa memilih dan menyimpan foto.</noscript>
+        <div class="board-grid" id="daftar-pengurus">
+          <article class="board-card board-card-lead">
+            <span class="initials" aria-hidden="true">MA</span>
+            <div><p>Ketua Presidium</p><h3>Michael Angelo Tandiayu, S.H.</h3></div>
+          </article>
+          <article class="board-card">
+            <span class="initials" aria-hidden="true">ES</span>
+            <div><p>Sekretaris Jenderal</p><h3>Edwar Supriadi</h3></div>
+          </article>
+          <article class="board-card">
+            <span class="initials" aria-hidden="true">D</span>
+            <div><p>Bendahara</p><h3>Dewi</h3></div>
+          </article>
+          <article class="board-card">
+            <span class="initials" aria-hidden="true">MW</span>
+            <div><p>Presidium Pengembangan Organisasi</p><h3>Marianus Bengan A. Wungubelen</h3></div>
+          </article>
+          <article class="board-card">
+            <span class="initials" aria-hidden="true">MS</span>
+            <div><p>Presidium Hubungan Perguruan Tinggi</p><h3>Maria Sari</h3></div>
+          </article>
+          <article class="board-card">
+            <span class="initials" aria-hidden="true">WA</span>
+            <div><p>Presidium Pendidikan dan Kaderisasi</p><h3>Winda Aprilya</h3></div>
+          </article>
+          <article class="board-card">
+            <span class="initials" aria-hidden="true">E</span>
+            <div><p>Presidium RISTEK</p><h3>Egianus</h3></div>
+          </article>
+          <article class="board-card">
+            <span class="initials" aria-hidden="true">AD</span>
+            <div><p>Presidium Gerakan Kemasyarakatan</p><h3>Alsiana Daki Duri</h3></div>
+          </article>
+          <article class="board-card">
+            <span class="initials" aria-hidden="true">RA</span>
+            <div><p>Presidium Keumatan</p><h3>Rini Atdjas</h3></div>
+          </article>
+        </div>
+
+<footer class="tips">
+<p><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v1"/></svg>Foto diolah di perangkat ini. Foto akan terlihat publik setelah index.html dipasang di situs.</p>
+<details><summary>Cara memasang di GitHub</summary><ol>
+<li>Pilih foto JPG, PNG, atau WebP milik masing-masing pengurus. Kartu yang kosong tetap menampilkan inisial.</li>
+<li>Centang <b>Pratinjau bagan</b> untuk melihat hasil tanpa ikon kamera. Matikan centang jika ingin mengedit lagi.</li>
+<li>Klik <b>Unduh index.html</b> untuk menyimpan halaman lengkap beserta foto. Simpan sebelum menutup alat ini.</li>
+<li>Di repositori <b>pmkri-mksr</b>, pilih <b>Add file → Upload files</b>. Unggah hanya hasil unduhan bernama <b>index.html</b> di lokasi file lama. Hapus tambahan seperti (1) dari nama file jika ada.</li>
+<li>Pilih <b>Commit changes</b>. Pertahankan style.css, script.js, logo, dan gambar lain yang sudah ada. File pengatur foto ini cukup disimpan di laptop.</li>
+<li>Untuk melanjutkan lain waktu, klik <b>Buka hasil sebelumnya</b> dan pilih index.html yang dihasilkan alat ini. Alat ini memakai versi halaman saat bagan sembilan pengurus dibuat. Perubahan HTML lain di GitHub setelah itu perlu diselaraskan sebelum mengganti file.</li></ol></details>
+</footer></main>
+<input id="picker" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<input id="previous" type="file" accept="text/html,.html,.htm" hidden>
+<div id="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="person">
+<div class="job" id="job"></div><h2 id="person"></h2>
+<p class="hint">Geser foto untuk mengatur letak wajah. Pakai penggeser untuk memperbesar.</p>
+<canvas id="crop" width="400" height="480" tabindex="0" aria-label="Bingkai foto. Gunakan tombol panah untuk memindahkan foto."></canvas>
+<label class="zoom">Zoom <input type="range" min="100" max="350" step="1" value="100" id="zoom"><output id="percent">100%</output></label>
+<div class="line"><button id="replace">Ganti foto</button><button id="reset">Atur ulang</button><button id="remove">Hapus foto</button></div>
+<p id="cropError" role="alert"></p><div class="actions"><button class="btn" id="cancel">Batal</button><button class="btn mainbtn" id="apply">Pakai foto</button></div>
+</section></div>
+<script>
+"use strict";
+const source="\u003c!doctype html>\n\u003chtml lang=\"id\">\n\u003chead>\n  \u003cmeta charset=\"utf-8\">\n  \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  \u003cmeta name=\"theme-color\" content=\"#faf7f1\">\n  \u003cmeta name=\"description\" content=\"Situs resmi PMKRI Cabang Makassar Sanctus Albertus Magnus. Kenali sejarah, kegiatan, dan pengurus, serta hubungi PMKRI Makassar.\">\n  \u003cmeta property=\"og:title\" content=\"PMKRI Cabang Makassar | Sanctus Albertus Magnus\">\n  \u003cmeta property=\"og:description\" content=\"Kenali sejarah, kegiatan, dan pengurus PMKRI Cabang Makassar.\">\n  \u003cmeta property=\"og:type\" content=\"website\">\n  \u003cmeta property=\"og:url\" content=\"https://pmkrimakassar08-art.github.io/pmkri-mksr/\">\n  \u003cmeta property=\"og:image\" content=\"https://pmkrimakassar08-art.github.io/pmkri-mksr/background.png\">\n  \u003ctitle>PMKRI Cabang Makassar | Sanctus Albertus Magnus\u003c/title>\n  \u003clink rel=\"canonical\" href=\"https://pmkrimakassar08-art.github.io/pmkri-mksr/\">\n  \u003clink rel=\"icon\" type=\"image/png\" href=\"logo.jpg.png\">\n  \u003clink rel=\"preload\" href=\"assets/instrument-serif.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n  \u003clink rel=\"stylesheet\" href=\"style.css?v=bagan-3\">\n  \u003cscript src=\"script.js?v=bagan-3\" defer>\u003c/script>\n  \u003cstyle>\n    #beranda .hero-eyebrow span,\n    #beranda .hero-patron,\n    #beranda .hero-description {\n    color: #FF0000;\n    }\n  \u003c/style>\n\u003cscript>\n/* Logo PMKRI saat berpindah menu utama. */\n(() => {\n  'use strict';\n\n  function setup() {\n    const pages = [...document.querySelectorAll('main#konten > section[id]')];\n    if (pages.length \u003c 2 || document.getElementById('pmkri-page-loader')) return;\n\n    const style = document.createElement('style');\n    style.textContent = `\n      #pmkri-page-loader {\n        position: fixed;\n        inset: 0;\n        z-index: 10000;\n        display: grid;\n        place-items: center;\n        background: radial-gradient(ellipse at center, #6c2536, #2b141b 78%);\n        pointer-events: none;\n        animation: pmkri-loader-out 1000ms ease-out both;\n      }\n\n      #pmkri-page-loader[hidden] { display: none; }\n\n      .pmkri-loader-mark {\n        position: relative;\n        isolation: isolate;\n        display: grid;\n        place-items: center;\n        width: clamp(108px, 22vw, 138px);\n        aspect-ratio: 1;\n        animation: pmkri-loader-mark-in 1000ms cubic-bezier(.2, .72, .28, 1) both;\n      }\n\n      .pmkri-loader-mark::before {\n        position: absolute;\n        inset: 0;\n        border: 2px solid rgba(226, 194, 147, .24);\n        border-top-color: #e2c293;\n        border-right-color: #e2c293;\n        border-radius: 50%;\n        content: '';\n        animation: pmkri-loader-turn 3000ms ease-out both;\n      }\n\n      .pmkri-loader-mark img {\n        width: 82%;\n        height: auto;\n        aspect-ratio: 1;\n        object-fit: contain;\n        filter: drop-shadow(0 5px 12px rgba(24, 7, 12, .38));\n      }\n\n      @keyframes pmkri-loader-out {\n        0%, 48% { opacity: 1; }\n        100% { opacity: 0; }\n      }\n\n      @keyframes pmkri-loader-mark-in {\n        from { transform: scale(.83); }\n        to { transform: scale(1); }\n      }\n\n      @keyframes pmkri-loader-turn {\n        from { transform: rotate(-55deg); }\n        to { transform: rotate(275deg); }\n      }\n\n      @media (prefers-reduced-motion: reduce) {\n        #pmkri-page-loader { display: none; }\n      }\n    `;\n    document.head.append(style);\n\n    const loader = document.createElement('div');\n    loader.id = 'pmkri-page-loader';\n    loader.hidden = true;\n    loader.setAttribute('aria-hidden', 'true');\n\n    const mark = document.createElement('div');\n    mark.className = 'pmkri-loader-mark';\n\n    const logo = document.createElement('img');\n    logo.src = 'logo.jpg.png';\n    logo.alt = '';\n    logo.width = 112;\n    logo.height = 112;\n    mark.append(logo);\n    loader.append(mark);\n    document.body.append(loader);\n\n    const motion = matchMedia('(prefers-reduced-motion: reduce)');\n    let current = pages.find((page) => !page.hidden);\n\n    loader.addEventListener('animationend', (event) => {\n      if (event.target === loader) loader.hidden = true;\n    });\n    motion.addEventListener('change', (event) => {\n      if (event.matches) loader.hidden = true;\n    });\n\n    // Ikuti perubahan halaman dari navigasi situs dan riwayat browser.\n    const observer = new MutationObserver(() => {\n      const next = pages.find((page) => !page.hidden);\n      if (!next || next === current) return;\n      current = next;\n\n      if (!motion.matches && logo.complete && logo.naturalWidth > 0) {\n        loader.hidden = false;\n      }\n    });\n\n    for (const page of pages) {\n      observer.observe(page, { attributes: true, attributeFilter: ['hidden'] });\n    }\n  }\n\n  if (document.readyState === 'loading') {\n    document.addEventListener('DOMContentLoaded', setup, { once: true });\n  } else {\n    setup();\n  }\n})();\n\u003c/script>\n\u003cstyle>\n  html.has-js main#konten > #beranda:not([hidden]) {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr);\n    grid-template-rows: minmax(min-content, 1fr) auto 0;\n  }\n\n  /* Video mengisi area Beranda sampai bilah marun. */\n  #beranda > .hero-video-background,\n  #beranda::before {\n    grid-area: 1 / 1 / 3 / 2;\n  }\n\n  #beranda > .hero-layout { grid-area: 1 / 1; }\n  #beranda > .identity-bar { grid-area: 2 / 1; }\n\n  /* Footer tampil saat halaman digulir ke bawah. */\n  #beranda > .site-footer {\n    grid-area: 3 / 1;\n    align-self: start;\n    position: relative;\n    z-index: 2;\n  }\n\n  #beranda .identity-layout {\n    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);\n  }\n\n  @media (max-width: 640px) {\n    #beranda .identity-layout {\n      grid-template-columns: minmax(0, 1fr);\n    }\n\n    #beranda .identity-values {\n      padding-left: 0;\n      border-left: 0;\n      border-top: 1px solid rgba(255, 255, 255, 0.2);\n    }\n  }\n\u003c/style>\n\u003cstyle>\n  html.has-js body > .site-header {\n    background: transparent;\n    border-bottom: 0;\n    box-shadow: none;\n  }\n\n  html.has-js body > .site-header\n    :is(.brand strong, .brand small, .nav-links a, .nav-toggle, .button-header) {\n    color: #252220;\n  }\n\n  html.has-js body > .site-header\n    .nav-links a:is(:hover, [aria-current=\"page\"]) {\n    color: #16643d;\n    background: transparent;\n  }\n\n  html.has-js body:has(#beranda:not([hidden])) > .site-header {\n    position: absolute;\n    inset: 0 0 auto;\n  }\n\n  html.has-js #beranda > .hero-layout {\n    padding-block-start: calc(var(--header-height, 80px) + 24px);\n  }\n\n  @media (max-width: 840px) {\n    html.has-js body > .site-header .nav-content {\n      background: rgba(249, 246, 239, 0.92);\n      border-color: rgba(37, 34, 32, 0.18);\n    }\n  }\n  html.has-js body > .site-header {\n  position: sticky;\n  top: 0;\n  background: #F8F5EF;\n}\n\u003c/style>\n\u003cstyle>\n  #beranda img.hero-branch-logo {\n    display: none;\n  }\n#beranda .hero-title-lockup {\n  justify-content: center;\n}\n\n#beranda #judul-beranda {\n  min-width: 0;\n  max-width: 100%;\n  text-align: center;\n}\n\n@media (max-width: 760px) {\n  #beranda #judul-beranda {\n    font-size: clamp(2rem, 8vw, 3.5rem);\n    white-space: normal;\n  }\n}  \n\u003c/style>\n  \u003c!-- foto-pmkri-v1 -->\n  \u003cstyle>\n/* Potret pengurus PMKRI. Nama lengkap tersedia di sebelah foto. */\n#daftar-pengurus.board-grid > .board-card > img.potret-pmkri {\n  display: block;\n  box-sizing: border-box;\n  width: 64px;\n  height: 76px;\n  flex: none;\n  margin: 0 14px 0 0;\n  object-fit: cover;\n  object-position: center;\n  background: #f9edd6;\n  border: 2px solid #f8e7c7;\n  border-radius: 9px;\n  box-shadow: 0 2px 6px #310d1c30;\n}\n#daftar-pengurus.board-grid > .board-card > img.potret-pmkri + .initials {\n  display: none;\n}\n#daftar-pengurus.board-grid > .board-card > img.potret-pmkri ~ div p {\n  padding-bottom: 5px;\n  border-bottom: 1px solid rgba(255,237,205,.35);\n}\n#daftar-pengurus.board-grid > .board-card-lead > img.potret-pmkri {\n  width: 79px;\n  height: 94px;\n  margin-right: 18px;\n}\n@media (min-width: 1051px) and (max-height: 960px) {\n  #daftar-pengurus.board-grid > .board-card > img.potret-pmkri {\n    width: 54px;\n    height: 64px;\n    margin: 0 11px 0 0;\n  }\n  #daftar-pengurus.board-grid > .board-card-lead > img.potret-pmkri {\n    width: 64px;\n    height: 76px;\n    margin-right: 15px;\n  }\n}\n@media (max-width: 680px), (min-width: 1051px) and (max-width: 1220px) and (min-height: 961px) {\n  #daftar-pengurus.board-grid > .board-card:nth-child(n+2) > img.potret-pmkri {\n    width: 60px;\n    height: 71px;\n    margin: 0 0 9px;\n  }\n}\n@media (max-width: 680px) {\n  #daftar-pengurus.board-grid > .board-card-lead > img.potret-pmkri {\n    width: 62px;\n    height: 74px;\n    margin: 0 12px 0 0;\n  }\n}\n@media (max-width: 370px) {\n  #daftar-pengurus.board-grid > .board-card-lead > img.potret-pmkri {\n    width: 51px;\n    height: 61px;\n    margin-right: 9px;\n  }\n}\n  \u003c/style>\n\u003c/head>\n\u003cbody>\n  \u003ca class=\"skip-link\" href=\"#konten\">Lewati ke konten\u003c/a>\n  \u003cheader class=\"site-header\">\n    \u003cnav class=\"navbar container\" aria-label=\"Navigasi utama\">\n      \u003ca class=\"brand\" href=\"#beranda\" aria-label=\"PMKRI Makassar, Beranda\">\n        \u003cimg src=\"logo.jpg.png\" width=\"48\" height=\"48\" alt=\"\">\n      \u003c/a>\n      \u003cbutton class=\"nav-toggle\" type=\"button\" aria-controls=\"navigasi\" aria-expanded=\"false\" hidden>\n        \u003cspan class=\"menu-mark\" aria-hidden=\"true\">\u003c/span>\n        Menu\n      \u003c/button>\n      \u003cdiv class=\"nav-content\" id=\"navigasi\">\n        \u003cul class=\"nav-links\">\n          \u003cli>\u003ca href=\"#beranda\" aria-current=\"page\">Beranda\u003c/a>\u003c/li>\n          \u003cli>\u003ca href=\"#tentang\">Tentang\u003c/a>\u003c/li>\n          \u003cli>\u003ca href=\"#kegiatan\">Kegiatan\u003c/a>\u003c/li>\n          \u003cli>\u003ca href=\"#pengurus\">Pengurus\u003c/a>\u003c/li>\n          \u003cli>\u003ca href=\"#kontak\">Kontak\u003c/a>\u003c/li>\n        \u003c/ul>\n      \u003c/div>\n      \u003ca class=\"button button-primary button-header\" href=\"#kontak\">\n        Hubungi Kami \u003cspan class=\"arrow arrow-diagonal\" aria-hidden=\"true\">\u003c/span>\n      \u003c/a>\n    \u003c/nav>\n  \u003c/header>\n\n  \u003cmain id=\"konten\" tabindex=\"-1\">\n    \u003csection id=\"beranda\" class=\"hero\" aria-labelledby=\"judul-beranda\">\n      \u003cdiv class=\"container hero-layout\">\n        \u003cdiv class=\"hero-copy\">\n          \u003cp class=\"eyebrow hero-eyebrow\">\u003cspan>Perhimpunan Mahasiswa Katolik\u003cbr>Republik Indonesia\u003c/span>\u003c/p>\n          \u003ch1 id=\"judul-beranda\">PMKRI Cabang \u003cem>Makassar\u003c/em>\u003c/h1>\n          \u003cp class=\"hero-patron\">Sanctus Albertus Magnus\u003c/p>\n          \u003cp class=\"hero-description\">Wadah pembinaan, kaderisasi, dan pengembangan intelektualitas bagi mahasiswa Katolik di Makassar serta Sulawesi Selatan.\u003c/p>\n          \u003cdiv class=\"hero-actions\">\n            \u003ca class=\"button button-primary\" href=\"#tentang\">\n              Kenali PMKRI \u003cspan class=\"arrow arrow-diagonal\" aria-hidden=\"true\">\u003c/span>\n            \u003c/a>\n            \u003ca class=\"button button-outline\" href=\"#kegiatan\">\n              Lihat Kegiatan \u003cspan class=\"arrow\" aria-hidden=\"true\">\u003c/span>\n            \u003c/a>\n          \u003c/div>\n        \u003c/div>\n        \u003cfigure class=\"hero-figure\">\n          \u003cdiv class=\"hero-photo\">\n           \u003cimg src=\"pmkri-makassar.webp\" alt=\"Foto bersama anggota PMKRI Cabang Makassar\" width=\"1460\" height=\"808\" fetchpriority=\"high\">\n          \u003c/div>\n        \u003c/figure>\n      \u003c/div>\n      \u003cdiv class=\"identity-bar\">\n        \u003cdiv class=\"container identity-layout\">\n          \u003cdiv class=\"identity-date\">\n            \u003cspan class=\"eyebrow eyebrow-light\">Berdiri di Makassar\u003c/span>\n            \u003ctime datetime=\"1955-09-11\">11 September 1955\u003c/time>\n          \u003c/div>\n          \u003ca href=\"#visi\" class=\"identity-values\">\n            \u003cdiv>\n              \u003cspan class=\"eyebrow eyebrow-light\">Tiga Benang Merah\u003c/span>\n              \u003cspan class=\"values-line\">\n                \u003cspan>Intelektualitas\u003c/span>\u003cspan>Kristianitas\u003c/span>\u003cspan>Fraternitas\u003c/span>\n              \u003c/span>\n            \u003c/div>\n            \u003cspan class=\"round-arrow\" aria-hidden=\"true\">\u003cspan class=\"arrow arrow-diagonal\">\u003c/span>\u003c/span>\n          \u003c/a>\n        \u003c/div>\n      \u003c/div>\n    \u003c/section>\n\n    \u003csection id=\"tentang\" class=\"section\" aria-labelledby=\"judul-tentang\">\n      \u003cdiv class=\"container\">\n        \u003cheader class=\"section-heading\">\n          \u003ch2 id=\"judul-tentang\">Tentang \u003cem>PMKRI\u003c/em>\u003c/h2>\n          \u003cp>Kenali sejarah, visi, dan misi PMKRI Cabang Makassar Sanctus Albertus Magnus.\u003c/p>\n        \u003c/header>\n        \u003cdiv class=\"about-layout\">\n          \u003cdiv class=\"tab-list\" data-about-tabs aria-label=\"Profil PMKRI\" hidden>\n            \u003cbutton type=\"button\" id=\"tab-sejarah\" data-panel=\"sejarah\">Sejarah \u003cspan class=\"arrow arrow-diagonal\" aria-hidden=\"true\">\u003c/span>\u003c/button>\n            \u003cbutton type=\"button\" id=\"tab-visi\" data-panel=\"visi\">Visi \u003cspan class=\"arrow arrow-diagonal\" aria-hidden=\"true\">\u003c/span>\u003c/button>\n            \u003cbutton type=\"button\" id=\"tab-misi\" data-panel=\"misi\">Misi \u003cspan class=\"arrow arrow-diagonal\" aria-hidden=\"true\">\u003c/span>\u003c/button>\n          \u003c/div>\n          \u003cdiv class=\"about-panels\">\n            \u003carticle id=\"sejarah\" class=\"about-panel\">\n              \u003ch3>Sejarah PMKRI Cabang Makassar\u003c/h3>\n              \u003cp>PMKRI Cabang Makassar Sanctus Albertus Magnus didirikan secara resmi pada \u003cstrong>11 September 1955\u003c/strong>. Cabang ini menjadi wadah pembinaan, kaderisasi, pengembangan intelektual, dan perjuangan mahasiswa Katolik di Makassar serta Sulawesi Selatan.\u003c/p>\n              \u003cdiv class=\"timeline\" aria-label=\"Tonggak sejarah PMKRI\">\n                \u003cdiv>\n                  \u003ctime datetime=\"1947-05-25\">25 Mei 1947\u003c/time>\n                  \u003cp>PMKRI lahir secara nasional di Yogyakarta dan kemudian berkembang ke berbagai wilayah Indonesia.\u003c/p>\n                \u003c/div>\n                \u003cdiv>\n                  \u003ctime datetime=\"1955-09-11\">11 September 1955\u003c/time>\n                  \u003cp>PMKRI Cabang Makassar berdiri di tengah pertumbuhan perguruan tinggi dan komunitas mahasiswa Katolik di Makassar.\u003c/p>\n                \u003c/div>\n              \u003c/div>\n              \u003cp>Pertumbuhan tersebut mendorong terbentuknya wadah yang mengembangkan kehidupan intelektual, iman, persaudaraan, dan kepedulian terhadap persoalan masyarakat.\u003c/p>\n              \u003cdetails class=\"about-detail\">\n                \u003csummary>Tokoh Pendiri \u003cspan class=\"disclosure-icon\" aria-hidden=\"true\">\u003c/span>\u003c/summary>\n                \u003cul>\n                  \u003cli>A. T. Pailang\u003c/li>\n                  \u003cli>Prof. Agnes Toar\u003c/li>\n                  \u003cli>dr. Piet Nara\u003c/li>\n                  \u003cli>Syamsul Abadi\u003c/li>\n                  \u003cli>Mgr. Frans van Roosel, CICM\u003c/li>\n                \u003c/ul>\n              \u003c/details>\n              \u003cdetails class=\"about-detail\">\n                \u003csummary>Identitas Cabang \u003cspan class=\"disclosure-icon\" aria-hidden=\"true\">\u003c/span>\u003c/summary>\n                \u003cp>PMKRI Cabang Makassar menggunakan nama pelindung \u003cstrong>Sanctus Albertus Magnus\u003c/strong>. Santo Albertus Magnus mencerminkan hubungan antara ilmu pengetahuan dan iman. Nama ini mengingatkan kader untuk mengembangkan kemampuan intelektual dengan dasar spiritualitas yang kuat.\u003c/p>\n              \u003c/details>\n              \u003cdiv class=\"reference-links\">\n                \u003cspan>Sumber\u003c/span>\n                \u003ca href=\"https://www.pmkri.web.id/blog/2010/09/sejarah-pmkri-makassar/\" target=\"_blank\" rel=\"noopener noreferrer\">Sejarah PMKRI Makassar \u003cspan class=\"arrow arrow-diagonal\" aria-hidden=\"true\">\u003c/span>\u003c/a>\n                \u003ca href=\"https://www.pmkri.web.id/blog/2010/09/profil-pmkri-makassar/\" target=\"_blank\" rel=\"noopener noreferrer\">Profil PMKRI Makassar \u003cspan class=\"arrow arrow-diagonal\" aria-hidden=\"true\">\u003c/span>\u003c/a>\n              \u003c/div>\n            \u003c/article>\n            \u003carticle id=\"visi\" class=\"about-panel\">\n              \u003ch3>Visi PMKRI\u003c/h3>\n              \u003cblockquote>“Terwujudnya keadilan sosial, kemanusiaan, dan persaudaraan sejati.”\u003c/blockquote>\n              \u003ch4>Tiga Benang Merah PMKRI\u003c/h4>\n              \u003cdiv class=\"value-grid\">\n                \u003cdiv>\n                  \u003ch5>Intelektualitas\u003c/h5>\n                  \u003cp>Mengembangkan ilmu pengetahuan, cara berpikir kritis dan analitis, serta kajian ilmiah dalam memahami persoalan masyarakat.\u003c/p>\n                \u003c/div>\n                \u003cdiv>\n                  \u003ch5>Kristianitas\u003c/h5>\n                  \u003cp>Menjadikan nilai iman Kristiani sebagai dasar kehidupan, pelayanan, dan keterlibatan kader dalam masyarakat.\u003c/p>\n                \u003c/div>\n                \u003cdiv>\n                  \u003ch5>Fraternitas\u003c/h5>\n                  \u003cp>Mengembangkan persaudaraan sejati yang menghargai martabat setiap insan tanpa membedakan suku, budaya, ras, maupun agama.\u003c/p>\n                \u003c/div>\n              \u003c/div>\n              \u003cdiv class=\"reference-links\">\n                \u003cspan>Sumber\u003c/span>\n                \u003ca href=\"https://www.pmkri.web.id/blog/2015/05/visi-misi-pmkri/\" target=\"_blank\" rel=\"noopener noreferrer\">Visi dan Misi PMKRI \u003cspan class=\"arrow arrow-diagonal\" aria-hidden=\"true\">\u003c/span>\u003c/a>\n              \u003c/div>\n            \u003c/article>\n            \u003carticle id=\"misi\" class=\"about-panel\">\n              \u003ch3>Misi PMKRI\u003c/h3>\n              \u003cblockquote>Berjuang dengan terlibat dan berpihak pada kaum tertindas melalui kaderisasi intelektual populis yang dijiwai nilai-nilai kekatolikan untuk mewujudkan keadilan sosial, kemanusiaan, dan persaudaraan sejati.\u003c/blockquote>\n              \u003ch4>Identitas Kader PMKRI\u003c/h4>\n              \u003cdiv class=\"value-grid\">\n                \u003cdiv>\n                  \u003ch5>Sensus Catholicus\u003c/h5>\n                  \u003cp>Kepekaan dan kedalaman dalam menghidupi nilai-nilai Kekatolikan dalam kehidupan pribadi maupun sosial.\u003c/p>\n                \u003c/div>\n                \u003cdiv>\n                  \u003ch5>Sensus Hominis\u003c/h5>\n                  \u003cp>Kepekaan terhadap persoalan kemanusiaan dan panggilan untuk hadir serta berguna bagi sesama.\u003c/p>\n                \u003c/div>\n                \u003cdiv>\n                  \u003ch5>Sensus Reipublicae\u003c/h5>\n                  \u003cp>Kepekaan terhadap kehidupan masyarakat dan bangsa, dengan pemikiran intelektual yang berakar pada realitas sosial.\u003c/p>\n                \u003c/div>\n              \u003c/div>\n              \u003cdiv class=\"reference-links\">\n                \u003cspan>Sumber\u003c/span>\n                \u003ca href=\"https://www.pmkri.web.id/blog/2015/05/visi-misi-pmkri/\" target=\"_blank\" rel=\"noopener noreferrer\">Visi dan Misi PMKRI \u003cspan class=\"arrow arrow-diagonal\" aria-hidden=\"true\">\u003c/span>\u003c/a>\n              \u003c/div>\n            \u003c/article>\n          \u003c/div>\n        \u003c/div>\n      \u003c/div>\n    \u003c/section>\n\n    \u003csection id=\"kegiatan\" class=\"section programs-section\" aria-labelledby=\"judul-kegiatan\">\n      \u003cdiv class=\"container programs-layout\">\n        \u003cheader class=\"programs-intro\">\n          \u003ch2 id=\"judul-kegiatan\">Kegiatan \u003cem>PMKRI\u003c/em>\u003c/h2>\n          \u003cp>Jelajahi agenda organisasi, pembinaan anggota, dan pengabdian sosial PMKRI Makassar.\u003c/p>\n          \u003ca class=\"text-link text-link-light\" href=\"https://instagram.com/pmkrimakassar\" target=\"_blank\" rel=\"noopener noreferrer\">\n            Lihat dokumentasi di Instagram \u003cspan class=\"arrow arrow-diagonal\" aria-hidden=\"true\">\u003c/span>\n          \u003c/a>\n        \u003c/header>\n        \u003cdiv class=\"program-list\">\n          \u003cdetails class=\"program\" name=\"kegiatan-pmkri\" open>\n            \u003csummary>Kegiatan Organisasi \u003cspan class=\"disclosure-icon\" aria-hidden=\"true\">\u003c/span>\u003c/summary>\n            \u003cp>Informasi mengenai kegiatan dan agenda organisasi secara rutin dan terjadwal.\u003c/p>\n          \u003c/details>\n          \u003cdetails class=\"program\" name=\"kegiatan-pmkri\">\n            \u003csummary>Pendidikan &amp; Kaderisasi \u003cspan class=\"disclosure-icon\" aria-hidden=\"true\">\u003c/span>\u003c/summary>\n            \u003cp>Dokumentasi kegiatan pembinaan dan pengembangan potensi anggota PMKRI.\u003c/p>\n          \u003c/details>\n          \u003cdetails class=\"program\" name=\"kegiatan-pmkri\">\n            \u003csummary>Kegiatan Sosial \u003cspan class=\"disclosure-icon\" aria-hidden=\"true\">\u003c/span>\u003c/summary>\n            \u003cp>Dokumentasi kegiatan pengabdian dan kepedulian sosial bagi masyarakat.\u003c/p>\n          \u003c/details>\n        \u003c/div>\n      \u003c/div>\n    \u003c/section>\n\n    \u003csection id=\"pengurus\" class=\"section board-section\" aria-labelledby=\"judul-pengurus\">\n      \u003cdiv class=\"container\">\n        \u003cheader class=\"section-heading\">\n          \u003ch2 id=\"judul-pengurus\">Pengurus \u003cem>Cabang\u003c/em>\u003c/h2>\n          \u003cdiv class=\"board-filter\" data-board-filter hidden>\n            \u003clabel class=\"visually-hidden\" for=\"cari-pengurus\">Cari pengurus berdasarkan nama atau jabatan\u003c/label>\n            \u003cspan class=\"search-icon\" aria-hidden=\"true\">\u003c/span>\n            \u003cinput id=\"cari-pengurus\" type=\"search\" placeholder=\"Cari nama atau jabatan\" autocomplete=\"off\" aria-controls=\"daftar-pengurus\">\n          \u003c/div>\n        \u003c/header>\n        \u003cdiv class=\"board-grid\" id=\"daftar-pengurus\">\n          \u003carticle class=\"board-card board-card-lead\">\n            \u003c!-- potret-michael -->\n            \u003cspan class=\"initials\" aria-hidden=\"true\">MA\u003c/span>\n            \u003cdiv>\u003cp>Ketua Presidium\u003c/p>\u003ch3>Michael Angelo Tandiayu, S.H.\u003c/h3>\u003c/div>\n          \u003c/article>\n          \u003carticle class=\"board-card\">\n            \u003c!-- potret-edwar -->\n            \u003cspan class=\"initials\" aria-hidden=\"true\">ES\u003c/span>\n            \u003cdiv>\u003cp>Sekretaris Jenderal\u003c/p>\u003ch3>Edwar Supriadi\u003c/h3>\u003c/div>\n          \u003c/article>\n          \u003carticle class=\"board-card\">\n            \u003c!-- potret-dewi -->\n            \u003cspan class=\"initials\" aria-hidden=\"true\">D\u003c/span>\n            \u003cdiv>\u003cp>Bendahara\u003c/p>\u003ch3>Dewi\u003c/h3>\u003c/div>\n          \u003c/article>\n          \u003carticle class=\"board-card\">\n            \u003c!-- potret-marianus -->\n            \u003cspan class=\"initials\" aria-hidden=\"true\">MW\u003c/span>\n            \u003cdiv>\u003cp>Presidium Pengembangan Organisasi\u003c/p>\u003ch3>Marianus Bengan A. Wungubelen\u003c/h3>\u003c/div>\n          \u003c/article>\n          \u003carticle class=\"board-card\">\n            \u003c!-- potret-maria -->\n            \u003cspan class=\"initials\" aria-hidden=\"true\">MS\u003c/span>\n            \u003cdiv>\u003cp>Presidium Hubungan Perguruan Tinggi\u003c/p>\u003ch3>Maria Sari\u003c/h3>\u003c/div>\n          \u003c/article>\n          \u003carticle class=\"board-card\">\n            \u003c!-- potret-winda -->\n            \u003cspan class=\"initials\" aria-hidden=\"true\">WA\u003c/span>\n            \u003cdiv>\u003cp>Presidium Pendidikan dan Kaderisasi\u003c/p>\u003ch3>Winda Aprilya\u003c/h3>\u003c/div>\n          \u003c/article>\n          \u003carticle class=\"board-card\">\n            \u003c!-- potret-egianus -->\n            \u003cspan class=\"initials\" aria-hidden=\"true\">E\u003c/span>\n            \u003cdiv>\u003cp>Presidium RISTEK\u003c/p>\u003ch3>Egianus\u003c/h3>\u003c/div>\n          \u003c/article>\n          \u003carticle class=\"board-card\">\n            \u003c!-- potret-alsiana -->\n            \u003cspan class=\"initials\" aria-hidden=\"true\">AD\u003c/span>\n            \u003cdiv>\u003cp>Presidium Gerakan Kemasyarakatan\u003c/p>\u003ch3>Alsiana Daki Duri\u003c/h3>\u003c/div>\n          \u003c/article>\n          \u003carticle class=\"board-card\">\n            \u003c!-- potret-rini -->\n            \u003cspan class=\"initials\" aria-hidden=\"true\">RA\u003c/span>\n            \u003cdiv>\u003cp>Presidium Keumatan\u003c/p>\u003ch3>Rini Atdjas\u003c/h3>\u003c/div>\n          \u003c/article>\n        \u003c/div>\n        \u003cp class=\"filter-empty\" data-board-empty hidden>Tidak ada pengurus yang cocok. Coba nama atau jabatan lain.\u003c/p>\n        \u003cp class=\"visually-hidden\" data-board-status role=\"status\">\u003c/p>\n      \u003c/div>\n    \u003c/section>\n\n    \u003csection id=\"kontak\" class=\"section contact-section\" aria-labelledby=\"judul-kontak\">\n      \u003cdiv class=\"container\">\n        \u003cheader class=\"section-heading\">\n          \u003ch2 id=\"judul-kontak\">Kontak \u003cem>Kami\u003c/em>\u003c/h2>\n          \u003cp>Untuk informasi kegiatan, keanggotaan, atau kerja sama, hubungi PMKRI Makassar melalui kanal berikut.\u003c/p>\n        \u003c/header>\n        \u003cdiv class=\"contact-layout\">\n          \u003cdiv class=\"contact-channels\">\n            \u003ca class=\"channel\" id=\"whatsapp-pmkri\" href=\"https://wa.me/6285185346006\" target=\"_blank\" rel=\"noopener noreferrer\">\n              \u003cspan>\u003cstrong>WhatsApp\u003c/strong>\u003csmall>Chat langsung dengan kami\u003c/small>\u003c/span>\n              \u003cspan class=\"round-arrow\" aria-hidden=\"true\">\u003cspan class=\"arrow arrow-diagonal\">\u003c/span>\u003c/span>\n            \u003c/a>\n            \u003ca class=\"channel\" href=\"https://instagram.com/pmkrimakassar\" target=\"_blank\" rel=\"noopener noreferrer\">\n              \u003cspan>\u003cstrong>Instagram\u003c/strong>\u003csmall>@pmkrimakassar\u003c/small>\u003c/span>\n              \u003cspan class=\"round-arrow\" aria-hidden=\"true\">\u003cspan class=\"arrow arrow-diagonal\">\u003c/span>\u003c/span>\n            \u003c/a>\n            \u003ca class=\"channel\" href=\"mailto:pmkrimakassar08@gmail.com\">\n              \u003cspan>\u003cstrong>Email\u003c/strong>\u003csmall>pmkrimakassar08@gmail.com\u003c/small>\u003c/span>\n              \u003cspan class=\"round-arrow\" aria-hidden=\"true\">\u003cspan class=\"arrow arrow-diagonal\">\u003c/span>\u003c/span>\n            \u003c/a>\n            \u003cdiv class=\"address-card\">\n              \u003ch3>Alamat Sekretariat\u003c/h3>\n              \u003caddress id=\"alamatPMKRI\">Jl. Dr. Sutomo No. 08, Kota Makassar, Sulawesi Selatan.\u003c/address>\n              \u003cbutton class=\"text-link\" type=\"button\" data-copy-address hidden>Salin Alamat\u003c/button>\n              \u003cp class=\"inline-status\" data-copy-status role=\"status\">\u003c/p>\n            \u003c/div>\n          \u003c/div>\n          \u003cform class=\"contact-form\" id=\"form-pesan\" aria-labelledby=\"judul-pesan\" hidden>\n            \u003ch3 id=\"judul-pesan\">Kirim Pesan\u003c/h3>\n            \u003cp class=\"form-intro\">Isi pesan, lalu lanjutkan pengiriman di WhatsApp.\u003c/p>\n            \u003cdiv class=\"form-field\">\n              \u003clabel for=\"nama\">Nama\u003c/label>\n              \u003cinput id=\"nama\" name=\"nama\" type=\"text\" autocomplete=\"name\" maxlength=\"100\" placeholder=\"Nama lengkap\" required>\n            \u003c/div>\n            \u003cdiv class=\"form-field\">\n              \u003clabel for=\"email\">Email\u003c/label>\n              \u003cinput id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" maxlength=\"254\" placeholder=\"nama@email.com\" required>\n            \u003c/div>\n            \u003cdiv class=\"form-field\">\n              \u003clabel for=\"pesan\">Pesan\u003c/label>\n              \u003ctextarea id=\"pesan\" name=\"pesan\" rows=\"4\" maxlength=\"1500\" placeholder=\"Tulis pesan Anda\" required>\u003c/textarea>\n            \u003c/div>\n            \u003cbutton class=\"button button-primary\" type=\"submit\">\n              Buka WhatsApp \u003cspan class=\"arrow arrow-diagonal\" aria-hidden=\"true\">\u003c/span>\n            \u003c/button>\n            \u003cp class=\"inline-status\" data-message-status role=\"status\">\u003c/p>\n            \u003ca class=\"text-link\" data-whatsapp-followup target=\"_blank\" rel=\"noopener noreferrer\" hidden>\n              Lanjut ke WhatsApp \u003cspan class=\"arrow arrow-diagonal\" aria-hidden=\"true\">\u003c/span>\n            \u003c/a>\n          \u003c/form>\n        \u003c/div>\n      \u003c/div>\n    \u003c/section>\n  \u003c/main>\n\n  \u003cfooter class=\"site-footer\">\n    \u003cdiv class=\"container\">\n      \u003cdiv class=\"footer-top\">\n        \u003ca class=\"brand brand-footer\" href=\"#beranda\">\n          \u003cimg src=\"logo.jpg.png\" width=\"48\" height=\"48\" alt=\"\" loading=\"lazy\">\n          \u003cspan>\n            \u003cstrong>PMKRI Cabang Makassar\u003c/strong>\n            \u003csmall>Sanctus Albertus Magnus\u003c/small>\n          \u003c/span>\n        \u003c/a>\n        \u003cp class=\"footer-motto\" lang=\"la\">Pro Ecclesia et Patria\u003c/p>\n      \u003c/div>\n      \u003cdiv class=\"footer-bottom\">\n        \u003cp>© 2026 PMKRI Cabang Makassar Sanctus Albertus Magnus\u003c/p>\n        \u003ca href=\"#beranda\">Beranda \u003cspan class=\"arrow arrow-up\" aria-hidden=\"true\">\u003c/span>\u003c/a>\n      \u003c/div>\n    \u003c/div>\n  \u003c/footer>\n\u003c/body>\n\u003c/html>\n";
+const keys=["michael", "edwar", "dewi", "marianus", "maria", "winda", "egianus", "alsiana", "rini"];
+const byId=id=>document.getElementById(id);
+const cards=Array.from(byId('daftar-pengurus').children);
+const photo=Array(cards.length).fill(null);
+const crop=byId('crop'), ctx=crop.getContext('2d',{alpha:false});
+const CW=crop.width, CH=crop.height, overlay=byId('overlay');
+const clamp=(n,l,r)=>Math.max(l,Math.min(n,r));
+const trigger=i=>cards[i].querySelector('.pick');
+let active=-1,working=null,pending=0,drag=null,dirty=false,canExportEmpty=false;
+const message=(s,error=false)=>{byId('notice').classList.toggle('fail',error);byId('notice').textContent=s;};
+function fileFor(i) {
+  active=i;byId('picker').value='';byId('picker').click();
+}
+function imageTag(i,data) {
+  return '<img class="potret-pmkri" data-anggota="'+keys[i]+'" width="400" height="480" alt="" onerror="this.remove()" src="'+data+'">';
+}
+function buildHTML() {
+  let page=source;
+  keys.forEach((slug,i)=>{
+    const mark='<!-- potret-'+slug+' -->';
+    if(photo[i])page=page.replace(mark,()=>mark+'\n            '+imageTag(i,photo[i].data));
+  });
+  return page;
+}
+function render(i) {
+  const card=cards[i],old=card.querySelector('.potret-pmkri');
+  if(old)old.remove();
+  if(photo[i]){
+    const img=new Image();img.className='potret-pmkri';img.alt='';img.src=photo[i].data;
+    card.insertBefore(img,card.firstElementChild);
+  }
+  const title=(photo[i]?'Edit foto ':'Pilih foto ')+card.querySelector('h3').textContent;
+  trigger(i).setAttribute('aria-label',title);trigger(i).title=title;
+  const n=photo.filter(Boolean).length;
+  byId('count').textContent=n+' dari '+cards.length+' foto';
+  byId('progress').style.width=(100*n/cards.length)+'%';
+  byId('download').disabled=n===0&&!canExportEmpty;
+}
+function resetCrop(){
+  const fit=Math.max(CW/working.img.naturalWidth,CH/working.img.naturalHeight);
+  working.scale=fit;working.x=(CW-working.img.naturalWidth*fit)*.5;
+  working.y=(CH-working.img.naturalHeight*fit)*.28;
+  byId('zoom').value='100'; draw();
+}
+function draw() {
+  if(!working)return;
+  const {img,scale}=working;
+  const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+  working.x=clamp(working.x,Math.min(0,CW-w),0);
+  working.y=clamp(working.y,Math.min(0,CH-h),0);
+  ctx.fillStyle='#f6ead6';ctx.fillRect(0,0,CW,CH);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(img,working.x,working.y,w,h);
+  byId('percent').textContent=byId('zoom').value+'%';
+}
+function openCrop(img,i,prior=null) {
+  active=i;
+  const card=cards[i];
+  byId('person').textContent=card.querySelector('h3').textContent;
+  byId('job').textContent=card.querySelector('p').textContent;
+  byId('cropError').textContent='';
+  byId('remove').hidden=!photo[i];
+  working={img};
+  if(prior&&prior.img){
+    Object.assign(working,{x:prior.x,y:prior.y,scale:prior.scale});
+    byId('zoom').value=prior.zoom;draw();
+  } else resetCrop();
+  overlay.hidden=false;document.body.style.overflow='hidden';
+  byId('apply').focus({preventScroll:true});
+}
+function closeCrop(){
+  pending++;drag=null;working=null;overlay.hidden=true;document.body.style.overflow='';
+  if(active>=0)trigger(active).focus({preventScroll:true});
+  active=-1;
+}
+function getImage(src) {
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>img.naturalWidth&&img.naturalHeight?resolve(img):reject(new Error('Foto kosong.'));
+    img.onerror=()=>reject(new Error('Foto tidak terbaca. Pilih JPG, PNG, atau WebP lain.'));
+    img.src=src;
+  });
+}
+async function choose(f,i) {
+  const serial=++pending;
+  let url;
+  try{
+    if(!f||i<0)return;
+    if(!/^image\/(jpeg|png|webp)$/i.test(f.type))throw new Error('Pilih foto JPG, PNG, atau WebP.');
+    url=URL.createObjectURL(f);
+    const img=await getImage(url);
+    if(serial!==pending)return;
+    openCrop(img,i);
+    message('');
+  }catch(e){
+    if(serial!==pending)return;
+    if(overlay.hidden)message(e.message,true);else byId('cropError').textContent=e.message;
+  }finally{if(url)URL.revokeObjectURL(url);}
+}
+cards.forEach((card,i)=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='pick';
+  btn.innerHTML='<span class="cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></span>';
+  btn.addEventListener('click',()=>{
+    if(photo[i])openCrop(photo[i].img,i,photo[i]);
+    else fileFor(i);
+  });
+  card.appendChild(btn);render(i);
+});
+byId('picker').addEventListener('change',e=>choose(e.target.files[0],active));
+byId('replace').onclick=()=>fileFor(active);
+byId('reset').onclick=resetCrop;
+byId('cancel').onclick=closeCrop;
+byId('remove').onclick=()=>{
+  if(!photo[active])return;
+  photo[active]=null;dirty=true;canExportEmpty=true;
+  render(active);message('Foto dihapus dari rancangan. Kartu ini kembali menampilkan inisial.');closeCrop();
+};
+byId('apply').onclick=()=>{
+  if(!working||active<0)return;
+  const data=crop.toDataURL('image/jpeg',.90);
+  if(!data.startsWith('data:image/jpeg;base64,')){byId('cropError').textContent='Foto gagal diproses. Pilih foto lain.';return;}
+  photo[active]={...working,zoom:byId('zoom').value,data};
+  dirty=true;render(active);message('');closeCrop();
+};
+byId('zoom').oninput=e=>{
+  if(!working)return;
+  const next=Number(e.target.value)/100*Math.max(CW/working.img.naturalWidth,CH/working.img.naturalHeight);
+  const ratio=next/working.scale;
+  working.x=CW/2-(CW/2-working.x)*ratio;
+  working.y=CH/2-(CH/2-working.y)*ratio;
+  working.scale=next;draw();
+};
+crop.onpointerdown=e=>{
+  if(!working||drag)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:working.x,sy:working.y};
+  crop.setPointerCapture(e.pointerId);
+};
+crop.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag.id||!working)return;
+  const r=crop.getBoundingClientRect();
+  working.x=drag.sx+(e.clientX-drag.x)*CW/r.width;
+  working.y=drag.sy+(e.clientY-drag.y)*CH/r.height;draw();
+};
+crop.onpointerup=crop.onpointercancel=crop.onlostpointercapture=()=>{drag=null;};
+crop.onkeydown=e=>{
+  const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(!working||!d)return;
+  e.preventDefault();working.x+=d[0]*6;working.y+=d[1]*6;draw();
+};
+document.addEventListener('keydown',e=>{
+  if(overlay.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();closeCrop();return;}
+  if(e.key!=='Tab')return;
+  const controls=Array.from(overlay.querySelectorAll('button,input,canvas')).filter(el=>!el.hidden&&!el.disabled);
+  const first=controls[0],last=controls[controls.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
+byId('preview').onchange=e=>byId('daftar-pengurus').classList.toggle('preview',e.target.checked);
+byId('download').onclick=()=>{
+  const html=buildHTML();
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='index.html';
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+  dirty=false;
+  message('Periksa folder Unduhan. Unggah hanya index.html ke GitHub. Jika namanya index (1).html, ubah menjadi index.html terlebih dahulu.');
+};
+byId('restore').onclick=()=>{byId('previous').value='';byId('previous').click();};
+async function restore(text) {
+  if(!text.includes('<!-- foto-pmkri-v1 -->'))throw new Error('Pilih index.html yang sebelumnya diunduh dari pengatur foto ini.');
+  const results=await Promise.all(keys.map(async key=>{
+    const token='data-anggota="'+key+'" width="400" height="480" alt="" onerror="this.remove()" src="';
+    const off=text.indexOf(token);
+    if(off===-1)return null;
+    const stop=text.indexOf('"',off+token.length);
+    const data=text.slice(off+token.length,stop);
+    if(stop<0||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(data))throw new Error('Data foto tidak lengkap.');
+    const img=await getImage(data);
+    return {data,img,scale:1,x:0,y:0,zoom:'100'};
+  }));
+  if(dirty&&!window.confirm('Ganti pilihan foto yang belum diunduh dengan isi file ini?'))return;
+  canExportEmpty=true;results.forEach((p,i)=>{photo[i]=p;render(i);});
+  dirty=false;byId('preview').checked=false;byId('daftar-pengurus').classList.remove('preview');
+  message('Foto dari hasil sebelumnya sudah dibuka. Klik kartu untuk mengganti atau menambah foto.');
+}
+byId('previous').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{await restore(await f.text());}catch(err){message(err.message,true);}
+};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+
+</script></body></html>
