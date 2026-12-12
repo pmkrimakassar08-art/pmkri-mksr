@@ -802,53 +802,7 @@ details[open] > summary .disclosure-icon::after { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-#daftar-pengurus {
-  --jarak-baris: 22px;
-  --cabang: 24px;
-  --garis-bagan: #b98756;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--jarak-baris) calc(2 * var(--cabang));
-  margin-bottom: 32px;
-}
 
-#daftar-pengurus > .board-card {
-  position: relative;
-  min-width: 0;
-  overflow: visible;
-}
-
-#daftar-pengurus > .board-card-lead {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: min(100%, 680px);
-  box-sizing: border-box;
-}
-
-#daftar-pengurus > .board-card[hidden] {
-  display: none;
-}
-
-/* Sembunyikan garis saat daftar sedang dicari. */
-#pengurus:has(#cari-pengurus:not(:placeholder-shown)) #daftar-pengurus {
-  --garis-bagan: transparent;
-}
-
-#daftar-pengurus > .board-card:not(.board-card-lead)::after,
-#daftar-pengurus > .board-card:not(.board-card-lead):nth-child(even)::before {
-  content: "";
-  position: absolute;
-  background: var(--garis-bagan);
-  pointer-events: none;
-}
-
-/* Garis mendatar yang menghubungkan setiap kartu. */
-#daftar-pengurus > .board-card:not(.board-card-lead)::after {
-  top: 50%;
-  width: calc(var(--cabang) + 2px);
-  height: 2px;
-  left: calc(0px - var(--cabang) - 2px);
-}
 #beranda {
   display: flex;
   flex-direction: column;
@@ -907,54 +861,7 @@ details[open] > summary .disclosure-icon::after { visibility: hidden; }
 
   #daftar-pengurus > .board-card:not(.board-card-lead):last-child::before {
     bottom: calc(50% - 2px);
-  }
-}
-#beranda > .identity-bar {
-  background: transparent;
-  border-top: 0;
-  color: #4b1727;
-}
-
-#beranda .identity-bar .eyebrow-light,
-#beranda .identity-bar .round-arrow {
-  color: #4b1727;
-}
-
-#beranda .identity-bar .identity-values,
-#beranda .identity-bar .round-arrow {
-  border-color: rgba(75, 23, 39, 0.3);
-}
-.site-header .nav-links a,
-.site-header .nav-links a[aria-current="page"],
-#navigasi .nav-links a {
-  color: #FF0000;
-  font-weight: 700;
-}
-
-.nav-links a:hover {
-  color: #D90000;
-  font-weight: 700;
-}
-.nav-links a {
-  color: #ff0000 !important;
-  font-weight: 700;
-}
-
-.nav-links a:hover,
-.nav-links a[aria-current="page"] {
-  color: #d90000 !important;
-  font-weight: 700;
-}
-.nav-links a {
-  color: #ff0000 !important;
-  font-weight: 700;
-}
-
-.nav-links a:hover,
-.nav-links a[aria-current="page"] {
-  color: #d90000 !important;
-  font-weight: 700;
-}
+  
 .foto-pengurus {
   width: 100px;
   height: 100px;
@@ -981,3 +888,99 @@ details[open] > summary .disclosure-icon::after { visibility: hidden; }
     height: 95px;
   }
 }
+/* PMKRI Makassar — tempel di akhir style.css.
+   Urutan di HTML: Ketua, Sekretaris Jenderal, Bendahara, lalu 6 presidium. */
+#daftar-pengurus.board-grid {
+  --garis: #af8047;
+  --sela: 24px;
+  --lengan: clamp(42px, 7vw, 98px);
+  --naik: 24px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(5, auto);
+  gap: 48px 0;
+  align-items: stretch;
+  justify-items: center;
+  padding: 0;
+  margin: 32px auto 0;
+  width: 100%;
+  max-width: 1440px;
+  box-sizing: border-box;
+  background: none;
+  overflow: visible;
+}
+
+/* Garis tengah dari Ketua sampai Bendahara. */
+#daftar-pengurus.board-grid::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: auto; right: auto; bottom: auto; left: auto;
+  top: 12px;
+  bottom: 12px;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: auto;
+  background: var(--garis);
+  border: 0;
+  transform: none;
+  opacity: 1;
+  z-index: -1;
+  pointer-events: none;
+}
+
+#daftar-pengurus.board-grid::after,
+#daftar-pengurus > .board-card::before,
+#daftar-pengurus > .board-card::after {
+  content: none;
+  display: none;
+}
+
+#daftar-pengurus.board-grid > .board-card {
+  position: relative;
+  top: auto; right: auto; bottom: auto; left: auto;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: flex-start;
+  justify-self: center;
+  order: 0;
+  grid-area: auto;
+  box-sizing: border-box;
+  width: calc(100% - var(--sela));
+  min-width: 0;
+  max-width: none;
+  height: auto;
+  min-height: 110px;
+  padding: 18px 16px;
+  margin: 0;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #9d2234, #81192b);
+  color: #fffaf0;
+  box-shadow: 0 0 0 2px #fffaf2, 0 0 0 3px #ddc9ac,
+              0 6px 12px rgba(63, 25, 26, .09);
+  overflow: visible;
+  transform: none;
+  text-align: left;
+  gap: 0;
+}
+
+#daftar-pengurus > .board-card > div {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  text-align: inherit;
+}
+#daftar-pengurus > .board-card > .initials {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin: 0 14px 0 0;
+  background: #f9edd6;
+  color: #701529;
