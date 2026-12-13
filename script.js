@@ -1,433 +1,463 @@
 "use strict";
-
-const hero = document.querySelector(".hero");
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-if (hero) {
-  const heroBackgroundStyles = document.createElement("style");
-  heroBackgroundStyles.textContent = `
-    .hero {
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-    }
-    .hero::before {
-      position: absolute;
-      z-index: 1;
-      inset: 0;
-      background: linear-gradient(90deg, rgba(249, 246, 239, .76), rgba(249, 246, 239, .60));
-      content: "";
-      pointer-events: none;
-    }
-    .hero-video-background {
-      position: absolute;
-      z-index: 0;
-      inset: 0;
-      overflow: hidden;
-      background: #70404a url("pmkri-makassar.webp") center / cover no-repeat;
-      pointer-events: none;
-      filter: saturate(1.08) contrast(1.06);
-    }
-    .hero-video-background iframe {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: max(100%, 177.78vh);
-      height: max(100%, 56.25vw);
-      border: 0;
-      /* Hindari zoom tambahan agar video latar tidak terlalu memenuhi layar. */
-      transform: translate(-50%, -50%) scale(1);
-      filter: contrast(1.08) saturate(1.06) brightness(1.04);
-      pointer-events: none;
-    }
-    .hero-layout,
-    .hero > .identity-bar {
-      position: relative;
-      z-index: 2;
-    }
-    .hero .hero-layout { grid-template-columns: minmax(0, 1fr); }
-    .hero .hero-figure { display: none; }
-    .hero .hero-copy {
-      width: min(100%, 1100px);
-      margin-inline: auto;
-      text-align: center;
-    }
-    .hero-title-lockup {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: clamp(18px, 3vw, 42px);
-      margin: 0 auto;
-    }
-    .hero-branch-logo {
-      display: block;
-      width: clamp(82px, 12vw, 156px);
-      height: clamp(82px, 12vw, 156px);
-      flex: 0 0 auto;
-      object-fit: contain;
-    }
-    .hero .hero-eyebrow { justify-content: center; margin-inline: auto; }
-    .hero h1.hero-title {
-      color: #ffdf00;
-      font-size: clamp(2.6rem, 6.4vw, 6.2rem);
-      line-height: .98;
-      letter-spacing: .005em;
-      text-align: left;
-      text-shadow: 0 3px 24px rgba(0, 0, 0, .36);
-    }
-    .hero h1.hero-title em {
-      display: block;
-      margin-top: .08em;
-      color: #2e9b4b;
-      font-style: normal;
-    }
-    .hero .hero-description { max-width: 39rem; margin: 18px auto 0; }
-    .hero .hero-actions { justify-content: center; }
-    /* Bar identitas lebih ringkas dan seimbang pada bagian bawah Beranda. */
-    .hero .identity-layout {
-      grid-template-columns: minmax(220px, .72fr) minmax(0, 1.28fr);
-      align-items: stretch;
-    }
-    .hero .identity-date,
-    .hero .identity-values {
-      padding-block: 17px;
-    }
-    .hero .identity-date { align-self: center; }
-    .hero .identity-values { padding-left: clamp(18px, 3vw, 42px); }
-    @media (max-width: 840px) {
-      .hero::before { background: rgba(249, 246, 239, .84); }
-      .hero .identity-layout { grid-template-columns: .76fr 1.24fr; }
-      .hero .identity-values { padding-left: 20px; }
-    }
-    @media (max-width: 560px) {
-      .hero-title-lockup { gap: 12px; }
-      .hero-branch-logo { width: clamp(64px, 20vw, 84px); height: clamp(64px, 20vw, 84px); }
-      .hero h1.hero-title { font-size: clamp(2rem, 8.5vw, 3rem); }
-      .hero .identity-layout { grid-template-columns: 1fr; }
-      .hero .identity-date,
-      .hero .identity-values { padding-block: 14px; }
-      .hero .identity-values { padding-left: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .hero::before { background: rgba(249, 246, 239, .9); }
-    }
-  `;
-  document.head.append(heroBackgroundStyles);
-
-  const heroCopy = hero.querySelector(".hero-copy");
-  const heroHeading = hero.querySelector(".hero-copy h1");
-  if (heroCopy && heroHeading) {
-    heroHeading.classList.add("hero-title");
-    if (!hero.querySelector(".hero-title-lockup")) {
-      const lockup = document.createElement("div");
-      lockup.className = "hero-title-lockup";
-      const branchLogo = document.createElement("img");
-      branchLogo.className = "hero-branch-logo";
-      branchLogo.src = "logo.jpg.png";
-      branchLogo.alt = "Logo PMKRI Cabang Makassar";
-      branchLogo.width = 150;
-      branchLogo.height = 150;
-      // Insert the wrapper before moving the heading into it; inserting relative
-      // to the heading after moving it caused a DOM exception and stopped script.js.
-      heroCopy.insertBefore(lockup, heroHeading);
-      lockup.append(branchLogo, heroHeading);
-    }
+const kegiatan = [
+  {
+    "foto": "assets/bosowa.jpg",
+    "jenis": "Kaderisasi",
+    "tanggal": "23–24 Oktober 2026",
+    "lokasi": "Aula Gereja Katolik Paroki Santo Paulus Tello",
+    "judul": "Komisariat Universitas Bosowa menyambut anggota baru",
+    "alt": "Peserta dan pendamping MPAB Universitas Bosowa di aula paroki",
+    "media": "Infokita Sulsel",
+    "url": "https://www.infokitasulsel.com/2026/10/pmkri-komisariat-unibos-gelar-mpab-2026.html",
+    "isi": [
+      "Mahasiswa dari sejumlah fakultas di Universitas Bosowa mengikuti Masa Penerimaan Anggota Baru (MPAB) selama dua hari di Tello, Makassar.",
+      "Para peserta mengenal sejarah perhimpunan, struktur organisasi, serta peran mahasiswa dalam kehidupan berbangsa. Tiga Benang Merah menjadi pokok pembicaraan tentang cara menghubungkan iman, persaudaraan, dan sikap kritis dalam kehidupan kampus."
+    ]
+  },
+  {
+    "foto": "assets/literasi.jpg",
+    "jenis": "Diskusi",
+    "tanggal": "13 Agustus 2026",
+    "lokasi": "Margasiswa PMKRI Makassar",
+    "judul": "Bedah buku Stand Strong bersama PMKRI Salatiga",
+    "alt": "Kader PMKRI Makassar dan Salatiga dalam pertemuan bedah buku",
+    "media": "Luminasia",
+    "url": "https://www.luminasia.id/2026/08/16/pmkri-makassar-dan-salatiga-kolaborasi-perkuat-literasi-lewat-bedah-buku-stand-strong",
+    "isi": [
+      "Kader Makassar dan Salatiga bertemu di Margasiswa untuk membahas buku Stand Strong karya Nick Vujicic. Peserta mendiskusikan pengalaman menghadapi perundungan, menerima diri, dan bangkit setelah mengalami kegagalan.",
+      "Pertemuan lintas cabang ini memberi ruang bagi peserta untuk membandingkan pemahaman mereka atas bacaan dengan pengalaman sehari-hari sebagai mahasiswa."
+    ]
+  },
+  {
+    "foto": "assets/pangamaseang.jpg",
+    "jenis": "Sosial",
+    "tanggal": "7 September 2025",
+    "lokasi": "Panti Asuhan Pangamaseang",
+    "judul": "Kunjungan kasih ke Panti Asuhan Pangamaseang",
+    "alt": "Foto bersama saat kunjungan ke Panti Asuhan Pangamaseang",
+    "media": "Maritim News",
+    "url": "https://www.maritimnews.co/menyongsong-70-tahun-pmkri-cabang-makassar-gelar-baksos-di-panti-asuhan-pangamaseang",
+    "isi": [
+      "Menjelang ulang tahun ke-70 cabang, kader PMKRI Makassar berkunjung ke Panti Asuhan Pangamaseang. Mereka berdoa bersama anak-anak dan berbincang dengan penghuni panti.",
+      "Kader juga menyerahkan sembako dan kebutuhan sehari-hari. Kunjungan ini menjadi cara keluarga PMKRI Makassar merayakan hari lahir cabang bersama masyarakat."
+    ]
+  },
+  {
+    "foto": "assets/pelatih.jpg",
+    "jenis": "Kaderisasi",
+    "tanggal": "12–13 Desember 2025",
+    "lokasi": "Aula Margasiswa PMKRI Makassar",
+    "judul": "Pelatihan untuk pendamping kader baru",
+    "alt": "Kader peserta pelatihan fasilitator di Margasiswa",
+    "media": "Narasi Media",
+    "url": "https://narasimedia.id/tot-pmkri-cabang-makassar-latih-kader-menjadi-pemimpin-dan-agen-perubahan/",
+    "isi": [
+      "Selama dua hari, peserta pelatihan Training of Trainers di Margasiswa berlatih memandu diskusi dan mendampingi proses belajar anggota. Mereka juga mempelajari kepemimpinan, analisis sosial, dan pengorganisasian gerakan.",
+      "Melalui simulasi dan refleksi bersama, peserta mencoba menerapkan materi dalam situasi yang akan mereka hadapi saat memfasilitasi kaderisasi."
+    ]
+  },
+  {
+    "foto": "assets/mabim.jpg",
+    "jenis": "Kaderisasi",
+    "tanggal": "24 Mei–5 Juni 2025",
+    "lokasi": "Wisma Baruga Kare dan Aula Margasiswa",
+    "judul": "Dari penerimaan anggota hingga masa bimbingan",
+    "alt": "Peserta MPAB dan MABIM 2025 bersama pengurus PMKRI",
+    "media": "Luminasia",
+    "url": "https://www.luminasia.id/2025/06/21/pmkri-cabang-makassar-cetak-kader-baru-kritis-dan-solutif",
+    "isi": [
+      "PMKRI Makassar menyelenggarakan Masa Penerimaan Anggota Baru (MPAB) dan Masa Bimbingan (MABIM) di Wisma Baruga Kare serta Aula Margasiswa. Pengurus, senior, dan alumni ikut mendampingi peserta.",
+      "Materi meliputi tujuan perhimpunan, sejarah gerakan mahasiswa, analisis sosial, serta kepemimpinan. Dalam diskusi, peserta mendapat kesempatan menguji gagasan dan menyampaikan pertanyaan."
+    ]
+  },
+  {
+    "foto": "assets/audiensi.jpg",
+    "jenis": "Organisasi",
+    "tanggal": "19 November 2024",
+    "lokasi": "Makassar, Sulawesi Selatan",
+    "judul": "Audiensi dengan Pemerintah Provinsi Sulawesi Selatan",
+    "alt": "Perwakilan cabang dan panitia bersama Pj. Gubernur Sulawesi Selatan",
+    "media": "Toraya Pos",
+    "url": "https://torayapos.co.id/pj-gubernur-sulsel-akan-hadir-di-acara-sidang-mpai-yang-digelar-pmkri-cabang-makassar/",
+    "isi": [
+      "Pengurus PMKRI Makassar dan panitia Sidang Majelis Permusyawaratan Anggota Istimewa (MPAI) bertemu dengan Penjabat Gubernur Sulawesi Selatan, Zudan Arif Fakrulloh.",
+      "Panitia menyampaikan rencana sidang yang mempertemukan cabang dan calon cabang dari seluruh Indonesia, termasuk rencana pembahasan persoalan di tingkat daerah dan nasional."
+    ]
   }
+];
 
-  if (!prefersReducedMotion.matches) {
-    const videoBackground = document.createElement("div");
-    videoBackground.className = "hero-video-background";
-    videoBackground.setAttribute("aria-hidden", "true");
+const $ = (selector, root = document) => root.querySelector(selector);
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const icon = id => '<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
+const plain = text => String(text ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const wa = "https://wa.me/6285185346006?text=";
+const pop = $("#popup");
+const detail = $("#detail");
+let photoMove;
+const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+const easing="cubic-bezier(.17,.78,.25,1)";
+const canAnimate=()=>!reducedMotion.matches && typeof Element.prototype.animate==="function";
 
-    const videoFrame = document.createElement("iframe");
-    videoFrame.src = "https://www.youtube-nocookie.com/embed/gI_9En-h5qs?autoplay=1&mute=1&controls=0&loop=1&playlist=gI_9En-h5qs&playsinline=1&rel=0&modestbranding=1&vq=hd1080";
-    videoFrame.title = "Video latar PMKRI Makassar";
-    videoFrame.tabIndex = -1;
-    videoFrame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
-    videoFrame.setAttribute("loading", "eager");
-    videoFrame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-    videoBackground.append(videoFrame);
-    hero.prepend(videoBackground);
+// Start a dialog near its trigger and keep the list in place behind it.
+let dialogMotion, dialogStart;
+function openDetail(kind,html,trigger,direction=0) {
+  const entering=!pop.open;
+  dialogMotion?.cancel();
+  pop.classList.remove("closing");
+  pop.className=kind+"-mode";
+  detail.innerHTML=html;
+  all(".bio-main dl>div",detail).forEach((row,i)=>row.style.setProperty("--i",i));
+  if(entering)pop.showModal();
+  pop.scrollTop=0;
+  $(".close").focus({preventScroll:true});
+  if(!canAnimate())return;
+  if(entering){
+    const from=trigger?.getBoundingClientRect();
+    const to=pop.getBoundingClientRect();
+    const dx=from?(from.x+from.width/2-to.x-to.width/2)*.32:0;
+    const dy=from?(from.y+from.height/2-to.y-to.height/2)*.32:18;
+    dialogStart={opacity:0,transform:"translate("+dx+"px,"+dy+"px) scale(.78)"};
+    dialogMotion=pop.animate([dialogStart,{opacity:1,transform:"none"}],
+      {duration:390,easing});
+  }else{
+    const panel=direction?$(".bio-title",detail):detail;
+    dialogMotion=panel.animate([
+      {opacity:.1,transform:direction?"translateX("+direction*42+"px)":"translateY(12px)"},
+      {opacity:1,transform:"none"}
+    ],{duration:335,easing});
   }
 }
-
-// Keep each navigation destination in its own scrollable viewport. Scrolling
-// stays within the current page; only a navigation click changes the page.
-const pageNavigationStyles = document.createElement("style");
-pageNavigationStyles.textContent = `
-  html.has-js,
-  html.has-js body {
-    height: 100%;
-    overflow: hidden;
-  }
-  html.has-js body {
-    height: 100vh;
-    height: 100dvh;
-  }
-  html.has-js .site-header { flex: 0 0 auto; }
-  html.has-js main#konten {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: hidden;
-  }
-  html.has-js main#konten > section:not([hidden]) {
-    display: block;
-    height: 100%;
-    min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    scrollbar-gutter: stable;
-  }
-`;
-document.head.append(pageNavigationStyles);
-
-const header = document.querySelector(".site-header");
-const menuButton = document.querySelector(".nav-toggle");
-const mobile = window.matchMedia("(max-width: 840px)");
-const navLinks = [...document.querySelectorAll(".nav-links a")];
-const sections = new Map(
-  navLinks.map((link) => [link.hash, document.querySelector(link.hash)]),
-);
-const tabList = document.querySelector("[data-about-tabs]");
-const tabs = tabList ? [...tabList.querySelectorAll("button")] : [];
-const panels = tabs.map((tab) => document.getElementById(tab.dataset.panel));
-const pageFooter = document.querySelector(".site-footer");
-const headerCta = document.querySelector(".button-header[href='#kontak']");
-
-function setMenuOpen(open) {
-  if (menuButton) menuButton.setAttribute("aria-expanded", String(open));
+function finishDialog(){
+  dialogMotion?.cancel();
+  dialogMotion=null;
+  dialogStart=null;
+  pop.classList.remove("closing");
+  if(pop.open)pop.close();
 }
-
-if (menuButton) {
-  menuButton.addEventListener("click", () => {
-    setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true");
-  });
+function dismissDialog(){
+  if(!pop.open || pop.classList.contains("closing"))return;
+  if(!canAnimate() || !dialogStart){finishDialog();return}
+  const current=getComputedStyle(pop);
+  const pose={opacity:current.opacity,transform:current.transform};
+  dialogMotion?.cancel();
+  pop.classList.add("closing");
+  dialogMotion=pop.animate([pose,dialogStart],{duration:180,easing:"ease-in",fill:"forwards"});
+  dialogMotion.onfinish=finishDialog;
 }
+$(".close").addEventListener("click",dismissDialog);
+pop.addEventListener("cancel",event=>{event.preventDefault();dismissDialog()});
+let pressedOutside=false;
+pop.addEventListener("pointerdown",e=>{pressedOutside=e.target===pop});
+pop.addEventListener("click",e=>{if(e.target===pop && pressedOutside)dismissDialog();pressedOutside=false});
+pop.addEventListener("close",()=>{if(!pop.open)detail.replaceChildren()});
 
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && mobile.matches && menuButton && menuButton.getAttribute("aria-expanded") === "true") {
-    setMenuOpen(false);
-    menuButton.focus();
-  }
+const nav=$("#navigasi");
+const menu=$(".menu");
+const links=all("#navigasi a");
+const sections=links.map(link=>$(link.hash));
+function toggleMenu(open) {
+  menu.setAttribute("aria-expanded",String(open));
+  menu.setAttribute("aria-label",open?"Tutup menu":"Buka menu");
+  nav.classList.toggle("open",open);
+}
+menu.addEventListener("click",()=>toggleMenu(!nav.classList.contains("open")));
+document.addEventListener("click",e=>{if(!menu.contains(e.target))toggleMenu(false)});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && nav.classList.contains("open")){toggleMenu(false);menu.focus()}
 });
+window.matchMedia("(max-width:980px)").addEventListener("change",()=>toggleMenu(false));
+// Only the selected page participates in layout, focus navigation and scrolling.
+const main=$("#utama");
+const homeTitle=document.title;
+let active=-1;
+if ("scrollRestoration" in history) history.scrollRestoration="manual";
 
-function selectTab(selected) {
-  tabs.forEach((tab, index) => {
-    const active = selected === index;
-    tab.setAttribute("aria-selected", String(active));
-    tab.tabIndex = active ? 0 : -1;
-    panels[index].hidden = !active;
-  });
-}
-
-function changeTab(index) {
-  selectTab(index);
-  const hash = "#" + panels[index].id;
-  if (location.hash !== hash) history.replaceState(null, "", hash);
-}
-
-function updateResponsiveControls() {
-  setMenuOpen(false);
-  if (tabList) tabList.setAttribute("aria-orientation", mobile.matches ? "horizontal" : "vertical");
-}
-
-if (tabList) {
-  tabList.setAttribute("role", "tablist");
-  updateResponsiveControls();
-  mobile.addEventListener("change", updateResponsiveControls);
-}
-
-if (tabs.length) {
-  tabs.forEach((tab, index) => {
-    tab.setAttribute("role", "tab");
-    tab.setAttribute("aria-controls", panels[index].id);
-    panels[index].setAttribute("role", "tabpanel");
-    panels[index].setAttribute("aria-labelledby", tab.id);
-    panels[index].tabIndex = 0;
-    tab.addEventListener("click", () => changeTab(index));
-  });
-
-  tabList.addEventListener("keydown", (event) => {
-    const current = tabs.indexOf(event.target);
-    if (current < 0) return;
-
-    const previous = mobile.matches ? "ArrowLeft" : "ArrowUp";
-    const next = mobile.matches ? "ArrowRight" : "ArrowDown";
-    let selected;
-    switch (event.key) {
-      case previous: selected = (current - 1 + tabs.length) % tabs.length; break;
-      case next: selected = (current + 1) % tabs.length; break;
-      case "Home": selected = 0; break;
-      case "End": selected = tabs.length - 1; break;
-      default: return;
-    }
-
-    event.preventDefault();
-    changeTab(selected);
-    tabs[selected].focus();
-  });
-}
-
-function renderPage(focusHeading = false) {
-  const panelIndex = panels.findIndex((panel) => "#" + panel.id === location.hash);
-  const requested = panelIndex >= 0 ? "#tentang" : location.hash;
-  const active = sections.has(requested) ? requested : "#beranda";
-  const activeSection = sections.get(active);
-
-  sections.forEach((section, hash) => { section.hidden = hash !== active; });
-  navLinks.forEach((link) => {
-    if (link.hash === active) link.setAttribute("aria-current", "page");
+const navLine=document.createElement("span");
+navLine.className="nav-line";
+navLine.setAttribute("aria-hidden","true");
+links.forEach((link,i)=>link.style.setProperty("--i",i));
+const sweep=$("#sweep");
+sweep.addEventListener("animationend",()=>sweep.classList.remove("running"));
+let glide,transition;
+function indicatePage(index){
+  const from=navLine.getBoundingClientRect();
+  glide?.cancel();
+  links.forEach((link,i)=>{
+    if(i===index)link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
   });
-  if (active === "#tentang") selectTab(Math.max(0, panelIndex));
-  if (pageFooter) activeSection.append(pageFooter);
-  activeSection.scrollTop = 0;
-  setMenuOpen(false);
-
-  if (focusHeading) {
-    const heading = activeSection.querySelector("h1, h2");
-    heading.tabIndex = -1;
-    heading.focus({ preventScroll: true });
-  }
+  links[index].append(navLine);
+  if(!canAnimate() || !from.width)return;
+  const to=navLine.getBoundingClientRect();
+  if(!to.width)return;
+  glide=navLine.animate([
+    {transform:"translateX("+(from.left-to.left)+"px) scaleX("+from.width/to.width+")",backgroundColor:"#c68e3d"},
+    {transform:"none",backgroundColor:"#831128"}
+  ],{duration:460,easing});
 }
 
-document.addEventListener("click", (event) => {
-  if (header && !header.contains(event.target)) setMenuOpen(false);
-  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-
-  const link = event.target.closest('a[href^="#"]');
-  if (!link) return;
-  const destination = link.hash;
-  if (destination === "#konten") {
-    event.preventDefault();
-    document.getElementById("konten").focus();
-    return;
-  }
-  if (!sections.has(destination) && !panels.some((panel) => "#" + panel.id === destination)) return;
-
-  event.preventDefault();
-  if (location.hash !== destination) history.pushState(null, "", destination);
-  renderPage(true);
+// The page changes immediately. All motion is decorative and can be interrupted.
+function showPage(index){
+  const page=sections[index];
+  const previous=active;
+  if(pop.open)finishDialog();
+  toggleMenu(false);
+  transition?.cancel();
+  sweep.classList.remove("running");
+  active=index;
+  sections.forEach((section,i)=>section.hidden=i!==index);
+  indicatePage(index);
+  document.title=index===0?homeTitle:links[index].textContent+" | PMKRI Cabang Makassar";
+  main.scrollTop=0;
+  page.tabIndex=-1;
+  if(previous===-1)return;
+  page.focus({preventScroll:true});
+  if(previous===index || !canAnimate())return;
+  const direction=Math.sign(index-previous);
+  sweep.classList.toggle("backward",direction<0);
+  sweep.classList.add("running");
+  transition=page.animate([
+    {opacity:.34,transform:"translateX("+(direction*24)+"px)"},
+    {opacity:1,transform:"none"}
+  ],{duration:425,easing});
+}
+reducedMotion.addEventListener("change",()=>{
+  if(!reducedMotion.matches)return;
+  glide?.cancel();
+  photoMove?.cancel();
+  transition?.cancel();
+  sweep.classList.remove("running");
+  if(pop.classList.contains("closing"))finishDialog();
+  else dialogMotion?.cancel();
 });
 
-if (headerCta) {
-  headerCta.addEventListener("click", (event) => {
-    const dest = document.getElementById("kontak");
-    if (!dest) return;
+function syncLocation(){
+  const index=Math.max(0,links.findIndex(link=>link.hash===location.hash));
+  if(index!==active)showPage(index);
+}
+window.addEventListener("popstate",syncLocation);
+window.addEventListener("hashchange",syncLocation);
+syncLocation();
 
+document.addEventListener("click",event=>{
+  if(event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+  const control=event.target.closest("button,a");
+  if(!control)return;
+  if(control.animate && !reducedMotion.matches){
+    control.animate([{scale:".96"},{scale:"1"}],{duration:230,easing:"ease-out"});
+  }
+  if(!control.matches('a[href^="#"]'))return;
+  if(control.hash==="#utama"){
     event.preventDefault();
-    if (location.hash !== "#kontak") history.pushState(null, "", "#kontak");
-    renderPage(true);
-    requestAnimationFrame(() => {
-      dest.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    sections[active].focus({preventScroll:true});
+    main.scrollTop=0;
+    return;
+  }
+  const index=links.findIndex(link=>link.hash===control.hash);
+  if(index===-1)return;
+  event.preventDefault();
+  if(index!==active){
+    try{history.pushState(null,"",control.hash)}
+    catch{location.hash=control.hash}
+  }
+  showPage(index);
+});
+
+const shots=all(".photos img");
+const dots=all(".indicators button");
+let slide=0;
+function changeSlide(i){
+  const previous=slide;
+  slide=(i+shots.length)%shots.length;
+  if(slide===previous)return;
+  photoMove?.cancel();
+  if(canAnimate()){
+    const next=shots[slide];
+    const dir=i>previous?1:-1;
+    photoMove=next.animate(
+      [{translate:dir*2+"% 0",opacity:.25},{translate:"0 0",opacity:1}],
+      {duration:650,easing}
+    );
+  }
+  shots.forEach((image,k)=>image.classList.toggle("show",k===slide));
+  dots.forEach((btn,k)=>btn.setAttribute("aria-pressed",String(k===slide)));
+  $("#slide-status").textContent=dots[slide].getAttribute("aria-label");
+}
+dots.forEach((button,i)=>button.addEventListener("click",()=>changeSlide(i)));
+all("[data-slide]").forEach(button=>button.addEventListener("click",()=>changeSlide(slide+Number(button.dataset.slide))));
+let point;
+$(".hero").addEventListener("touchstart",e=>{point=e.touches[0]},{passive:true});
+$(".hero").addEventListener("touchend",e=>{
+  if(!point)return;
+  const x=e.changedTouches[0].clientX-point.clientX, y=e.changedTouches[0].clientY-point.clientY;
+  if(Math.abs(x)>60 && Math.abs(x)>Math.abs(y)*1.65)changeSlide(slide+(x<0?1:-1));
+  point=null;
+},{passive:true});
+$(".zoom").addEventListener("click",()=>{
+  const label=dots[slide].getAttribute("aria-label");
+  const evt=kegiatan.find(item=>item.foto===shots[slide].getAttribute("src"));
+  const credit=evt?' · <a href="'+evt.url+'" target="_blank" rel="noopener noreferrer">'+evt.media+'</a>':'';
+  openDetail("gallery",'<img alt="'+plain(label)+'" class="image-full" src="'+shots[slide].getAttribute("src")+'"><p class="credit" id="popup-title">'+plain(label)+credit+'</p>',$('.zoom'));
+});
+
+const tabs=all(".tabbar button");
+function chooseTab(index){
+  tabs.forEach((tab,i)=>{
+    tab.setAttribute("aria-selected",String(index===i));
+    tab.tabIndex=i===index?0:-1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden=index!==i;
   });
 }
-
-document.documentElement.classList.add("has-js");
-if (menuButton) menuButton.hidden = false;
-if (tabList) tabList.hidden = false;
-renderPage();
-window.addEventListener("hashchange", () => renderPage(true));
-
-const boardSearch = document.getElementById("cari-pengurus");
-const boardGrid = document.getElementById("daftar-pengurus");
-const boardCards = [...document.querySelectorAll("#daftar-pengurus > .board-card")].map((card) => ({
-  card,
-  text: [...card.querySelectorAll("h3, p")].map((element) => element.textContent).join(" ").toLocaleLowerCase("id"),
+tabs.forEach((tab,i)=>{
+  tab.addEventListener("click",()=>chooseTab(i));
+  tab.addEventListener("keydown",event=>{
+    const dest={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+    if(dest===undefined)return;
+    event.preventDefault();chooseTab(dest);tabs[dest].focus();
+  });
+});
+const filters=all(".filters button");
+const more=$(".more");
+let category="Semua",expanded=false;
+const meta = data=>'<span class="eventmeta"><b>'+plain(data.jenis)+'</b>'+plain(data.tanggal)+'</span>';
+function showStory(data,trigger){
+  openDetail("story",'<img class="image-full" src="'+data.foto+'" alt="'+plain(data.alt)+'"><article class="story">'+meta(data)+
+    '<h2 class="pop-title" id="popup-title">'+plain(data.judul)+'</h2><div class="location">'+icon("map-pin")+plain(data.lokasi)+'</div>'+
+    data.isi.map(t=>'<p>'+plain(t)+'</p>').join('')+'<div class="credit">Sumber berita dan foto · <a target="_blank" rel="noopener noreferrer" href="'+data.url+'">'+data.media+'</a></div></article>',trigger);
+}
+function renderEvents(){
+  const list=kegiatan.filter(k=>category==="Semua"||k.jenis===category);
+  const show=expanded?list:list.slice(0,3);
+  $("#events").replaceChildren(...show.map((item,i)=>{
+    const el=document.createElement("button");el.type="button";el.className="event";
+    el.style.setProperty("--i",i);
+    el.setAttribute("aria-haspopup","dialog");
+    el.innerHTML='<span class="shot"><img loading="lazy" width="600" height="360" src="'+item.foto+'" alt=""></span>'+meta(item)+'<span class="headline">'+plain(item.judul)+'</span>';
+    el.addEventListener("click",()=>showStory(item,el));
+    return el;
+  }));
+  more.hidden=list.length<=3;
+  more.setAttribute("aria-expanded",String(expanded));
+  more.innerHTML=expanded?'Tampilkan lebih sedikit '+icon("minus"):'Lihat semua kegiatan '+icon("plus");
+}
+filters.forEach(button=>button.addEventListener("click",()=>{
+  filters.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+  category=button.textContent;expanded=false;renderEvents();
 }));
-const emptyBoard = document.querySelector("[data-board-empty]");
-const boardStatus = document.querySelector("[data-board-status]");
+more.addEventListener("click",()=>{
+  expanded=!expanded;renderEvents();
+  if(!expanded)main.scrollTo({top:0,behavior:reducedMotion.matches?"auto":"smooth"});
+  else all(".event")[3]?.focus({preventScroll:true});
+});
+renderEvents();
 
-if (boardGrid && boardSearch && emptyBoard && boardStatus) {
-  document.querySelector("[data-board-filter]").hidden = false;
-  const filterBoard = () => {
-    const search = boardSearch.value.trim().toLocaleLowerCase("id");
-    const words = search.split(/\s+/).filter(Boolean);
-    let matches = 0;
-    boardCards.forEach(({ card, text }) => {
-      const visible = words.every((word) => text.includes(word));
-      card.hidden = !visible;
-      if (visible) matches += 1;
-    });
-    boardGrid.classList.toggle("is-filtered", words.length > 0);
-    boardGrid.hidden = matches === 0;
-    emptyBoard.hidden = matches > 0;
-    boardStatus.textContent = search ? matches + " pengurus ditemukan." : "";
+// Pertahankan urutan data editor. Tab dan navigasi biodata mengikuti susunan bagan.
+const pengurus=window.PENGURUS.slice();
+const treasurer=pengurus.findIndex(person=>person.jabatan==="Bendahara");
+if(treasurer!==-1)pengurus.push(...pengurus.splice(treasurer,1));
+const positions=["chair","secretary","pair","pair","field","field","field","field","treasurer"];
+let visible=pengurus.slice();
+function portrait(person){
+  const initials=plain(person.inisial||person.nama.split(/\s+/).slice(0,2).map(word=>word[0]).join(""));
+  const path=String(person.foto||"");
+  const image=/^(?:assets\/[\w./-]+|data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+)$/.test(path);
+  return '<span class="monogram" aria-hidden="true">'+(image?'<img alt="" src="'+plain(path)+'">':initials)+'</span>';
+}
+function contact(key,value){
+  const v=plain(value);
+  if(key==="hp"&&/^\+?[\d\s().-]{6,30}$/.test(value))return '<a class="textlink" href="tel:'+value.replace(/[^0-9+]/g,'')+'">'+v+'</a>';
+  if(key==="email"&&/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(value))return '<a class="textlink" href="mailto:'+encodeURIComponent(value).replace("%40","@")+'">'+v+'</a>';
+  return v||"—";
+}
+function showBio(person,trigger,direction=0){
+  const pos=visible.indexOf(person);
+  const ttl=[person.tempatLahir,person.tanggalLahir].filter(Boolean).join(", ");
+  const rows=[["Tempat, tanggal lahir","lahir",ttl],["Asal kampus","kampus",person.kampus],["Asal komisariat","komisariat",person.komisariat],["Alamat","alamat",person.alamat],["Nomor HP","hp",person.hp],["Alamat email","email",person.email]];
+  const nav=visible.length<2?"":'<div><button class="round" type="button" data-dir="-1" aria-label="Pengurus sebelumnya">'+icon("chevron-left")+'</button><span>'+(pos+1)+' / '+visible.length+'</span><button type="button" class="round" data-dir="1" aria-label="Pengurus berikutnya">'+icon("chevron-right")+'</button></div>';
+  openDetail("bio",'<div class="bio-head"><p class="eyebrow">Biodata pengurus</p><div class="bio-title">'+portrait(person)+'<div aria-live="polite"><h2 id="popup-title">'+plain(person.nama)+'</h2><p>'+plain(person.jabatan)+'</p></div></div></div><div class="bio-main"><dl>'+
+    rows.map(([label,key,value])=>'<div><dt>'+label+'</dt><dd>'+contact(key,value||"")+'</dd></div>').join("")+
+    '</dl>'+(rows.some(row=>!row[2])?'<small>Tanda “—” berarti data belum dipublikasikan.</small>':'')+
+    '</div><footer class="bio-end"><button class="textlink" id="via" type="button">Hubungi sekretariat</button>'+nav+'</footer>',trigger,direction);
+  all("[data-dir]",detail).forEach(b=>b.addEventListener("click",()=>{
+    const dir=Number(b.dataset.dir);
+    showBio(visible[(pos+dir+visible.length)%visible.length],null,dir);
+    $('[data-dir="'+dir+'"]',detail).focus({preventScroll:true});
+  }));
+  $("#via").addEventListener("click",()=>compose("Menghubungi pengurus",person.jabatan));
+}
+function renderPeople(){
+  const board=$("#people");
+  const query=$("#find").value.trim().toLocaleLowerCase("id");
+  const words=query.split(/\s+/);
+  const chart=!query && pengurus.length===positions.length;
+  board.classList.toggle("chart",chart);
+  board.classList.toggle("search-results",!chart);
+  board.setAttribute("aria-label",chart?"Bagan Dewan Pimpinan Cabang":"Daftar pengurus");
+  visible=pengurus.filter(p=>words.every(term=>(p.nama+" "+p.jabatan).toLocaleLowerCase("id").includes(term)));
+  $(".empty").hidden=visible.length>0;
+  $("#search-status").textContent=visible.length+" pengurus ditemukan";
+  board.replaceChildren(...visible.map((person,i)=>{
+    const position=pengurus.length===positions.length?positions[pengurus.indexOf(person)]:"field";
+    const card=document.createElement("button");
+    card.className="person "+position;
+    card.type="button";
+    card.style.setProperty("--i",Math.min(i,8));
+    card.setAttribute("aria-label","Biodata "+person.nama+", "+person.jabatan);
+    card.setAttribute("aria-haspopup","dialog");
+    card.innerHTML=portrait(person)+'<span class="identity"><small>'+plain(person.jabatan)+'</small><strong>'+plain(person.nama)+'</strong></span>';
+    card.addEventListener("click",()=>showBio(person,card));
+    if(!chart)return card;
+    const node=document.createElement("div");
+    node.className="node "+position;
+    node.append(card);
+    return node;
+  }));
+}
+$("#find").addEventListener("input",renderPeople);
+$("#clear").addEventListener("click",()=>{$("#find").value="";renderPeople();$("#find").focus()});
+renderPeople();
+
+function compose(topic,role="pengurus cabang",trigger){
+  const messages={
+    "Informasi umum":"Halo PMKRI Cabang Makassar, saya ingin bertanya tentang kegiatan cabang.",
+    "Keanggotaan":"Halo PMKRI Cabang Makassar, saya ingin bergabung. Boleh saya mengetahui syarat dan jadwal penerimaan anggota baru?",
+    "Kerja sama":"Halo PMKRI Cabang Makassar, saya ingin membicarakan rencana kerja sama kegiatan.",
+    "Menghubungi pengurus":"Halo Sekretariat PMKRI Makassar, mohon bantuan untuk menghubungi "+role+"."
   };
-  boardSearch.addEventListener("input", filterBoard);
-  boardSearch.addEventListener("search", filterBoard);
-  filterBoard();
+  openDetail("message",'<div class="compose"><p class="eyebrow">Kontak cabang</p><h2 class="pop-title" id="popup-title">Hubungi kami</h2><label for="topic">Keperluan</label><div class="selectbox"><select id="topic">'+Object.keys(messages).map(item=>'<option>'+item+'</option>').join("")+'</select>'+icon("chevron-down")+'</div><label for="pesan">Pesan</label><textarea id="pesan" rows="5" maxlength="1600" required></textarea><p role="alert" hidden class="formerror">Tulis pesan sebelum membuka WhatsApp.</p><a class="btn wine" id="chat" target="_blank" rel="noopener noreferrer">'+icon("message-circle")+' Lanjut ke WhatsApp</a><small>Anda dapat meninjau dan mengirim pesan di WhatsApp.</small></div>',trigger);
+  const select=$("#topic"),message=$("#pesan"),link=$("#chat");
+  function update(){
+    $(".formerror").hidden=true;
+    link.href=wa+encodeURIComponent(message.value.trim());
+  }
+  select.value=topic;message.value=messages[topic];update();
+  select.addEventListener("change",()=>{message.value=messages[select.value];update()});
+  message.addEventListener("input",update);
+  link.addEventListener("click",event=>{if(!message.value.trim()){event.preventDefault();$(".formerror").hidden=false;message.focus()}});
 }
+all("[data-ask]").forEach(button=>button.addEventListener("click",()=>compose(button.dataset.ask,undefined,button)));
+$("#copy").addEventListener("click",async event=>{
+  const btn=event.currentTarget;
+  try{await navigator.clipboard.writeText($("#alamat").textContent);btn.textContent="Alamat disalin"}
+  catch{const range=document.createRange();range.selectNodeContents($("#alamat"));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);btn.textContent="Pilih Salin di perangkat Anda"}
+  setTimeout(()=>btn.textContent="Salin alamat",3500);
+});
+// Background otomatis mengikuti foto Beranda
+document.querySelectorAll("#beranda .photos img").forEach(foto => {
+    const latar = document.createElement("div");
 
-const copyAddress = document.querySelector("[data-copy-address]");
-const address = document.getElementById("alamatPMKRI");
-const copyStatus = document.querySelector("[data-copy-status]");
-if (copyAddress && address && copyStatus) {
-  copyAddress.hidden = false;
+    latar.className = "latar-foto";
+    latar.style.backgroundImage = `url("${foto.src}")`;
 
-  copyAddress.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(address.textContent.trim());
-      copyStatus.textContent = "Alamat berhasil disalin.";
-    } catch {
-      const selection = window.getSelection();
-      const range = document.createRange();
-      range.selectNodeContents(address);
-      selection.removeAllRanges();
-      selection.addRange(range);
-      copyStatus.textContent = "Alamat dipilih. Gunakan perintah Salin di perangkat Anda.";
-    }
-  });
-}
+    foto.after(latar);
 
-const messageForm = document.getElementById("form-pesan");
-const messageStatus = document.querySelector("[data-message-status]");
-const followupLink = document.querySelector("[data-whatsapp-followup]");
-const whatsappLink = document.getElementById("whatsapp-pmkri");
-if (messageForm && whatsappLink) {
-  messageForm.hidden = false;
-
-  messageForm.addEventListener("input", (event) => {
-    event.target.setCustomValidity("");
-    if (followupLink) {
-      followupLink.hidden = true;
-      followupLink.removeAttribute("href");
-    }
-    if (messageStatus) messageStatus.textContent = "";
-  });
-
-  messageForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const fields = new FormData(messageForm);
-    const name = fields.get("nama").trim();
-    const email = fields.get("email").trim();
-    const message = fields.get("pesan").trim();
-
-    if (!name || !message) {
-      const field = messageForm.elements.namedItem(name ? "pesan" : "nama");
-      field.setCustomValidity(name ? "Tulis pesan yang ingin dikirim." : "Isi nama Anda.");
-      field.reportValidity();
-      return;
+    function ukur() {
+        foto.style.setProperty(
+            "--rasio",
+            foto.naturalWidth / foto.naturalHeight
+        );
     }
 
-    const url = new URL(whatsappLink.href);
-    url.searchParams.set("text", [
-      "Halo PMKRI Makassar,",
-      "",
-      "Nama: " + name,
-      "Email: " + email,
-      "",
-      "Pesan:",
-      message,
-    ].join("\n"));
-
-    if (followupLink) {
-      followupLink.href = url.href;
-      followupLink.hidden = false;
-    }
-    if (messageStatus) messageStatus.textContent = "Pesan siap. Lanjutkan pengiriman di WhatsApp.";
-    window.open(url.href, "_blank", "noopener,noreferrer");
-  });
-}
+    if (foto.naturalWidth) ukur();
+    else foto.addEventListener("load", ukur);
+});

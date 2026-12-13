@@ -2,569 +2,346 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf7f1">
-  <meta name="description" content="Situs resmi PMKRI Cabang Makassar Sanctus Albertus Magnus. Kenali sejarah, kegiatan, dan pengurus, serta hubungi PMKRI Makassar.">
-  <meta property="og:title" content="PMKRI Cabang Makassar | Sanctus Albertus Magnus">
-  <meta property="og:description" content="Kenali sejarah, kegiatan, dan pengurus PMKRI Cabang Makassar.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://pmkrimakassar08-art.github.io/pmkri-mksr/">
-  <meta property="og:image" content="https://pmkrimakassar08-art.github.io/pmkri-mksr/background.png">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>PMKRI Cabang Makassar | Sanctus Albertus Magnus</title>
-  <link rel="canonical" href="https://pmkrimakassar08-art.github.io/pmkri-mksr/">
-  <link rel="icon" type="image/png" href="logo.jpg.png">
-  <link rel="preload" href="assets/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=bagan-3">
-  <script src="script.js?v=bagan-3" defer></script>
+  <meta name="description" content="Kenali PMKRI Cabang Makassar Sanctus Albertus Magnus, sejarah, kegiatan, pengurus, dan kontak Margasiswa di Makassar.">
+  <meta name="theme-color" content="#600d21">
+  <meta property="og:title" content="PMKRI Cabang Makassar">
+  <meta property="og:description" content="Sanctus Albertus Magnus · Pro Ecclesia et Patria">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/keluarga.png">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/serif.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/italic.woff2">
+  <link rel="preload" as="image" href="assets/keluarga.png">
+  <link rel="stylesheet" href="style.css">
   <style>
-    #beranda .hero-eyebrow span,
-    #beranda .hero-patron,
-    #beranda .hero-description {
-    color: #FF0000;
+    /* Posisi indikator dan semua tombol tetap saat foto berganti. */
+    #beranda .indicators button { width: 36px; }
+    #putar-foto .icon { width: 19px; height: 19px; fill: currentColor; stroke: none; }
+    #putar-foto[data-jeda="true"] .jeda, #putar-foto[data-jeda="false"] .putar { display: none; }
+    @media (max-width: 740px) {
+      #beranda .indicators button { width: 24px; }
+    }
+    @media (max-width: 350px) {
+      #beranda .indicators { gap: 4px; }
+      #beranda .indicators button { width: 19px; }
+      #beranda .lens { gap: 5px; }
     }
   </style>
-<script>
-/* Logo PMKRI saat berpindah menu utama. */
-(() => {
-  'use strict';
-
-  function setup() {
-    const pages = [...document.querySelectorAll('main#konten > section[id]')];
-    if (pages.length < 2 || document.getElementById('pmkri-page-loader')) return;
-
-    const style = document.createElement('style');
-    style.textContent = `
-      #pmkri-page-loader {
-        position: fixed;
-        inset: 0;
-        z-index: 10000;
-        display: grid;
-        place-items: center;
-        background: radial-gradient(ellipse at center, #6c2536, #2b141b 78%);
-        pointer-events: none;
-        animation: pmkri-loader-out 1000ms ease-out both;
-      }
-
-      #pmkri-page-loader[hidden] { display: none; }
-
-      .pmkri-loader-mark {
-        position: relative;
-        isolation: isolate;
-        display: grid;
-        place-items: center;
-        width: clamp(108px, 22vw, 138px);
-        aspect-ratio: 1;
-        animation: pmkri-loader-mark-in 1000ms cubic-bezier(.2, .72, .28, 1) both;
-      }
-
-      .pmkri-loader-mark::before {
-        position: absolute;
-        inset: 0;
-        border: 2px solid rgba(226, 194, 147, .24);
-        border-top-color: #e2c293;
-        border-right-color: #e2c293;
-        border-radius: 50%;
-        content: '';
-        animation: pmkri-loader-turn 3000ms ease-out both;
-      }
-
-      .pmkri-loader-mark img {
-        width: 82%;
-        height: auto;
-        aspect-ratio: 1;
-        object-fit: contain;
-        filter: drop-shadow(0 5px 12px rgba(24, 7, 12, .38));
-      }
-
-      @keyframes pmkri-loader-out {
-        0%, 48% { opacity: 1; }
-        100% { opacity: 0; }
-      }
-
-      @keyframes pmkri-loader-mark-in {
-        from { transform: scale(.83); }
-        to { transform: scale(1); }
-      }
-
-      @keyframes pmkri-loader-turn {
-        from { transform: rotate(-55deg); }
-        to { transform: rotate(275deg); }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        #pmkri-page-loader { display: none; }
-      }
-    `;
-    document.head.append(style);
-
-    const loader = document.createElement('div');
-    loader.id = 'pmkri-page-loader';
-    loader.hidden = true;
-    loader.setAttribute('aria-hidden', 'true');
-
-    const mark = document.createElement('div');
-    mark.className = 'pmkri-loader-mark';
-
-    const logo = document.createElement('img');
-    logo.src = 'logo.jpg.png';
-    logo.alt = '';
-    logo.width = 112;
-    logo.height = 112;
-    mark.append(logo);
-    loader.append(mark);
-    document.body.append(loader);
-
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let current = pages.find((page) => !page.hidden);
-
-    loader.addEventListener('animationend', (event) => {
-      if (event.target === loader) loader.hidden = true;
-    });
-    motion.addEventListener('change', (event) => {
-      if (event.matches) loader.hidden = true;
-    });
-
-    // Ikuti perubahan halaman dari navigasi situs dan riwayat browser.
-    const observer = new MutationObserver(() => {
-      const next = pages.find((page) => !page.hidden);
-      if (!next || next === current) return;
-      current = next;
-
-      if (!motion.matches && logo.complete && logo.naturalWidth > 0) {
-        loader.hidden = false;
-      }
-    });
-
-    for (const page of pages) {
-      observer.observe(page, { attributes: true, attributeFilter: ['hidden'] });
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setup, { once: true });
-  } else {
-    setup();
-  }
-})();
-</script>
-<style>
-  html.has-js main#konten > #beranda:not([hidden]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(min-content, 1fr) auto 0;
-  }
-
-  /* Video mengisi area Beranda sampai bilah marun. */
-  #beranda > .hero-video-background,
-  #beranda::before {
-    grid-area: 1 / 1 / 3 / 2;
-  }
-
-  #beranda > .hero-layout { grid-area: 1 / 1; }
-  #beranda > .identity-bar { grid-area: 2 / 1; }
-
-  /* Footer tampil saat halaman digulir ke bawah. */
-  #beranda > .site-footer {
-    grid-area: 3 / 1;
-    align-self: start;
-    position: relative;
-    z-index: 2;
-  }
-
-  #beranda .identity-layout {
-    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
-  }
-
-  @media (max-width: 640px) {
-    #beranda .identity-layout {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    #beranda .identity-values {
-      padding-left: 0;
-      border-left: 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
-    }
-  }
-</style>
-<style>
-  html.has-js body > .site-header {
-    background: transparent;
-    border-bottom: 0;
-    box-shadow: none;
-  }
-
-  html.has-js body > .site-header
-    :is(.brand strong, .brand small, .nav-links a, .nav-toggle, .button-header) {
-    color: #252220;
-  }
-
-  html.has-js body > .site-header
-    .nav-links a:is(:hover, [aria-current="page"]) {
-    color: #16643d;
-    background: transparent;
-  }
-
-  html.has-js body:has(#beranda:not([hidden])) > .site-header {
-    position: absolute;
-    inset: 0 0 auto;
-  }
-
-  html.has-js #beranda > .hero-layout {
-    padding-block-start: calc(var(--header-height, 80px) + 24px);
-  }
-
-  @media (max-width: 840px) {
-    html.has-js body > .site-header .nav-content {
-      background: rgba(249, 246, 239, 0.92);
-      border-color: rgba(37, 34, 32, 0.18);
-    }
-  }
-  html.has-js body > .site-header {
-  position: sticky;
-  top: 0;
-  background: #F8F5EF;
-}
-</style>
-<style>
-  #beranda img.hero-branch-logo {
-    display: none;
-  }
-#beranda .hero-title-lockup {
-  justify-content: center;
-}
-
-#beranda #judul-beranda {
-  min-width: 0;
-  max-width: 100%;
-  text-align: center;
-}
-
-@media (max-width: 760px) {
-  #beranda #judul-beranda {
-    font-size: clamp(2rem, 8vw, 3.5rem);
-    white-space: normal;
-  }
-}  
-</style>
+  <script defer src="pengurus.js"></script>
+  <script defer src="script.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#konten">Lewati ke konten</a>
-  <header class="site-header">
-    <nav class="navbar container" aria-label="Navigasi utama">
-      <a class="brand" href="#beranda" aria-label="PMKRI Makassar, Beranda">
-        <img src="logo.jpg.png" width="48" height="48" alt="">
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" width="0" height="0" aria-hidden="true">
+  <symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M8 13h.01" />
+  <path d="M12 13h.01" />
+  <path d="M16 13h.01" />
+  <path d="M8 17h.01" />
+  <path d="M12 17h.01" />
+  <path d="M16 17h.01" /></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+  <symbol id="i-contact-round" viewBox="0 0 24 24"><path d="M16 2v2" />
+  <path d="M17.915 21a6 6 0 1 0-12 0" />
+  <path d="M8 2v2" />
+  <circle cx="12" cy="11" r="4" />
+  <rect x="3" y="3" width="18" height="18" rx="2" /></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="m15 15 6 6" />
+  <path d="m15 9 6-6" />
+  <path d="M21 16v5h-5" />
+  <path d="M21 8V3h-5" />
+  <path d="M3 16v5h5" />
+  <path d="m3 21 6-6" />
+  <path d="M3 8V3h5" />
+  <path d="M9 9 3 3" /></symbol>
+  <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+  <rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" /></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16" />
+  <path d="M4 12h16" />
+  <path d="M4 19h16" /></symbol>
+  <symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" />
+  <path d="M12 5v14" /></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" /></symbol>
+  <symbol id="i-users-round" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0" />
+  <circle cx="10" cy="8" r="5" />
+  <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" /></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></symbol>
+  </svg>
+  <a href="#utama" class="skip">Lewati ke isi halaman</a>
+  <header class="topbar" id="topbar">
+    <div class="wrap navwrap">
+      <a class="brand" href="#beranda" aria-label="PMKRI Cabang Makassar, Beranda">
+        <img src="assets/logo.png" width="61" height="61" alt="">
+        <span><strong>PMKRI</strong><small>Cabang Makassar</small></span>
       </a>
-      <button class="nav-toggle" type="button" aria-controls="navigasi" aria-expanded="false" hidden>
-        <span class="menu-mark" aria-hidden="true"></span>
-        Menu
-      </button>
-      <div class="nav-content" id="navigasi">
-        <ul class="nav-links">
-          <li><a href="#beranda" aria-current="page">Beranda</a></li>
-          <li><a href="#tentang">Tentang</a></li>
-          <li><a href="#kegiatan">Kegiatan</a></li>
-          <li><a href="#pengurus">Pengurus</a></li>
-          <li><a href="#kontak">Kontak</a></li>
-        </ul>
-      </div>
-      <a class="button button-primary button-header" href="#kontak">
-        Hubungi Kami <span class="arrow arrow-diagonal" aria-hidden="true"></span>
-      </a>
-    </nav>
+      <nav id="navigasi" aria-label="Menu utama">
+        <a href="#beranda">Beranda</a>
+        <a href="#profil">Profil Cabang</a>
+        <a href="#kegiatan">Kegiatan</a>
+        <a href="#pengurus">Pengurus</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
+      <button class="btn wine ask" type="button" aria-label="Hubungi Kami" data-ask="Informasi umum"><svg class="icon" aria-hidden="true"><use href="#i-message-circle"/></svg> <span>Hubungi Kami</span></button>
+      <button class="round menu" aria-controls="navigasi" aria-expanded="false" aria-label="Buka menu" type="button"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
   </header>
-
-  <main id="konten" tabindex="-1">
-    <section id="beranda" class="hero" aria-labelledby="judul-beranda">
-      <div class="container hero-layout">
-        <div class="hero-copy">
-          <p class="eyebrow hero-eyebrow"><span>Perhimpunan Mahasiswa Katolik<br>Republik Indonesia</span></p>
-          <h1 id="judul-beranda">PMKRI Cabang <em>Makassar</em></h1>
-          <p class="hero-patron">Sanctus Albertus Magnus</p>
-          <p class="hero-description">Wadah pembinaan, kaderisasi, dan pengembangan intelektualitas bagi mahasiswa Katolik di Makassar serta Sulawesi Selatan.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#tentang">
-              Kenali PMKRI <span class="arrow arrow-diagonal" aria-hidden="true"></span>
-            </a>
-            <a class="button button-outline" href="#kegiatan">
-              Lihat Kegiatan <span class="arrow" aria-hidden="true"></span>
-            </a>
+  <noscript>
+    <p class="wrap">Aktifkan JavaScript untuk berpindah halaman dan melihat biodata pengurus.</p>
+  </noscript>
+  <div id="sweep" aria-hidden="true"></div>
+  <main id="utama">
+    <section id="beranda" aria-label="Beranda" hidden>
+      <div class="hero">
+        <div class="photos" aria-hidden="true">
+          <img src="assets/keluarga.png" alt="" fetchpriority="high" class="show">
+          <img src="assets/bosowa.jpg" alt="">
+          <img src="assets/pangamaseang.jpg" alt="">
+          <img src="assets/kegiatan1.png" alt="">
+          <img src="assets/kegiatan2.png" alt="">
+          <img src="assets/kegiatan3.png" alt="">
+          <img src="assets/kegiatan4.png" alt="">
+          <img src="assets/kegiatan5.png" alt="">
+        </div>
+        <div class="wrap hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow">Sanctus Albertus Magnus</p>
+            <h1><span>PMKRI Cabang</span><br><em>Makassar<svg class="signature" viewBox="0 0 370 24" preserveAspectRatio="none" aria-hidden="true">
+                <path pathLength="1" d="M4 19 C96 1 244 2 364 10"/>
+                <path pathLength="1" d="M40 20 C119 8 220 7 302 11"/>
+              </svg></em></h1>
+            <p class="hero-desc">Sejak 1955, mahasiswa Katolik di Makassar tumbuh bersama dalam iman, ilmu, dan pengabdian bagi Gereja dan Tanah Air.</p>
+            <div class="actions">
+              <a href="#profil" class="btn gold">Kenali PMKRI</a>
+              <a href="#kegiatan" class="btn ghost"><svg class="icon" aria-hidden="true"><use href="#i-calendar-days"/></svg> Lihat Kegiatan</a>
+            </div>
+          </div>
+          <div class="slide-tools" role="group" aria-label="Galeri foto cabang">
+            <div class="indicators">
+              <button type="button" aria-label="Foto bersama PMKRI Makassar" aria-pressed="true"></button>
+              <button type="button" aria-label="Foto penerimaan anggota baru Universitas Bosowa" aria-pressed="false"></button>
+              <button type="button" aria-label="Foto bakti sosial Pangamaseang" aria-pressed="false"></button>
+              <button type="button" aria-label="Foto kegiatan 1" aria-pressed="false"></button>
+              <button type="button" aria-label="Foto kegiatan 2" aria-pressed="false"></button>
+              <button type="button" aria-label="Foto kegiatan 3" aria-pressed="false"></button>
+              <button type="button" aria-label="Foto kegiatan 4" aria-pressed="false"></button>
+              <button type="button" aria-label="Foto kegiatan 5" aria-pressed="false"></button>
+            </div>
+            <div class="lens">
+              <button id="putar-foto" class="round" type="button" aria-label="Jeda pergantian foto" hidden>
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+                  <path class="jeda" d="M5 4h5v16H5zM14 4h5v16h-5z"/>
+                  <path class="putar" d="M6 3.5 21 12 6 20.5z"/>
+                </svg>
+              </button>
+              <button class="zoom" type="button" aria-label="Perbesar foto" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button>
+              <span class="visually" aria-live="polite" id="slide-status"></span>
+              <button class="round" type="button" aria-label="Foto sebelumnya" data-slide="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+              <button class="round" type="button" aria-label="Foto berikutnya" data-slide="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            </div>
           </div>
         </div>
-        <figure class="hero-figure">
-          <div class="hero-photo">
-           <img src="pmkri-makassar.webp" alt="Foto bersama anggota PMKRI Cabang Makassar" width="1460" height="808" fetchpriority="high">
-          </div>
-        </figure>
       </div>
-      <div class="identity-bar">
-        <div class="container identity-layout">
-          <div class="identity-date">
-            <span class="eyebrow eyebrow-light">Berdiri di Makassar</span>
-            <time datetime="1955-09-11">11 September 1955</time>
-          </div>
-          <a href="#visi" class="identity-values">
+      <div class="values">
+        <div class="wrap">
+          <h2 class="ribbon">Tiga Benang Merah</h2>
+          <div class="trio">
             <div>
-              <span class="eyebrow eyebrow-light">Tiga Benang Merah</span>
-              <span class="values-line">
-                <span>Intelektualitas</span><span>Kristianitas</span><span>Fraternitas</span>
-              </span>
+              <svg viewBox="0 0 64 64" class="valueico" aria-hidden="true">
+                <path d="M32 52C23 46 14 45 5 45V16l5 1M32 52c9-6 18-7 27-7V16l-5 1"/>
+                <path d="M32 48V19q-8-7-21-8v29q13 1 21 8Zm0 0V19q8-7 21-8v29q-13 1-21 8Z"/>
+                <path class="goldstroke" d="M16 20q5 1 10 4m-10 3q5 1 10 4m12-7 10-4m-10 11 10-4"/>
+              </svg>
+              <div><h3>Intelektualitas</h3><p>Berpikir kritis dan mencari kebenaran.</p></div>
             </div>
-            <span class="round-arrow" aria-hidden="true"><span class="arrow arrow-diagonal"></span></span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section id="tentang" class="section" aria-labelledby="judul-tentang">
-      <div class="container">
-        <header class="section-heading">
-          <h2 id="judul-tentang">Tentang <em>PMKRI</em></h2>
-          <p>Kenali sejarah, visi, dan misi PMKRI Cabang Makassar Sanctus Albertus Magnus.</p>
-        </header>
-        <div class="about-layout">
-          <div class="tab-list" data-about-tabs aria-label="Profil PMKRI" hidden>
-            <button type="button" id="tab-sejarah" data-panel="sejarah">Sejarah <span class="arrow arrow-diagonal" aria-hidden="true"></span></button>
-            <button type="button" id="tab-visi" data-panel="visi">Visi <span class="arrow arrow-diagonal" aria-hidden="true"></span></button>
-            <button type="button" id="tab-misi" data-panel="misi">Misi <span class="arrow arrow-diagonal" aria-hidden="true"></span></button>
-          </div>
-          <div class="about-panels">
-            <article id="sejarah" class="about-panel">
-              <h3>Sejarah PMKRI Cabang Makassar</h3>
-              <p>PMKRI Cabang Makassar Sanctus Albertus Magnus didirikan secara resmi pada <strong>11 September 1955</strong>. Cabang ini menjadi wadah pembinaan, kaderisasi, pengembangan intelektual, dan perjuangan mahasiswa Katolik di Makassar serta Sulawesi Selatan.</p>
-              <div class="timeline" aria-label="Tonggak sejarah PMKRI">
-                <div>
-                  <time datetime="1947-05-25">25 Mei 1947</time>
-                  <p>PMKRI lahir secara nasional di Yogyakarta dan kemudian berkembang ke berbagai wilayah Indonesia.</p>
-                </div>
-                <div>
-                  <time datetime="1955-09-11">11 September 1955</time>
-                  <p>PMKRI Cabang Makassar berdiri di tengah pertumbuhan perguruan tinggi dan komunitas mahasiswa Katolik di Makassar.</p>
-                </div>
-              </div>
-              <p>Pertumbuhan tersebut mendorong terbentuknya wadah yang mengembangkan kehidupan intelektual, iman, persaudaraan, dan kepedulian terhadap persoalan masyarakat.</p>
-              <details class="about-detail">
-                <summary>Tokoh Pendiri <span class="disclosure-icon" aria-hidden="true"></span></summary>
-                <ul>
-                  <li>A. T. Pailang</li>
-                  <li>Prof. Agnes Toar</li>
-                  <li>dr. Piet Nara</li>
-                  <li>Syamsul Abadi</li>
-                  <li>Mgr. Frans van Roosel, CICM</li>
-                </ul>
-              </details>
-              <details class="about-detail">
-                <summary>Identitas Cabang <span class="disclosure-icon" aria-hidden="true"></span></summary>
-                <p>PMKRI Cabang Makassar menggunakan nama pelindung <strong>Sanctus Albertus Magnus</strong>. Santo Albertus Magnus mencerminkan hubungan antara ilmu pengetahuan dan iman. Nama ini mengingatkan kader untuk mengembangkan kemampuan intelektual dengan dasar spiritualitas yang kuat.</p>
-              </details>
-              <div class="reference-links">
-                <span>Sumber</span>
-                <a href="https://www.pmkri.web.id/blog/2010/09/sejarah-pmkri-makassar/" target="_blank" rel="noopener noreferrer">Sejarah PMKRI Makassar <span class="arrow arrow-diagonal" aria-hidden="true"></span></a>
-                <a href="https://www.pmkri.web.id/blog/2010/09/profil-pmkri-makassar/" target="_blank" rel="noopener noreferrer">Profil PMKRI Makassar <span class="arrow arrow-diagonal" aria-hidden="true"></span></a>
-              </div>
-            </article>
-            <article id="visi" class="about-panel">
-              <h3>Visi PMKRI</h3>
-              <blockquote>“Terwujudnya keadilan sosial, kemanusiaan, dan persaudaraan sejati.”</blockquote>
-              <h4>Tiga Benang Merah PMKRI</h4>
-              <div class="value-grid">
-                <div>
-                  <h5>Intelektualitas</h5>
-                  <p>Mengembangkan ilmu pengetahuan, cara berpikir kritis dan analitis, serta kajian ilmiah dalam memahami persoalan masyarakat.</p>
-                </div>
-                <div>
-                  <h5>Kristianitas</h5>
-                  <p>Menjadikan nilai iman Kristiani sebagai dasar kehidupan, pelayanan, dan keterlibatan kader dalam masyarakat.</p>
-                </div>
-                <div>
-                  <h5>Fraternitas</h5>
-                  <p>Mengembangkan persaudaraan sejati yang menghargai martabat setiap insan tanpa membedakan suku, budaya, ras, maupun agama.</p>
-                </div>
-              </div>
-              <div class="reference-links">
-                <span>Sumber</span>
-                <a href="https://www.pmkri.web.id/blog/2015/05/visi-misi-pmkri/" target="_blank" rel="noopener noreferrer">Visi dan Misi PMKRI <span class="arrow arrow-diagonal" aria-hidden="true"></span></a>
-              </div>
-            </article>
-            <article id="misi" class="about-panel">
-              <h3>Misi PMKRI</h3>
-              <blockquote>Berjuang dengan terlibat dan berpihak pada kaum tertindas melalui kaderisasi intelektual populis yang dijiwai nilai-nilai kekatolikan untuk mewujudkan keadilan sosial, kemanusiaan, dan persaudaraan sejati.</blockquote>
-              <h4>Identitas Kader PMKRI</h4>
-              <div class="value-grid">
-                <div>
-                  <h5>Sensus Catholicus</h5>
-                  <p>Kepekaan dan kedalaman dalam menghidupi nilai-nilai Kekatolikan dalam kehidupan pribadi maupun sosial.</p>
-                </div>
-                <div>
-                  <h5>Sensus Hominis</h5>
-                  <p>Kepekaan terhadap persoalan kemanusiaan dan panggilan untuk hadir serta berguna bagi sesama.</p>
-                </div>
-                <div>
-                  <h5>Sensus Reipublicae</h5>
-                  <p>Kepekaan terhadap kehidupan masyarakat dan bangsa, dengan pemikiran intelektual yang berakar pada realitas sosial.</p>
-                </div>
-              </div>
-              <div class="reference-links">
-                <span>Sumber</span>
-                <a href="https://www.pmkri.web.id/blog/2015/05/visi-misi-pmkri/" target="_blank" rel="noopener noreferrer">Visi dan Misi PMKRI <span class="arrow arrow-diagonal" aria-hidden="true"></span></a>
-              </div>
-            </article>
+            <div>
+              <svg viewBox="0 0 64 64" class="valueico" aria-hidden="true">
+                <path d="M27 56V28H12v-9h15V6h10v13h15v9H37v28Z"/>
+                <path class="goldstroke" d="M14 6l7 7m22 0 7-7M14 41l7-7m22 0 7 7M3 23.5h3m52 0h3M22 2l1 3m19-3-1 3"/>
+              </svg>
+              <div><h3>Kristianitas</h3><p>Menghidupi iman melalui pelayanan.</p></div>
+            </div>
+            <div>
+              <svg viewBox="0 0 64 64" class="valueico" aria-hidden="true">
+                <path d="m2 34 9-19 9 5-9 19zM62 34l-9-19-9 5 9 19zM20 22l4-2q3-1 7 1M45 22l-7-3q-4-2-8 2l-7 7q4 5 9 1l3-2 13 12q2 4-3 6l-7-6m7 6q-1 5-6 4l-6-6m6 6q-1 5-6 3l-5-5m5 5q-3 4-8 0L12 38m39-2-4 2"/>
+                <path class="goldstroke" d="M32 4v7M19 7l4 6M45 7l-4 6"/>
+              </svg>
+              <div><h3>Fraternitas</h3><p>Merawat persaudaraan lintas perbedaan.</p></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
-
-    <section id="kegiatan" class="section programs-section" aria-labelledby="judul-kegiatan">
-      <div class="container programs-layout">
-        <header class="programs-intro">
-          <h2 id="judul-kegiatan">Kegiatan <em>PMKRI</em></h2>
-          <p>Jelajahi agenda organisasi, pembinaan anggota, dan pengabdian sosial PMKRI Makassar.</p>
-          <a class="text-link text-link-light" href="https://instagram.com/pmkrimakassar" target="_blank" rel="noopener noreferrer">
-            Lihat dokumentasi di Instagram <span class="arrow arrow-diagonal" aria-hidden="true"></span>
-          </a>
-        </header>
-        <div class="program-list">
-          <details class="program" name="kegiatan-pmkri" open>
-            <summary>Kegiatan Organisasi <span class="disclosure-icon" aria-hidden="true"></span></summary>
-            <p>Informasi mengenai kegiatan dan agenda organisasi secara rutin dan terjadwal.</p>
-          </details>
-          <details class="program" name="kegiatan-pmkri">
-            <summary>Pendidikan &amp; Kaderisasi <span class="disclosure-icon" aria-hidden="true"></span></summary>
-            <p>Dokumentasi kegiatan pembinaan dan pengembangan potensi anggota PMKRI.</p>
-          </details>
-          <details class="program" name="kegiatan-pmkri">
-            <summary>Kegiatan Sosial <span class="disclosure-icon" aria-hidden="true"></span></summary>
-            <p>Dokumentasi kegiatan pengabdian dan kepedulian sosial bagi masyarakat.</p>
-          </details>
+    <section id="profil" aria-labelledby="profil-title" hidden>
+      <div class="wrap intro space">
+        <figure class="portrait">
+          <img src="assets/mabim.jpg" loading="lazy" alt="Foto bersama peserta dan pendamping kaderisasi PMKRI Makassar" width="700" height="393">
+          <figcaption>MPAB dan MABIM 2025 <span>Foto dari <a href="https://www.luminasia.id/2025/06/21/pmkri-cabang-makassar-cetak-kader-baru-kritis-dan-solutif" rel="noopener noreferrer" target="_blank">Luminasia</a></span></figcaption>
+        </figure>
+        <div>
+          <p class="eyebrow">Profil Cabang</p>
+          <h2 class="title" id="profil-title">Mengenal <em>PMKRI Makassar</em></h2>
+          <div class="tabbar" role="tablist" aria-label="Profil cabang">
+            <button type="button" role="tab" aria-selected="true" id="tab-sejarah" aria-controls="sejarah">Sejarah</button>
+            <button type="button" role="tab" tabindex="-1" aria-selected="false" id="tab-visi" aria-controls="visi">Visi &amp; Misi</button>
+            <button type="button" role="tab" tabindex="-1" aria-selected="false" id="tab-pelindung" aria-controls="pelindung">Pelindung</button>
+          </div>
+          <div class="about-text">
+            <div id="sejarah" role="tabpanel" aria-labelledby="tab-sejarah">
+              <p>Perhimpunan Mahasiswa Katolik Republik Indonesia (PMKRI) berdiri di Yogyakarta pada 25 Mei 1947. Delapan tahun kemudian, tepatnya pada <strong>11 September 1955</strong>, PMKRI Cabang Makassar berdiri.</p>
+              <p>Dari berbagai kampus, mahasiswa bertemu di Margasiswa untuk berdiskusi, menyiapkan kegiatan, dan belajar memimpin. Di sinilah persaudaraan lintas angkatan tumbuh.</p>
+              <a class="textlink" target="_blank" rel="noopener noreferrer" href="https://www.pmkri.web.id/blog/2010/09/sejarah-pmkri-makassar/">Baca sejarah cabang</a>
+            </div>
+            <div id="visi" role="tabpanel" aria-labelledby="tab-visi" hidden>
+              <h3>Visi</h3>
+              <p>Terwujudnya keadilan sosial, kemanusiaan, dan persaudaraan sejati.</p>
+              <h3>Misi</h3>
+              <p>Berjuang dengan terlibat dan berpihak pada kaum tertindas melalui kaderisasi intelektual populis yang dijiwai nilai-nilai kekatolikan untuk mewujudkan keadilan sosial, kemanusiaan, dan persaudaraan sejati.</p>
+            </div>
+            <div id="pelindung" role="tabpanel" aria-labelledby="tab-pelindung" hidden>
+              <h3>Sanctus Albertus Magnus</h3>
+              <p>PMKRI Cabang Makassar memilih Santo Albertus Magnus sebagai pelindung. Teladannya mengajak mahasiswa Katolik untuk menekuni ilmu pengetahuan sambil memperdalam iman.</p>
+              <p>Semboyan <i lang="la">Pro Ecclesia et Patria</i> berarti “Untuk Gereja dan Tanah Air”. Kader mewujudkannya melalui pelayanan di kampus, Gereja, dan masyarakat.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
-
-    <section id="pengurus" class="section board-section" aria-labelledby="judul-pengurus">
-      <div class="container">
-        <header class="section-heading">
-          <h2 id="judul-pengurus">Pengurus <em>Cabang</em></h2>
-          <div class="board-filter" data-board-filter hidden>
-            <label class="visually-hidden" for="cari-pengurus">Cari pengurus berdasarkan nama atau jabatan</label>
-            <span class="search-icon" aria-hidden="true"></span>
-            <input id="cari-pengurus" type="search" placeholder="Cari nama atau jabatan" autocomplete="off" aria-controls="daftar-pengurus">
+    <section id="kegiatan" class="space activity" aria-labelledby="events-heading" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">Kegiatan</p><h2 class="title" id="events-heading">Kabar <em>Cabang</em></h2></div>
+          <div class="filters" role="group" aria-label="Saring kegiatan">
+            <button type="button" aria-pressed="true">Semua</button>
+            <button type="button" aria-pressed="false">Kaderisasi</button>
+            <button type="button" aria-pressed="false">Diskusi</button>
+            <button type="button" aria-pressed="false">Sosial</button>
+            <button type="button" aria-pressed="false">Organisasi</button>
           </div>
-        </header>
-        <div class="board-grid" id="daftar-pengurus">
-          <article class="board-card board-card-lead">
-            <span class="initials" aria-hidden="true">MA</span>
-            <div><p>Ketua Presidium</p><h3>Michael Angelo Tandiayuk</h3></div>
-          </article>
-          <article class="board-card">
-            <span class="initials" aria-hidden="true">ES</span>
-            <div><p>Sekretaris Jenderal</p><h3>Edwar Supriadi</h3></div>
-          </article>
-          <article class="board-card">
-            <span class="initials" aria-hidden="true">D</span>
-            <div><p>Bendahara</p><h3>Dewi</h3></div>
-          </article>
-          <article class="board-card">
-            <span class="initials" aria-hidden="true">MW</span>
-            <div><p>Presidium Pengembangan Organisasi</p><h3>Marianus Bengan A. Wungubelen</h3></div>
-          </article>
-          <article class="board-card">
-            <span class="initials" aria-hidden="true">MS</span>
-            <div><p>Presidium Hubungan Perguruan Tinggi</p><h3>Maria Sari</h3></div>
-          </article>
-          <article class="board-card">
-            <span class="initials" aria-hidden="true">WA</span>
-            <div><p>Presidium Pendidikan dan Kaderisasi</p><h3>Winda Aprilya</h3></div>
-          </article>
-          <article class="board-card">
-            <span class="initials" aria-hidden="true">E</span>
-            <div><p>Presidium RISTEK</p><h3>Egianus</h3></div>
-          </article>
-          <article class="board-card">
-            <span class="initials" aria-hidden="true">AD</span>
-            <div><p>Presidium Gerakan Kemasyarakatan</p><h3>Alsiana Daki Duri</h3></div>
-          </article>
-          <article class="board-card">
-            <span class="initials" aria-hidden="true">RA</span>
-            <div><p>Presidium Keumatan</p><h3>Rini Atdjas</h3></div>
-          </article>
         </div>
-        <p class="filter-empty" data-board-empty hidden>Tidak ada pengurus yang cocok. Coba nama atau jabatan lain.</p>
-        <p class="visually-hidden" data-board-status role="status"></p>
+        <div id="events" class="story-grid"></div>
+        <button class="btn line more" type="button" aria-expanded="false" aria-controls="events">Lihat semua kegiatan <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
       </div>
     </section>
-
-    <section id="kontak" class="section contact-section" aria-labelledby="judul-kontak">
-      <div class="container">
-        <header class="section-heading">
-          <h2 id="judul-kontak">Kontak <em>Kami</em></h2>
-          <p>Untuk informasi kegiatan, keanggotaan, atau kerja sama, hubungi PMKRI Makassar melalui kanal berikut.</p>
-        </header>
-        <div class="contact-layout">
-          <div class="contact-channels">
-            <a class="channel" id="whatsapp-pmkri" href="https://wa.me/6285185346006" target="_blank" rel="noopener noreferrer">
-              <span><strong>WhatsApp</strong><small>Chat langsung dengan kami</small></span>
-              <span class="round-arrow" aria-hidden="true"><span class="arrow arrow-diagonal"></span></span>
-            </a>
-            <a class="channel" href="https://instagram.com/pmkrimakassar" target="_blank" rel="noopener noreferrer">
-              <span><strong>Instagram</strong><small>@pmkrimakassar</small></span>
-              <span class="round-arrow" aria-hidden="true"><span class="arrow arrow-diagonal"></span></span>
-            </a>
-            <a class="channel" href="mailto:pmkrimakassar08@gmail.com">
-              <span><strong>Email</strong><small>pmkrimakassar08@gmail.com</small></span>
-              <span class="round-arrow" aria-hidden="true"><span class="arrow arrow-diagonal"></span></span>
-            </a>
-            <div class="address-card">
-              <h3>Alamat Sekretariat</h3>
-              <address id="alamatPMKRI">Jl. Dr. Sutomo No. 08, Kota Makassar, Sulawesi Selatan.</address>
-              <button class="text-link" type="button" data-copy-address hidden>Salin Alamat</button>
-              <p class="inline-status" data-copy-status role="status"></p>
-            </div>
-          </div>
-          <form class="contact-form" id="form-pesan" aria-labelledby="judul-pesan" hidden>
-            <h3 id="judul-pesan">Kirim Pesan</h3>
-            <p class="form-intro">Isi pesan, lalu lanjutkan pengiriman di WhatsApp.</p>
-            <div class="form-field">
-              <label for="nama">Nama</label>
-              <input id="nama" name="nama" type="text" autocomplete="name" maxlength="100" placeholder="Nama lengkap" required>
-            </div>
-            <div class="form-field">
-              <label for="email">Email</label>
-              <input id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="nama@email.com" required>
-            </div>
-            <div class="form-field">
-              <label for="pesan">Pesan</label>
-              <textarea id="pesan" name="pesan" rows="4" maxlength="1500" placeholder="Tulis pesan Anda" required></textarea>
-            </div>
-            <button class="button button-primary" type="submit">
-              Buka WhatsApp <span class="arrow arrow-diagonal" aria-hidden="true"></span>
-            </button>
-            <p class="inline-status" data-message-status role="status"></p>
-            <a class="text-link" data-whatsapp-followup target="_blank" rel="noopener noreferrer" hidden>
-              Lanjut ke WhatsApp <span class="arrow arrow-diagonal" aria-hidden="true"></span>
-            </a>
-          </form>
+    <section id="pengurus" class="wrap space" aria-labelledby="board-heading" hidden>
+      <div class="section-head">
+        <h2 class="title" id="board-heading">Pengurus <em>Cabang</em></h2>
+        <label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="find" type="search" aria-controls="people" placeholder="Cari nama atau jabatan" aria-label="Cari nama atau jabatan" autocomplete="off"></label>
+      </div>
+      <div id="people" class="people" role="group" aria-label="Bagan Dewan Pimpinan Cabang"></div>
+      <p class="empty" hidden>Pengurus tidak ditemukan. <button class="textlink" type="button" id="clear">Tampilkan semua</button></p>
+      <p id="search-status" role="status" class="visually"></p>
+    </section>
+    <section id="kontak" class="contact space" aria-labelledby="contact-title" hidden>
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Kontak</p>
+          <h2 class="title" id="contact-title">Sapa <em>kami</em></h2>
+          <p class="contact-desc">Ingin bergabung, mengundang pengurus, atau merencanakan kegiatan bersama? Hubungi kami di Margasiswa PMKRI Makassar.</p>
+          <button type="button" class="btn gold" data-ask="Keanggotaan"><svg class="icon" aria-hidden="true"><use href="#i-message-circle"/></svg> Tanya keanggotaan</button>
+        </div>
+        <div class="channels">
+          <div class="channel"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg><div><h3>Sekretariat Margasiswa</h3><address id="alamat">Jl. Dr. Sutomo No. 8, Makassar, Sulawesi Selatan</address><div class="links"><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=PMKRI+Makassar+Jl+Dr+Sutomo+8+Makassar">Buka peta</a><button id="copy" type="button">Salin alamat</button></div></div></div>
+          <a class="channel" href="https://wa.me/6285185346006" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><div><h3>WhatsApp</h3><span>+62 851 8534 6006</span></div></a>
+          <a class="channel" href="mailto:pmkrimakassar08@gmail.com"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><div><h3>Email</h3><span>pmkrimakassar08@gmail.com</span></div></a>
+          <a class="channel" href="https://www.instagram.com/pmkrimakassar/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg><div><h3>Instagram</h3><span>@pmkrimakassar</span></div></a>
         </div>
       </div>
+      <footer class="site-end">
+        <div class="wrap"><a href="#beranda" class="brand"><img src="assets/logo.png" width="46" height="46" alt=""><span>PMKRI Cabang Makassar</span></a><em lang="la">Pro Ecclesia et Patria</em><span>© 2026 PMKRI Makassar</span></div>
+      </footer>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-top">
-        <a class="brand brand-footer" href="#beranda">
-          <img src="logo.jpg.png" width="48" height="48" alt="" loading="lazy">
-          <span>
-            <strong>PMKRI Cabang Makassar</strong>
-            <small>Sanctus Albertus Magnus</small>
-          </span>
-        </a>
-        <p class="footer-motto" lang="la">Pro Ecclesia et Patria</p>
-      </div>
-      <div class="footer-bottom">
-        <p>© 2026 PMKRI Cabang Makassar Sanctus Albertus Magnus</p>
-        <a href="#beranda">Beranda <span class="arrow arrow-up" aria-hidden="true"></span></a>
-      </div>
+  <dialog id="popup" aria-labelledby="popup-title">
+    <div class="surface">
+      <button type="button" class="round close" aria-label="Tutup" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div id="detail"></div>
     </div>
-  </footer>
+  </dialog>
+  <script>
+    // Foto otomatis di Beranda. Ubah angka 5 untuk mengatur durasi tiap foto.
+    document.addEventListener("DOMContentLoaded", () => {
+      const durasiFoto = 2; // detik
+      const beranda = document.getElementById("beranda");
+      const galeri = beranda.querySelector(".hero");
+      const kontrol = galeri.querySelector(".slide-tools");
+      const putar = document.getElementById("putar-foto");
+      const info = document.getElementById("slide-status");
+      const dialog = document.getElementById("popup");
+      const gerak = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (typeof changeSlide !== "function" || shots.length < 2) return;
+
+      let jeda = gerak.matches;
+      let sentuhan = false;
+      let timer;
+      function bolehPutar() {
+        return !jeda && !sentuhan && !document.hidden && !beranda.hidden && !dialog.open;
+      }
+      function jadwalkan() {
+        clearTimeout(timer);
+        if (bolehPutar()) timer = setTimeout(fotoBerikut, durasiFoto * 1000);
+      }
+      function fotoBerikut() {
+        if (!bolehPutar()) return;
+        // Gunakan navigasi lama agar titik, tombol panah, dan foto besar tetap sinkron.
+        for (let langkah = 1; langkah < shots.length; langkah++) {
+          const foto = shots[(slide + langkah) % shots.length];
+          if (foto.complete && foto.naturalWidth > 0) {
+            changeSlide(slide + langkah);
+            break;
+          }
+        }
+        jadwalkan();
+      }
+      function aturJeda(nilai) {
+        jeda = nilai;
+        const label = jeda ? "Putar foto otomatis" : "Jeda pergantian foto";
+        putar.setAttribute("aria-label", label);
+        putar.title = label;
+        putar.dataset.jeda = String(jeda);
+        info.setAttribute("aria-live", jeda ? "polite" : "off");
+        jadwalkan();
+      }
+
+      putar.hidden = false;
+      putar.addEventListener("click", () => aturJeda(!jeda));
+      gerak.addEventListener("change", () => { if (gerak.matches) aturJeda(true); });
+      // Setelah memilih sendiri, pengunjung punya waktu penuh untuk melihat foto.
+      kontrol.addEventListener("click", jadwalkan);
+      galeri.addEventListener("touchstart", () => {
+        sentuhan = true;
+        clearTimeout(timer);
+      }, {passive:true});
+      function selesaiSentuh(e) {
+        sentuhan = e.touches.length > 0;
+        jadwalkan();
+      }
+      galeri.addEventListener("touchend", selesaiSentuh, {passive:true});
+      galeri.addEventListener("touchcancel", selesaiSentuh, {passive:true});
+      const amati = new MutationObserver(jadwalkan);
+      amati.observe(beranda, {attributes:true, attributeFilter:["hidden"]});
+      amati.observe(dialog, {attributes:true, attributeFilter:["open"]});
+      document.addEventListener("visibilitychange", () => {
+        sentuhan = false;
+        jadwalkan();
+      });
+      window.addEventListener("pagehide", () => clearTimeout(timer));
+      window.addEventListener("pageshow", jadwalkan);
+      aturJeda(jeda);
+    });
+  </script>
 </body>
 </html>
