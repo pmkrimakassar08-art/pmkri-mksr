@@ -105,7 +105,7 @@ window.PENGURUS = [
     "foto": ""
   },
   {
-    "nama": "Rini Atdjas",
+    "nama": " Maria Goreti Atdjas",
     "jabatan": "Presidium Keumatan",
     "inisial": "RA",
     "tempatLahir": "",
