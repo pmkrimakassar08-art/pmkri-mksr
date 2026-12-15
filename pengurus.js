@@ -116,5 +116,18 @@ window.PENGURUS = [
     "hp": "",
     "email": "",
     "foto": ""
+  },
+  {
+    "nama": "Agustinus K. Kumanireng",
+    "jabatan": "Lembaga Pengembangan Minat dan Bakat",
+    "inisial": "AK",
+    "tempatLahir": "",
+    "tanggalLahir": "",
+    "kampus": "",
+    "komisariat": "",
+    "alamat": "",
+    "hp": "",
+    "email": "",
+    "foto": ""
   }
 ];

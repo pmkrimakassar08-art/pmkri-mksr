@@ -351,12 +351,24 @@ more.addEventListener("click",()=>{
 });
 renderEvents();
 
-// Pertahankan urutan data editor. Tab dan navigasi biodata mengikuti susunan bagan.
+// Susun ulang bagan: sekretaris jenderal, ketua, dan bendahara
+// berada di tingkat pimpinan, diikuti bidang-bidang presidium.
 const pengurus=window.PENGURUS.slice();
-const treasurer=pengurus.findIndex(person=>person.jabatan==="Bendahara");
-if(treasurer!==-1)pengurus.push(...pengurus.splice(treasurer,1));
-const positions=["chair","secretary","pair","pair","field","field","field","field","treasurer"];
-let visible=pengurus.slice();
+const rankPerson = jabatan => {
+  if(jabatan==="Sekretaris Jenderal")return "secretary";
+  if(jabatan==="Ketua Presidium")return "chair";
+  if(jabatan==="Bendahara")return "treasurer";
+  return "field";
+};
+const chartOrder=[
+  ...pengurus.filter(person=>person.jabatan==="Sekretaris Jenderal"),
+  ...pengurus.filter(person=>person.jabatan==="Ketua Presidium"),
+  ...pengurus.filter(person=>person.jabatan==="Bendahara"),
+  ...pengurus.filter(person=>!["Sekretaris Jenderal","Ketua Presidium","Bendahara"].includes(person.jabatan))
+];
+const orderedPengurus=chartOrder.length===pengurus.length?chartOrder:pengurus;
+const chartPengurus=orderedPengurus;
+let visible=chartPengurus.slice();
 function portrait(person){
   const initials=plain(person.inisial||person.nama.split(/\s+/).slice(0,2).map(word=>word[0]).join(""));
   const path=String(person.foto||"");
@@ -389,15 +401,15 @@ function renderPeople(){
   const board=$("#people");
   const query=$("#find").value.trim().toLocaleLowerCase("id");
   const words=query.split(/\s+/);
-  const chart=!query && pengurus.length===positions.length;
+  const chart=!query && chartPengurus.length>=3;
   board.classList.toggle("chart",chart);
   board.classList.toggle("search-results",!chart);
   board.setAttribute("aria-label",chart?"Bagan Dewan Pimpinan Cabang":"Daftar pengurus");
-  visible=pengurus.filter(p=>words.every(term=>(p.nama+" "+p.jabatan).toLocaleLowerCase("id").includes(term)));
+  visible=(chart?chartPengurus:chartPengurus).filter(p=>words.every(term=>(p.nama+" "+p.jabatan).toLocaleLowerCase("id").includes(term)));
   $(".empty").hidden=visible.length>0;
   $("#search-status").textContent=visible.length+" pengurus ditemukan";
   board.replaceChildren(...visible.map((person,i)=>{
-    const position=pengurus.length===positions.length?positions[pengurus.indexOf(person)]:"field";
+    const position=chart?rankPerson(person.jabatan):"field";
     const card=document.createElement("button");
     card.className="person "+position;
     card.type="button";
