@@ -195,12 +195,12 @@ img{display:block;max-width:100%;height:auto}
 .node.field{grid-column:span 1;padding-inline:clamp(5px,.45vw,8px)}
 .node.field .person{min-height:clamp(112px,14vh,128px)}
 .node.institution{
-  grid-column:3/5;
+  grid-column:1/2;
   justify-items:center;
-  padding-inline:12%;
+  padding-inline:clamp(5px,.45vw,8px);
 }
 .node.institution .person{
-  width:min(100%,260px);
+  width:100%;
   min-height:clamp(112px,14vh,128px);
 }
 .node.institution::before{
@@ -271,6 +271,16 @@ img{display:block;max-width:100%;height:auto}
   .people{--name:1.085rem;--pad:8px}
   .people.chart{margin-inline:0;grid-template-columns:minmax(0,1fr);--inset:8px;--arm:16px}
   .node:is(.secretary,.chair,.treasurer,.field,.institution){grid-column:1/-1}
+  .node.secretary{order:1}
+  .node.chair{order:2}
+  .node.treasurer{order:3}
+  .node.field:nth-of-type(4){order:4}
+  .node.institution{order:5}
+  .node.field:nth-of-type(5){order:6}
+  .node.field:nth-of-type(6){order:7}
+  .node.field:nth-of-type(7){order:8}
+  .node.field:nth-of-type(8){order:9}
+  .node.field:nth-of-type(9){order:10}
   .node:is(.secretary,.chair,.field,.institution){padding-inline:0}
   .node.chair{padding-inline:0}
   .node.chair .person{--avatar:46px;padding:14px}
