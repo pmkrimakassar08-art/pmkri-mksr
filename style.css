@@ -192,8 +192,22 @@ img{display:block;max-width:100%;height:auto}
 .node.secretary::before{top:calc(50% - 1px);right:calc(-1 * var(--arm));width:var(--arm);height:2px;background:var(--line)}
 .node.treasurer::before{top:calc(50% - 1px);left:calc(-1 * var(--arm));width:var(--arm);height:2px;background:var(--line)}
 .node.pair{grid-column:span 2;padding-inline:16%}
-.node.field{grid-column:span 1}
-.node.field .person{min-height:clamp(90px,13vh,128px)}
+.node.field{grid-column:span 1;padding-inline:clamp(5px,.45vw,8px)}
+.node.field .person{min-height:clamp(112px,14vh,128px)}
+.node.institution{
+  grid-column:3/5;
+  justify-items:center;
+  padding-inline:12%;
+}
+.node.institution .person{
+  width:min(100%,260px);
+  min-height:clamp(112px,14vh,128px);
+}
+.node.institution::before{
+  top:calc(-1 * var(--stem));left:calc(50% - 1px);
+  width:2px;height:var(--stem);
+  background:var(--line);
+}
 /* Setiap sambungan dimulai di tengah kolom, sejajar dengan pusat kartu. */
 .node:is(.pair,.field)::before{
   top:calc(-1 * var(--stem));left:calc(50% - 1px);width:calc(100% + 2px);height:var(--stem);
@@ -247,6 +261,7 @@ img{display:block;max-width:100%;height:auto}
   .node.secretary{grid-column:1}
   .node.chair{grid-column:2}
   .node.treasurer{grid-column:1/-1}
+  .node.institution{grid-column:1/-1}
   .node.field{grid-column:span 1}
   .node.chair .person{gap:12px;padding-inline:16px}
   .node.chair strong{font-size:1.27rem}
@@ -254,12 +269,14 @@ img{display:block;max-width:100%;height:auto}
 @media(max-width:620px){
   #pengurus{width:calc(100% - 32px);padding-block:24px 32px}
   .people{--name:1.085rem;--pad:8px}
-  .people.chart{margin-inline:-8px;--inset:8px;--arm:16px}
-  .node.chair{padding-inline:var(--inset)}
+  .people.chart{margin-inline:0;grid-template-columns:minmax(0,1fr);--inset:8px;--arm:16px}
+  .node:is(.secretary,.chair,.treasurer,.field,.institution){grid-column:1/-1}
+  .node:is(.secretary,.chair,.field,.institution){padding-inline:0}
+  .node.chair{padding-inline:0}
   .node.chair .person{--avatar:46px;padding:14px}
   .node.chair strong{font-size:1.2rem;text-wrap:balance}
-  .node:is(.secretary,.pair,.field) .person{flex-direction:column;text-align:center;justify-content:center;gap:8px;padding-block:14px}
-  .node:is(.secretary,.pair,.field) .identity{flex:none;width:100%}
+  .node:is(.secretary,.pair,.field,.institution) .person{width:100%;max-width:360px;min-height:112px;flex-direction:column;text-align:center;justify-content:center;gap:8px;padding-block:14px}
+  .node:is(.secretary,.pair,.field,.institution) .identity{flex:none;width:100%}
   .node.treasurer .person{width:min(68%,270px);justify-content:center;padding:14px 18px}
   .node.treasurer .identity{flex:none;max-width:calc(100% - 50px)}
   .person small{text-wrap:balance}

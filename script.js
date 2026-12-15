@@ -358,6 +358,7 @@ const rankPerson = jabatan => {
   if(jabatan==="Sekretaris Jenderal")return "secretary";
   if(jabatan==="Ketua Presidium")return "chair";
   if(jabatan==="Bendahara")return "treasurer";
+  if(jabatan==="Lembaga Pengembangan Minat dan Bakat")return "institution";
   return "field";
 };
 const chartOrder=[
