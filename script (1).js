@@ -461,7 +461,7 @@ styleBagan.textContent=`
 .branch .identity{width:100%}
 .branch .person small,.branch .person .office{
   color:#7e132c;display:flex;align-items:center;justify-content:center;
-  min-height:2.58em;font-weight:700;text-wrap:balance;margin-bottom:8px;
+  min-height:3.87em;font-weight:700;text-wrap:balance;margin-bottom:8px;
 }
 .branch .person strong,.branch .person h3{font-size:clamp(1.08rem,1.42vw,1.31rem);line-height:1.19}
 .person:is(:hover,:focus-visible,:focus-within){box-shadow:0 0 0 2px #c79856,0 7px 16px #56132923;filter:brightness(1.05)}
@@ -958,7 +958,7 @@ function renderPeople(){
   $(".empty").hidden=visible.length>0;
   $("#search-status").textContent=visible.length+" pengurus ditemukan";
   const entries=visible.map((person,i)=>({
-    person,card:makeCard(person,chart&&i<chartRoles.length?roleLabel(person.jabatan):person.jabatan,i)
+    person,card:makeCard(person,chart && person.jabatan==="Presidium RISTEK" ? "Presidium Riset dan Teknologi" : person.jabatan,i)
   }));
   drawBoard(board,entries,chart,showUnit);
 }
