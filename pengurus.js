@@ -1,7 +1,7 @@
 // Isi hanya informasi yang diizinkan pengurus untuk tampil di website.
 window.PENGURUS = [
   {
-    "nama": "Michael Angelo Tandiayu, S.H.",
+    "nama": "Michael Angelo Tandiayuk.",
     "jabatan": "Ketua Presidium",
     "inisial": "MA",
     "tempatLahir": "makassar",
