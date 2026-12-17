@@ -24,7 +24,7 @@ window.PENGURUS = [
     "alamat": "",
     "hp": "082147198026",
     "email": "",
-    "foto": "assets/pengurus/edwar-supriadi.png"
+    "foto": "assets/pengurus/edwar-supriadi.jpeg"
   },
   {
     "nama": "Dewi",
