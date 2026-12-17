@@ -17,14 +17,14 @@ window.PENGURUS = [
     "nama": "Edwar Supriadi",
     "jabatan": "Sekretaris Jenderal",
     "inisial": "ES",
-    "tempatLahir": "",
+    "tempatLahir": "Wantal, Manggarai",
     "tanggalLahir": "",
-    "kampus": "",
-    "komisariat": "",
+    "kampus": "Universitas Atma Jaya Makassar",
+    "komisariat": "Atma Jaya",
     "alamat": "",
-    "hp": "",
+    "hp": "082147198026",
     "email": "",
-    "foto": ""
+    "foto": "assets/pengurus/edwar-supriadi.png"
   },
   {
     "nama": "Dewi",
