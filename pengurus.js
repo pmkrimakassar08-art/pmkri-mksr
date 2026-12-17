@@ -128,6 +128,6 @@ window.PENGURUS = [
     "alamat": "",
     "hp": "",
     "email": "",
-    "foto": ""assets/pengurus/agustinus-kumanireng.png"
+    "foto": "assets/pengurus/agustinus-kumanireng.png"
   }
 ];
