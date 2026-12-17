@@ -24,7 +24,7 @@ window.PENGURUS = [
     "alamat": "",
     "hp": "082147198026",
     "email": "",
-    "foto": "assets/pengurus/edwar-supriadi.jpeg"
+    "foto": "assets/pengurus/edwar-supriadi.png"
   },
   {
     "nama": "Dewi",
@@ -50,7 +50,7 @@ window.PENGURUS = [
     "alamat": "Jalan Dr.Soetomo 08.",
     "hp": "085376714014",
     "email": "",
-    "foto": "assets/pengurus/bengaama.jpeg"
+    "foto": "assets/pengurus/bengaama.png"
   },
   {
     "nama": "Maria Sari",
