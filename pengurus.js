@@ -50,7 +50,7 @@ window.PENGURUS = [
     "alamat": "Jalan Dr.Soetomo 08.",
     "hp": "085376714014",
     "email": "",
-    "foto": ""
+    "foto": "assets/pengurus/bengaama.jpeg"
   },
   {
     "nama": "Maria Sari",
