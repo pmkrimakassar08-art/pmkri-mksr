@@ -121,13 +121,13 @@ window.PENGURUS = [
     "nama": "Agustinus K. Kumanireng",
     "jabatan": "Lembaga Pengembangan Minat dan Bakat",
     "inisial": "AK",
-    "tempatLahir": "",
+    "tempatLahir": "Larantuka",
     "tanggalLahir": "",
-    "kampus": "",
-    "komisariat": "",
-    "alamat": "",
-    "hp": "",
-    "email": "",
+    "kampus": "Universitas Atma Jaya Makassar",
+    "komisariat": "Atma Jaya",
+    "alamat": "jalan Dr Soetomo 08, Makassar",
+    "hp": "08219747680",
+    "email": "ardykumanireng08@gmail.com",
     "foto": "assets/pengurus/agustinus-kumanireng.png"
   }
 ];
