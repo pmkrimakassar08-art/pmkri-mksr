@@ -1,1 +1,308 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
+<title>Ruang Anggota | PMKRI Makassar</title>
+
+<link rel="icon" href="/logo.png">
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    background:#f8f5f0;
+    color:#302322;
+    font:16px/1.55 system-ui,sans-serif;
+}
+
+header{
+    background:#610009;
+    color:white;
+    border-bottom:4px solid #deb858;
+}
+
+nav,main{
+    width:min(92%,680px);
+    margin:auto;
+}
+
+nav{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:20px 0;
+}
+
+img{
+    width:58px;
+    height:58px;
+    object-fit:contain;
+}
+
+em{
+    display:block;
+    color:#ffe2a0;
+    font:italic 15px Georgia;
+}
+
+a,button{
+    color:#710513;
+    font:inherit;
+    font-weight:600;
+}
+
+nav a{
+    margin-left:auto;
+    color:white;
+    font-size:14px;
+}
+
+main{
+    padding:40px 0;
+    overflow-wrap:anywhere;
+}
+
+h1{
+    font:bold clamp(30px,6vw,42px) Georgia;
+    color:#650000;
+    margin:0 0 24px;
+}
+
+article{
+    background:white;
+    border:1px solid #eadfd4;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 14px 40px #5112000e;
+}
+
+section,dl{
+    padding:clamp(20px,5vw,34px);
+    margin:0;
+}
+
+section{
+    background:linear-gradient(
+        120deg,#52000b,#921c26
+    );
+    color:white;
+}
+
+small,footer{
+    letter-spacing:2px;
+    font-size:12px;
+    font-weight:bold;
+}
+
+small{
+    color:#ffe299;
+}
+
+h2{
+    margin:8px 0 14px;
+    line-height:1.25;
+    font-size:clamp(24px,5vw,32px);
+}
+
+span{
+    display:inline-block;
+    padding:4px 12px;
+    background:#fff2ce;
+    color:#5b3100;
+    border-radius:24px;
+    font-size:14px;
+}
+
+dt{
+    color:#71635e;
+    font-size:14px;
+}
+
+dd{
+    margin:3px 0 0;
+    font-size:19px;
+    font-weight:600;
+}
+
+dd+dt{
+    border-top:1px solid #eee4dc;
+    padding-top:18px;
+    margin-top:18px;
+}
+
+button{
+    background:white;
+    border:1px solid #b28e88;
+    padding:10px 16px;
+    border-radius:10px;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+footer{
+    text-align:center;
+    color:#775c36;
+    margin-top:40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <nav>
+
+        <img src="/logo.png" alt="Logo PMKRI Makassar">
+
+        <div>
+            <strong>PMKRI Cabang Makassar</strong>
+            <em>Sanctus Albertus Magnus</em>
+        </div>
+
+        <a href="/">Beranda</a>
+
+    </nav>
+</header>
+
+<main>
+
+    <h1>Ruang Anggota</h1>
+
+    <p id="pesan" role="status">
+        Memeriksa sesi anggota…
+    </p>
+
+    <article id="profil" hidden>
+
+        <section>
+
+            <small>PROFIL ANGGOTA</small>
+
+            <h2 id="nama"></h2>
+
+            <span>● Anggota aktif</span>
+
+        </section>
+
+        <dl>
+
+            <dt>Tahun masuk PMKRI</dt>
+            <dd id="tahun"></dd>
+
+            <dt>Nomor KTA</dt>
+            <dd id="nomor"></dd>
+
+        </dl>
+
+    </article>
+
+    <button id="ulang" hidden>
+        Periksa kembali
+    </button>
+
+    <footer>
+        PRO ECCLESIA ET PATRIA
+    </footer>
+
+</main>
+
+<script>
+
+const el = id => document.getElementById(id);
+
+// Membersihkan informasi anggota
+
+function bersihkan() {
+
+    el("profil").hidden = true;
+
+    el("ulang").hidden = true;
+
+    for (const id of ["nama","tahun","nomor"]) {
+        el(id).textContent = "";
+    }
+
+    el("pesan").textContent =
+        "Memeriksa sesi anggota…";
+}
+
+// Mengambil data anggota dari server
+
+async function muat() {
+
+    bersihkan();
+
+    try {
+
+        const r = await fetch("/api/anggota-saya", {
+            cache: "no-store",
+            credentials: "same-origin",
+            signal: AbortSignal.timeout(30000)
+        });
+
+        // Jika belum login
+
+        if (r.status === 401) {
+
+            location.replace("/anggota-login.html");
+            return;
+
+        }
+
+        // Jika akses anggota ditolak
+
+        if (r.status === 403) {
+
+            el("pesan").textContent =
+                "Akses anggota ditolak. Hubungi administrator PMKRI.";
+
+            el("ulang").hidden = false;
+
+            return;
+        }
+
+        const d = await r.json();
+
+        if (!r.ok || d.ok !== true || !d.nama)
+            throw new Error();
+
+        // Menampilkan identitas anggota
+
+        el("nama").textContent = d.nama;
+
+        el("tahun").textContent =
+            d.tahun ?? "Belum tercatat";
+
+        el("nomor").textContent =
+            d.nomor_kta || "Belum ada KTA aktif";
+
+        el("pesan").textContent = "";
+
+        el("profil").hidden = false;
+
+    } catch {
+
+        el("pesan").textContent =
+            "Profil belum dapat dimuat. Silakan coba lagi.";
+
+    }
+
+    el("ulang").hidden = false;
+
+}
+
+el("ulang").onclick = muat;
+
+window.addEventListener("pagehide", bersihkan);
+
+window.addEventListener("pageshow", muat);
+
+</script>
+
+</body>
+</html>
