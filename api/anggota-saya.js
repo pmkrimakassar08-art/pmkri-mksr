@@ -13,7 +13,8 @@ module.exports = async (req, res) => {
     return gagal(405, "Gunakan GET.");
   }
 
-  // Memeriksa sesi perangkat anggota
+  // 1. Pemeriksaan sesi perangkat
+
   const token = req.cookies?.["__Host-pmkri"];
 
   if (
@@ -24,6 +25,8 @@ module.exports = async (req, res) => {
       401,
       "Silakan login terlebih dahulu."
     );
+
+  // 2. Konfigurasi Supabase
 
   const {
     SUPABASE_URL,
@@ -36,32 +39,21 @@ module.exports = async (req, res) => {
       "Konfigurasi server belum lengkap."
     );
 
-  try {
+  let tahap = "SESI";
+  let kode = "KONEKSI";
 
-    const hash = createHash("sha256")
-      .update(token)
-      .digest("hex");
+  // 3. Fungsi membaca database
+
+  async function baca(tabel, filter) {
 
     const url = new URL(
-      "/rest/v1/member_devices",
+      "/rest/v1/" + tabel,
       SUPABASE_URL
     );
 
-    url.search = new URLSearchParams({
-      select: "members!member_id!inner(full_name,entry_year,member_cards!member_id(card_number))",
-      device_token_hash: "eq." + hash,
-      verified_at: "not.is.null",
-      revoked_at: "is.null",
-      expires_at: "gt.now",
-      "members.membership_status": "eq.active",
-      "members.member_cards.card_status": "eq.active",
-      "members.member_cards.revoked_at": "is.null",
-      "members.member_cards.or":
-        "(expires_at.is.null,expires_at.gt.now)",
-      limit: "2"
-    });
+    url.search = new URLSearchParams(filter);
 
-    const result = await fetch(url, {
+    const r = await fetch(url, {
       headers: {
         apikey: SUPABASE_SECRET_KEY
       },
@@ -69,35 +61,108 @@ module.exports = async (req, res) => {
       signal: AbortSignal.timeout(8000)
     });
 
-    if (!result.ok) throw new Error();
+    if (!r.ok) {
 
-    const rows = await result.json();
+      kode = "HTTP" + r.status;
 
-    if (
-      !Array.isArray(rows) ||
-      rows.length !== 1 ||
-      !rows[0].members
-    )
+      const e = await r.json().catch(() => null);
+
+      if (/^(PGRST\d{3}|[0-9A-Z]{5})$/.test(e?.code))
+        kode += "-" + e.code;
+
+      throw new Error();
+    }
+
+    const data = await r.json();
+
+    if (!Array.isArray(data))
+      throw new Error();
+
+    return data;
+  }
+
+  try {
+
+    // 4. Verifikasi perangkat anggota
+
+    const hash = createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    const sesi = await baca("member_devices", {
+
+      select: "member_id",
+      device_token_hash: "eq." + hash,
+      verified_at: "not.is.null",
+      revoked_at: "is.null",
+      expires_at: "gt." + new Date().toISOString(),
+      limit: 2
+
+    });
+
+    if (sesi.length !== 1 || !sesi[0].member_id)
       return gagal(
         401,
-        "Sesi tidak berlaku atau anggota tidak aktif."
+        "Sesi tidak berlaku."
       );
 
-    const m = rows[0].members;
+    // 5. Mengambil identitas anggota
+
+    const id = "eq." + sesi[0].member_id;
+
+    tahap = "PROFIL";
+
+    const [m] = await baca("members", {
+
+      select: "full_name,entry_year",
+      id,
+      membership_status: "eq.active",
+      limit: 1
+
+    });
+
+    if (!m)
+      return gagal(
+        403,
+        "Anggota tidak aktif atau tidak ditemukan."
+      );
+
+    // 6. Mengambil KTA milik anggota
+
+    tahap = "KTA";
+
+    const [kartu] = await baca("member_cards", {
+
+      select: "card_number",
+      member_id: id,
+      card_status: "eq.active",
+      revoked_at: "is.null",
+
+      or: "(expires_at.is.null,expires_at.gt." +
+          new Date().toISOString() + ")",
+
+      order: "issued_at.desc.nullslast",
+      limit: 1
+
+    });
+
+    // 7. Mengirim hasil verifikasi
 
     return res.status(200).json({
+
       ok: true,
       nama: m.full_name,
       tahun: m.entry_year,
-      nomor_kta:
-        m.member_cards[0]?.card_number ?? null
+      nomor_kta: kartu?.card_number ?? null
+
     });
 
   } catch {
 
     return gagal(
       503,
-      "Data anggota belum dapat dimuat."
+      "Data belum dapat dimuat. " +
+      tahap + "-" + kode
     );
 
   }
