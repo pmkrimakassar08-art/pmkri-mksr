@@ -262,6 +262,67 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
             });
             action.appendChild(issueButton);
+            if (member.membership_status === "active") {
+    const tombol = document.createElement("button");
+
+    tombol.type = "button";
+    tombol.className = "primary-button";
+    tombol.textContent = "Buat Kode Aktivasi";
+    tombol.style.margin = "4px";
+
+    action.appendChild(tombol);
+
+    tombol.onclick = async () => {
+        if (issuing || saving) return;
+
+        const nama = member.full_name +
+            " (" + member.nia + ")";
+
+        if (!confirm(
+            "Buat kode untuk " + nama +
+            "? Kode lama yang belum dipakai akan dibatalkan."
+        )) return;
+
+        issuing = true;
+        tombol.disabled = true;
+
+        try {
+            await checkAdmin();
+
+            const { data, error } = await db.rpc(
+                "create_activation_code",
+                { p_member_id: member.id }
+            );
+
+            if (error) throw error;
+
+            const hasil = Array.isArray(data)
+                ? data[0] : data;
+
+            const kode = typeof hasil === "string"
+                ? hasil
+                : hasil?.activation_code ?? hasil?.code;
+
+            if (!kode || typeof kode !== "string")
+                throw new Error();
+
+            prompt(
+                "Salin kode sekali pakai untuk " +
+                nama + " sebelum menutup jendela.",
+                kode
+            );
+
+        } catch (e) {
+            alert(
+                "Penerbitan belum terkonfirmasi. " +
+                "Periksa sesi admin dan koneksi."
+            );
+        } finally {
+            issuing = false;
+            tombol.disabled = false;
+        }
+    };
+}
         });
     }
 
