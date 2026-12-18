@@ -128,6 +128,254 @@
                 padding: 15px;
             }
         }
+        /* PENYEMPURNAAN DASHBOARD ADMIN PMKRI */
+
+.main-content {
+    min-width: 0;
+}
+
+.member-panel {
+    background: #ffffff;
+    border: 1px solid #eadede;
+    border-radius: 16px;
+    padding: 25px;
+    margin: 16px 0;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    scroll-margin-top: 110px;
+}
+
+.member-panel h2 {
+    color: #650000;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 14px;
+}
+
+/* KTA DIGITAL DAN AKTIVASI */
+
+#kta-digital,
+#kode-aktivasi {
+    border-left: 5px solid #650000;
+}
+
+#kta-digital p,
+#kode-aktivasi p {
+    color: #555555;
+    line-height: 1.7;
+    margin: 0 0 12px;
+}
+
+#kta-message:empty {
+    display: none;
+}
+
+/* TOMBOL DAN TAUTAN */
+
+.member-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.member-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 20px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    box-sizing: border-box;
+    transition: 0.2s ease;
+}
+
+.member-links .primary-button {
+    background: #650000;
+    color: #ffffff;
+    border: 1px solid #650000;
+}
+
+.member-links .primary-button:hover {
+    background: #850000;
+    transform: translateY(-2px);
+}
+
+.member-links a:not(.primary-button) {
+    background: #ffffff;
+    color: #650000;
+    border: 1px solid #650000;
+}
+
+.member-links a:not(.primary-button):hover {
+    background: #fff2f2;
+}
+
+/* TABEL DATABASE ANGGOTA */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+}
+
+.member-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.member-table th {
+    background: #650000;
+    color: white;
+    padding: 15px;
+    white-space: nowrap;
+}
+
+.member-table td {
+    padding: 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.member-table tbody tr:hover {
+    background: #fff7f7;
+}
+
+.member-table td .primary-button {
+    padding: 10px 14px;
+    font-size: 13px;
+    margin: 3px;
+    white-space: nowrap;
+}
+
+/* KOLOM PENCARIAN */
+
+.search-input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #dedede;
+    border-radius: 10px;
+    font-size: 14px;
+    background: #fafafa;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #650000;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(101,0,0,0.10);
+}
+
+/* BANNER ORGANISASI */
+
+.organization-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    background: #650000;
+    color: white;
+    padding: 28px;
+    border-radius: 16px;
+    margin-top: 24px;
+    height: auto;
+}
+
+.organization-banner h2 {
+    color: #ffffff;
+    margin: 0 0 6px;
+}
+
+.organization-banner strong {
+    color: #f5d58a;
+}
+
+.organization-banner p {
+    color: #f4e5e5;
+    line-height: 1.6;
+}
+
+.banner-symbol {
+    color: #f5d58a;
+    font-size: 36px;
+}
+
+.public-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    color: #650000;
+    padding: 12px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+/* FOOTER */
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 20px 0;
+    font-size: 13px;
+    color: #666666;
+}
+
+/* TAMPILAN HP */
+
+@media (max-width: 768px) {
+
+    .member-panel {
+        padding: 17px;
+        margin: 14px 0;
+        border-radius: 12px;
+        scroll-margin-top: 150px;
+    }
+
+    .member-panel h2 {
+        font-size: 19px;
+    }
+
+    .member-links {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .member-links a {
+        width: 100%;
+    }
+
+    .member-table {
+        min-width: 780px;
+    }
+
+    .organization-banner {
+        flex-direction: column;
+        text-align: center;
+        padding: 22px 16px;
+    }
+
+    .public-link {
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    .footer {
+        flex-direction: column;
+        text-align: center;
+    }
+}
     </style>
 </head>
 
@@ -484,44 +732,60 @@
 
             </section>
 
-            <!-- KTA DIGITAL -->
-            <section class="member-panel" id="kta-digital">
+          <!-- KTA DIGITAL -->
+<section class="member-panel" id="kta-digital">
 
-                <h2>Kartu Tanda Anggota Digital</h2>
+    <h2>Kartu Tanda Anggota Digital</h2>
 
-                <p>
-                    Pengelolaan penerbitan KTA, QR Code,
-                    unduh dan cetak kartu anggota.
-                </p>
+    <p>
+        Lengkapi biodata dan pasfoto anggota,
+        kemudian pilih <strong>Terbitkan KTA</strong>
+        pada daftar anggota.
+    </p>
 
-                <p class="helper-text">Simpan biodata lengkap dan pasfoto terlebih dahulu, lalu klik Terbitkan KTA pada daftar anggota.</p>
-                <p id="kta-message" role="status"></p>
-                <a href="#data-anggota">Buka daftar anggota</a> &nbsp; <a class="primary-button" href="kta.html">Lihat dan Unduh KTA</a>
+    <p id="kta-message" role="status"></p>
 
-            </section>
+    <div class="member-links">
 
-            <!-- KODE AKTIVASI -->
-            <section class="member-panel" id="kode-aktivasi">
+        <a class="primary-button" href="kta.html">
+            Lihat dan Unduh KTA
+        </a>
 
-                <h2>Kode Aktivasi Anggota</h2>
+        <a href="#data-anggota">
+            Buka Daftar Anggota
+        </a>
 
-                <p>
-                    Penerbitan kode aktivasi sekali pakai
-                    untuk verifikasi perangkat anggota.
-                </p>
+    </div>
 
-                <button type="button"
-                        class="primary-button"
-                        disabled>
-                    Buat Kode Aktivasi
-                </button>
+</section>
 
-                <p class="helper-text">
-                    Fitur akan diaktifkan setelah backend selesai.
-                </p>
+<!-- KODE AKTIVASI -->
+<section class="member-panel" id="kode-aktivasi">
 
-            </section>
+    <h2>Kode Aktivasi Anggota</h2>
 
+    <p>
+        Pilih anggota yang berstatus
+        <strong>Aktif</strong>, kemudian klik
+        <strong>Buat Kode Aktivasi</strong>
+        pada kolom Aksi.
+    </p>
+
+    <p class="helper-text">
+        Kode aktivasi hanya dapat digunakan satu kali.
+        Berikan kode secara pribadi kepada anggota
+        yang bersangkutan.
+    </p>
+
+    <div class="member-links">
+
+        <a class="primary-button" href="#data-anggota">
+            Pilih Anggota
+        </a>
+
+    </div>
+
+</section>
             <!-- ORGANIZATION BANNER -->
             <section class="organization-banner">
 
