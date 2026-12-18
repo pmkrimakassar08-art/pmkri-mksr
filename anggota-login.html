@@ -520,9 +520,14 @@ form.addEventListener("submit", async (event) => {
         );
 
         document.querySelector(".help").hidden = true;
+      
+        setTimeout(() => {
+            window.location.replace("/anggota.html");
+        }, 1500);
+          
 
-    } catch (error) {
-
+        } catch (error) {
+  
         showMessage(
             "Koneksi bermasalah. Hubungi administrator jika aktivasi belum terkonfirmasi.",
             "error"
