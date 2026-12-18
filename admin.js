@@ -14,6 +14,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const table = el("members-table-body");
 
     let members = [];
+    let cards = new Map();
+    let issuing = false;
     let editingMember = null;
     let saving = false;
 
@@ -116,8 +118,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         members = result;
 
+        cards = new Map();
+        for (let start = 0; ; start += pageSize) {
+            const {data, error} = await db.from("member_cards")
+                .select("id,member_id,card_number,expires_at,revoked_at")
+                .eq("card_status", "active").order("id")
+                .range(start, start + pageSize - 1);
+            if (error) throw error;
+            for (const card of data) cards.set(card.member_id, card);
+            if (data.length < pageSize) break;
+        }
         renderMembers(search.value);
-
         await loadStatistics();
     }
 
@@ -202,7 +213,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 member.membership_status === "active"
                     ? "Aktif"
                     : "Tidak Aktif",
-                "Belum diperiksa"
+                cards.get(member.id)?.card_number || "Belum diterbitkan"
             ];
 
             values.forEach(value => {
@@ -224,6 +235,33 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
 
             action.appendChild(editButton);
+            const issueButton = document.createElement("button");
+            issueButton.type = "button";
+            issueButton.className = "primary-button";
+            issueButton.style.margin = "4px";
+            issueButton.textContent = cards.has(member.id) ? "KTA terbit" : "Terbitkan KTA";
+            issueButton.disabled = cards.has(member.id) || member.membership_status !== "active";
+            issueButton.addEventListener("click", async () => {
+                if (issuing || saving) return;
+                if (!confirm("Terbitkan KTA untuk " + member.full_name + "?")) return;
+                issuing = true;
+                issueButton.disabled = true;
+                try {
+                    await checkAdmin();
+                    const {data, error} = await db.rpc("issue_member_card", {p_member_id: member.id});
+                    if (error) throw error;
+                    const card = Array.isArray(data) ? data[0] : data;
+                    el("kta-message").textContent = "KTA diterbitkan: " + (card?.card_number || "Periksa daftar anggota");
+                    alert(el("kta-message").textContent);
+                    await loadMembers();
+                } catch (error) {
+                    alert(error.message || "Penerbitan belum terkonfirmasi. Muat ulang daftar anggota.");
+                } finally {
+                    issuing = false;
+                    issueButton.disabled = cards.has(member.id);
+                }
+            });
+            action.appendChild(issueButton);
         });
     }
 
@@ -274,7 +312,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         event.preventDefault();
 
-        if (saving) return;
+        if (saving || issuing) return;
 
         saving = true;
         saveButton.disabled = true;
@@ -304,6 +342,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 birth_date: get("birth_date") || null,
                 gender: get("gender") || null,
                 entry_year: Number(get("entry_year")),
+                campus_entry_year: get("campus_entry_year") ? Number(get("campus_entry_year")) : null,
+                commissariat_name: get("commissariat_name") || null,
+                commissariat_code: get("commissariat_code").toUpperCase() || null,
                 university: get("university") || null,
                 faculty: get("faculty") || null,
                 study_program: get("study_program") || null,
@@ -339,6 +380,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                 throw new Error("Status anggota tidak valid.");
             }
 
+            if (payload.campus_entry_year !== null && (!Number.isInteger(payload.campus_entry_year) || payload.campus_entry_year < 1947 || payload.campus_entry_year > payload.entry_year)) {
+                throw new Error("Tahun masuk kampus tidak valid.");
+            }
+            if (payload.commissariat_code && !/^[A-Z0-9]{2,20}$/.test(payload.commissariat_code)) {
+                throw new Error("Kode komisariat tidak valid.");
+            }
             const photo = el("member-photo").files[0];
 
             if (photo) {
@@ -444,7 +491,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function editMember(member) {
 
-        if (saving) return;
+        if (saving || issuing) return;
 
         editingMember = member;
         form.reset();
@@ -456,6 +503,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             "birth_date",
             "gender",
             "entry_year",
+            "campus_entry_year",
+            "commissariat_name",
+            "commissariat_code",
             "university",
             "faculty",
             "study_program",
@@ -501,7 +551,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     cancelEdit.addEventListener("click", () => {
 
-        if (saving) return;
+        if (saving || issuing) return;
 
         editingMember = null;
         form.reset();
@@ -524,7 +574,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     el("logout-button").addEventListener("click", async () => {
 
-        if (saving) {
+        if (saving || issuing) {
             alert("Tunggu proses penyimpanan selesai.");
             return;
         }
