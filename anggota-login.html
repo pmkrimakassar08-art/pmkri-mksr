@@ -1,1 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#650000">
 
+<title>Login Anggota | PMKRI Makassar</title>
+
+<link rel="icon" href="logo.jpg.png">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px 16px;
+    background:
+        radial-gradient(
+            circle at top right,
+            #a42424,
+            transparent 55%
+        ),
+        linear-gradient(
+            135deg,
+            #350000,
+            #650000,
+            #430000
+        );
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    background: white;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 25px 70px #00000045;
+}
+
+.header {
+    background: #650000;
+    text-align: center;
+    padding: 30px 20px;
+    border-bottom: 4px solid #d4af37;
+}
+
+.header img {
+    width: 82px;
+    height: 82px;
+    object-fit: contain;
+    margin-bottom: 12px;
+}
+
+.header h1 {
+    color: white;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.header p {
+    color: #f1d58b;
+    margin-top: 6px;
+    font-size: 14px;
+    font-style: italic;
+}
+
+.content {
+    padding: 30px;
+}
+
+.content h2 {
+    color: #650000;
+    font-size: 26px;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.form-group {
+    margin-bottom: 19px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    border: 1px solid #d5d5d5;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 16px;
+    outline: none;
+    background: #fafafa;
+    transition: .2s;
+}
+
+input:focus {
+    border-color: #850000;
+    background: white;
+    box-shadow: 0 0 0 3px #65000012;
+}
+
+.password-box {
+    position: relative;
+}
+
+.password-box input {
+    padding-right: 90px;
+}
+
+.toggle-button {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #650000;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.helper {
+    color: #666;
+    font-size: 12px;
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
+.login-button {
+    width: 100%;
+    background: #650000;
+    color: white;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.login-button:hover {
+    background: #880000;
+}
+
+.login-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.message {
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+}
+
+.message:empty {
+    display: none;
+}
+
+.error {
+    background: #fff0f0;
+    color: #a00000;
+    border: 1px solid #f0c4c4;
+}
+
+.success {
+    background: #e8f8ef;
+    color: #116334;
+    border: 1px solid #bbdfc9;
+}
+
+.info {
+    background: #fff8e6;
+    color: #74530b;
+}
+
+.help {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 13px;
+    color: #666;
+    line-height: 1.8;
+}
+
+.help strong {
+    display: block;
+    color: #650000;
+}
+
+.back-link {
+    display: block;
+    margin-top: 20px;
+    text-align: center;
+    color: #650000;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.footer {
+    padding: 18px;
+    text-align: center;
+    background: #650000;
+    color: #f0d386;
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.footer small {
+    display: block;
+    color: #fff;
+    font-weight: normal;
+    letter-spacing: 0;
+    margin-top: 8px;
+}
+
+@media(max-width:480px) {
+    .content {
+        padding: 24px 20px;
+    }
+
+    .header h1 {
+        font-size: 20px;
+    }
+
+    .header img {
+        width: 72px;
+        height: 72px;
+    }
+
+    .content h2 {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="login-card">
+
+    <header class="header">
+        <img src="logo.jpg.png"
+             alt="Logo PMKRI">
+
+        <h1>PMKRI Cabang Makassar</h1>
+        <p>Sanctus Albertus Magnus</p>
+    </header>
+
+    <section class="content">
+
+        <h2>Login Anggota</h2>
+
+        <p class="subtitle">
+            Akses Kartu Tanda Anggota Digital
+            PMKRI Cabang Makassar
+        </p>
+
+        <div id="message"
+             class="message"
+             role="status"
+             aria-live="polite"></div>
+
+        <form id="login-form" method="post">
+
+            <div class="form-group">
+                <label for="nama">
+                    Nama Lengkap
+                </label>
+
+                <input
+                    type="text"
+                    id="nama"
+                    placeholder="Masukkan nama lengkap"
+                    autocomplete="name"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="tahun">
+                    Tahun Masuk PMKRI
+                </label>
+
+                <input
+                    type="text"
+                    id="tahun"
+                    placeholder="Contoh 2025"
+                    inputmode="numeric"
+                    pattern="[0-9]{4}"
+                    maxlength="4"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+
+                <label for="kode">
+                    Kode Aktivasi
+                </label>
+
+                <div class="password-box">
+
+                    <input
+                        type="password"
+                        id="kode"
+                        placeholder="Kode aktivasi"
+                        autocomplete="one-time-code"
+                        spellcheck="false"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-button"
+                        id="toggle-code">
+                        Tampilkan
+                    </button>
+
+                </div>
+
+                <p class="helper">
+                    Masukkan kode sekali pakai
+                    yang diberikan administrator.
+                </p>
+
+            </div>
+
+            <button
+                type="submit"
+                class="login-button"
+                id="login-button">
+                Masuk
+            </button>
+
+        </form>
+
+        <div class="help">
+            Belum memiliki kode aktivasi?
+            <strong>Hubungi Administrator PMKRI</strong>
+        </div>
+
+        <a class="back-link" href="index.html">
+            ← Kembali ke Beranda
+        </a>
+
+    </section>
+
+    <footer class="footer">
+
+        PRO ECCLESIA ET PATRIA
+
+        <small>
+            © 2026 PMKRI Cabang Makassar
+        </small>
+
+    </footer>
+
+</main>
+
+<script>
+
+const form = document.getElementById("login-form");
+const button = document.getElementById("login-button");
+const message = document.getElementById("message");
+const kodeInput = document.getElementById("kode");
+const toggle = document.getElementById("toggle-code");
+
+// Menampilkan dan menyembunyikan kode
+
+toggle.addEventListener("click", () => {
+
+    const hidden = kodeInput.type === "password";
+
+    kodeInput.type = hidden ? "text" : "password";
+
+    toggle.textContent = hidden
+        ? "Sembunyikan"
+        : "Tampilkan";
+
+});
+
+// Menampilkan pesan
+
+function showMessage(text, type) {
+
+    message.className = "message " + type;
+
+    message.textContent = text;
+
+}
+
+// Proses login anggota
+
+form.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    if (button.disabled) return;
+
+    const nama =
+        document.getElementById("nama").value.trim();
+
+    const tahun =
+        document.getElementById("tahun").value.trim();
+
+    const kode =
+        kodeInput.value.trim().toUpperCase();
+
+    if (!nama || !tahun || !kode) {
+
+        showMessage(
+            "Mohon lengkapi seluruh kolom.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (!/^\d{4}$/.test(tahun)) {
+
+        showMessage(
+            "Tahun masuk PMKRI harus 4 angka.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (!/^[A-F0-9]{32}$/.test(kode)) {
+
+        showMessage(
+            "Format kode aktivasi tidak sesuai.",
+            "error"
+        );
+
+        return;
+    }
+
+    button.disabled = true;
+
+    button.textContent = "Memverifikasi...";
+
+    showMessage(
+        "Sedang memeriksa data keanggotaan.",
+        "info"
+    );
+
+    try {
+
+        const response = await fetch(
+            "/api/anggota-login",
+            {
+                method: "POST",
+
+                credentials: "same-origin",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    nama,
+                    tahun,
+                    kode
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.ok !== true) {
+
+            showMessage(
+                result.message ||
+                "Login gagal. Periksa data Anda.",
+                "error"
+            );
+
+            return;
+        }
+
+        form.reset();
+
+        form.hidden = true;
+
+        showMessage(
+            "Login berhasil! Perangkat Anda telah terverifikasi.",
+            "success"
+        );
+
+        document.querySelector(".help").hidden = true;
+
+    } catch (error) {
+
+        showMessage(
+            "Koneksi bermasalah. Hubungi administrator jika aktivasi belum terkonfirmasi.",
+            "error"
+        );
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = "Masuk";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
