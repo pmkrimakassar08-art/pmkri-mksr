@@ -111,6 +111,185 @@ module.exports = async (req, res) => {
     const id = "eq." + sesi[0].member_id;
 
     tahap = "PROFIL";
+    const [m] = await baca("members", {
+
+      select: [
+        "full_name",
+        "entry_year",
+        "nia",
+        "gender",
+        "university",
+        "faculty",
+        "study_program",
+        "campus_entry_year",
+        "commissariat_name",
+        "commissariat_code",
+        "position",
+        "photo_path"
+      ].join(","),
+
+      id,
+      membership_status: "eq.active",
+      limit: 1
+
+    });
+
+    if (!m)
+      return gagal(
+        403,
+        "Anggota tidak aktif atau tidak ditemukan."
+      );
+
+    // 6. Mengambil pasfoto anggota
+
+    if (req.query?.foto === "1") {
+
+      tahap = "FOTO";
+
+      const file = m.photo_path;
+
+      if (!file)
+        return gagal(
+          404,
+          "Pasfoto belum tersedia."
+        );
+
+      if (
+        !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.(jpg|jpeg|png|webp)$/i.test(file)
+      )
+        return gagal(
+          422,
+          "Nama file pasfoto perlu diperiksa."
+        );
+
+      const url = new URL(
+        "/storage/v1/object/authenticated/member-photos/" +
+        file,
+        SUPABASE_URL
+      );
+
+      const foto = await fetch(url, {
+
+        headers: {
+          apikey: SUPABASE_SECRET_KEY
+        },
+
+        redirect: "error",
+        signal: AbortSignal.timeout(8000)
+
+      });
+
+      if (!foto.ok)
+        return gagal(
+          502,
+          "FOTO-HTTP" + foto.status
+        );
+
+      const tipe = foto.headers
+        .get("content-type")
+        ?.split(";")[0];
+
+      if (
+        !["image/jpeg", "image/png", "image/webp"]
+          .includes(tipe)
+      )
+        return gagal(
+          415,
+          "Format pasfoto tidak didukung."
+        );
+
+      const data = Buffer.from(
+        await foto.arrayBuffer()
+      );
+
+      if (!data.length || data.length > 2 * 1024 * 1024)
+        return gagal(
+          422,
+          "Ukuran pasfoto tidak sesuai."
+        );
+
+      res.setHeader("Content-Type", tipe);
+
+      res.setHeader(
+        "X-Content-Type-Options",
+        "nosniff"
+      );
+
+      res.setHeader(
+        "Cross-Origin-Resource-Policy",
+        "same-origin"
+      );
+
+      return res.status(200).send(data);
+
+    }
+
+    // 7. Mengambil KTA milik anggota
+
+    tahap = "KTA";
+
+    const [kartu] = await baca("member_cards", {
+
+      select: "card_number",
+      member_id: id,
+      card_status: "eq.active",
+      revoked_at: "is.null",
+
+      or: "(expires_at.is.null,expires_at.gt." +
+          new Date().toISOString() + ")",
+
+      order: "issued_at.desc.nullslast",
+      limit: 1
+
+    });
+
+    // 8. Mengirim biodata anggota
+
+    return res.status(200).json({
+
+      ok: true,
+
+      nama: m.full_name,
+
+      nia: m.nia,
+
+      jenis_kelamin: m.gender,
+
+      universitas: m.university,
+
+      fakultas: m.faculty,
+
+      program_studi: m.study_program,
+
+      tahun_kampus: m.campus_entry_year,
+
+      tahun: m.entry_year,
+
+      komisariat: m.commissariat_name,
+
+      kode_komisariat: m.commissariat_code,
+
+      jabatan: m.position,
+
+      foto: m.photo_path
+        ? "/api/anggota-saya?foto=1"
+        : null,
+
+      nomor_kta: kartu?.card_number ?? null
+
+    });
+
+  } catch {
+
+    return gagal(
+      503,
+      "Data belum dapat dimuat. " +
+      tahap + "-" + kode
+    );
+
+  }
+
+};
 
     const [m] = await baca("members", {
 
