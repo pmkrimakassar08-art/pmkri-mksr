@@ -230,7 +230,7 @@ module.exports = async (req, res) => {
 
     const [kartu] = await baca("member_cards", {
 
-      select: "card_number",
+     select: "card_number,verification_token",
       member_id: id,
       card_status: "eq.active",
       revoked_at: "is.null",
@@ -275,7 +275,9 @@ module.exports = async (req, res) => {
         ? "/api/anggota-saya?foto=1"
         : null,
 
-      nomor_kta: kartu?.card_number ?? null
+     nomor_kta: kartu?.card_number ?? null,
+
+     verification_token: kartu?.verification_token ?? null
 
     });
 
