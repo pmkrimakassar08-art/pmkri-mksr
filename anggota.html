@@ -45,6 +45,47 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 4px 
 footer{text-align:center;padding:6px 0 40px;color:#806538}
 @media(max-width:880px){.grid{grid-template-columns:1fr}main,nav{max-width:610px}}
 @media(max-width:520px){.pad,.identity{padding:17px}.identity{gap:14px}.portrait{width:76px}.identity h2{font-size:21px}.brand img{width:40px;height:40px}.brand strong,.brand i,nav a{font-size:13px}.brand,nav{gap:9px}.row{gap:10px}main{padding:26px 0}button{padding:12px;font-size:13px}dl div{font-size:14px}h1{font-size:29px}}
+nav {
+  flex-wrap: wrap;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+}
+
+#logout {
+  padding: 9px 16px;
+  background: white;
+  color: #650000;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#logout:hover {
+  background: #ffe3a1;
+}
+
+#logout:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .account {
+    gap: 12px;
+  }
+
+  #logout {
+    padding: 8px 13px;
+    font-size: 13px;
+  }
+}
 </style>
 </head>
 <body>
@@ -258,6 +299,57 @@ el("pdf").onclick=()=>{
     document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   }catch{el("info").textContent="PDF gagal dibuat. Coba muat ulang halaman."}
+};
+  el("logout").onclick = async () => {
+
+  const konfirmasi = confirm(
+    "Apakah Anda yakin ingin keluar dari Ruang Anggota?\n\n" +
+    "Saat masuk kembali, Anda mungkin memerlukan kode aktivasi baru."
+  );
+
+  if (!konfirmasi) return;
+
+  el("logout").disabled = true;
+  el("reload").disabled = true;
+
+  clearPage();
+
+  el("status").textContent = "Sedang keluar...";
+
+  try {
+
+    const r = await fetch("/api/anggota-logout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-PMKRI-Logout": "1"
+      },
+      body: "{}",
+      credentials: "same-origin",
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000)
+    });
+
+    const data = await r.json();
+
+    if (!r.ok || data.ok !== true) {
+      throw new Error("Logout gagal");
+    }
+
+    location.replace("/anggota-login.html");
+
+  } catch {
+
+    el("status").textContent =
+      "Logout belum terkonfirmasi. Periksa koneksi dan tekan Logout lagi.";
+
+  } finally {
+
+    el("logout").disabled = false;
+    el("reload").disabled = false;
+
+  }
 };
 el("reload").onclick=load;
 window.addEventListener("pagehide",clearPage);
