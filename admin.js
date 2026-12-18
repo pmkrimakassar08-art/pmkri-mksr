@@ -1,25 +1,39 @@
-// Dashboard Administrator PMKRI Makassar
+// SISTEM ADMINISTRATOR PMKRI MAKASSAR
+// Sanctus Albertus Magnus
 
 document.addEventListener("DOMContentLoaded", async () => {
-    const dashboard = document.getElementById("admin-dashboard");
 
-    try {
-        // Memeriksa identitas pengguna
-        const { data, error } =
-            await supabaseClient.auth.getUser();
+    const db = supabaseClient;
+    const el = id => document.getElementById(id);
+
+    const dashboard = el("admin-dashboard");
+    const form = el("member-form");
+    const saveButton = el("save-member-button");
+    const message = el("member-message");
+    const search = el("search-member");
+    const table = el("members-table-body");
+
+    let members = [];
+    let editingMember = null;
+    let saving = false;
+
+    // ========================================
+    // 1. PEMERIKSAAN LOGIN ADMINISTRATOR
+    // ========================================
+
+    async function checkAdmin() {
+
+        const { data, error } = await db.auth.getUser();
 
         if (error || !data.user) {
-            window.location.replace("admin-login.html");
-            return;
+            throw new Error("Sesi login tidak tersedia.");
         }
 
-        // Memeriksa hak akses administrator
-        const { data: admin, error: adminError } =
-            await supabaseClient
-                .from("admins")
-                .select("full_name, role, is_active")
-                .eq("id", data.user.id)
-                .maybeSingle();
+        const { data: admin, error: adminError } = await db
+            .from("admins")
+            .select("full_name, role, is_active")
+            .eq("id", data.user.id)
+            .maybeSingle();
 
         if (
             adminError ||
@@ -27,91 +41,546 @@ document.addEventListener("DOMContentLoaded", async () => {
             !admin.is_active ||
             !["admin", "super_admin"].includes(admin.role)
         ) {
-            await supabaseClient.auth.signOut();
-            window.location.replace("admin-login.html");
+            throw new Error("Akses administrator ditolak.");
+        }
+
+        el("admin-name").textContent = admin.full_name;
+
+        return admin;
+    }
+
+    // ========================================
+    // 2. TANGGAL DAN WAKTU WITA
+    // ========================================
+
+    function updateClock() {
+
+        const now = new Date();
+
+        el("current-date").textContent =
+            now.toLocaleDateString("id-ID", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                timeZone: "Asia/Makassar"
+            });
+
+        el("current-time").textContent =
+            now.toLocaleTimeString("id-ID", {
+                timeZone: "Asia/Makassar"
+            }) + " WITA";
+
+        el("current-year").textContent =
+            now.toLocaleDateString("id-ID", {
+                year: "numeric",
+                timeZone: "Asia/Makassar"
+            });
+    }
+
+    // ========================================
+    // 3. PESAN SISTEM
+    // ========================================
+
+    function showMessage(text, success = false) {
+
+        message.textContent = text;
+        message.style.color =
+            success ? "#15803d" : "#b91c1c";
+    }
+
+    // ========================================
+    // 4. MEMUAT DATA ANGGOTA
+    // ========================================
+
+    async function loadMembers() {
+
+        let result = [];
+        const pageSize = 500;
+
+        for (let start = 0; ; start += pageSize) {
+
+            const { data, error } = await db
+                .from("members")
+                .select("*")
+                .order("full_name")
+                .order("id")
+                .range(start, start + pageSize - 1);
+
+            if (error) throw error;
+
+            result.push(...data);
+
+            if (data.length < pageSize) break;
+        }
+
+        members = result;
+
+        renderMembers(search.value);
+
+        await loadStatistics();
+    }
+
+    // ========================================
+    // 5. STATISTIK DATABASE
+    // ========================================
+
+    async function loadStatistics() {
+
+        el("total-members").textContent =
+            members.length;
+
+        el("active-members").textContent =
+            members.filter(
+                m => m.membership_status === "active"
+            ).length;
+
+        el("inactive-members").textContent =
+            members.filter(
+                m => m.membership_status === "inactive"
+            ).length;
+
+        const { count, error } = await db
+            .from("member_cards")
+            .select("id", {
+                count: "exact",
+                head: true
+            })
+            .eq("card_status", "active")
+            .is("revoked_at", null)
+            .or(
+                "expires_at.is.null,expires_at.gt." +
+                new Date().toISOString()
+            );
+
+        el("total-cards").textContent =
+            error ? "—" : count;
+    }
+
+    // ========================================
+    // 6. MENAMPILKAN DAFTAR ANGGOTA
+    // ========================================
+
+    function renderMembers(keyword = "") {
+
+        table.replaceChildren();
+
+        const query = keyword.trim().toLowerCase();
+
+        const filtered = members.filter(member =>
+            [
+                member.full_name,
+                member.nia,
+                member.entry_year
+            ].some(value =>
+                String(value ?? "")
+                    .toLowerCase()
+                    .includes(query)
+            )
+        );
+
+        if (!filtered.length) {
+
+            const row = table.insertRow();
+            const cell = row.insertCell();
+
+            cell.colSpan = 7;
+            cell.textContent = "Belum ada data anggota.";
+
             return;
         }
 
-        // Menampilkan nama administrator
-        const adminName =
-            document.getElementById("admin-name");
+        filtered.forEach((member, index) => {
 
-        if (adminName) {
-            adminName.textContent = admin.full_name;
+            const row = table.insertRow();
+
+            const values = [
+                index + 1,
+                member.nia,
+                member.full_name,
+                member.entry_year,
+                member.membership_status === "active"
+                    ? "Aktif"
+                    : "Tidak Aktif",
+                "Belum diperiksa"
+            ];
+
+            values.forEach(value => {
+                const cell = row.insertCell();
+                cell.textContent = value;
+            });
+
+            const action = row.insertCell();
+
+            const editButton =
+                document.createElement("button");
+
+            editButton.type = "button";
+            editButton.textContent = "Edit";
+            editButton.className = "primary-button";
+
+            editButton.addEventListener("click", () => {
+                editMember(member);
+            });
+
+            action.appendChild(editButton);
+        });
+    }
+
+    // ========================================
+    // 7. UNGGAH PASFOTO ANGGOTA
+    // ========================================
+
+    async function uploadPhoto(file) {
+
+        if (!file) return null;
+
+        const extensions = {
+            "image/jpeg": "jpg",
+            "image/png": "png",
+            "image/webp": "webp"
+        };
+
+        if (!extensions[file.type]) {
+            throw new Error("Format foto tidak didukung.");
         }
 
-        // Menampilkan dashboard
-        if (dashboard) {
-            dashboard.hidden = false;
+        if (file.size > 2 * 1024 * 1024) {
+            throw new Error("Ukuran foto maksimal 2 MB.");
         }
 
-        // Menampilkan tanggal dan waktu Makassar
-        function updateClock() {
-            const now = new Date();
+        const fileName =
+            crypto.randomUUID() +
+            "." +
+            extensions[file.type];
 
-            const date =
-                document.getElementById("current-date");
+        const { error } = await db.storage
+            .from(MEMBER_PHOTO_BUCKET)
+            .upload(fileName, file, {
+                contentType: file.type,
+                upsert: false
+            });
 
-            const time =
-                document.getElementById("current-time");
+        if (error) throw error;
 
-            const year =
-                document.getElementById("current-year");
+        return fileName;
+    }
 
-            if (date) {
-                date.textContent =
-                    now.toLocaleDateString("id-ID", {
-                        weekday: "long",
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                        timeZone: "Asia/Makassar"
-                    });
+    // ========================================
+    // 8. MENYIMPAN DATA ANGGOTA
+    // ========================================
+
+    form.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        if (saving) return;
+
+        saving = true;
+        saveButton.disabled = true;
+        saveButton.textContent = "Menyimpan...";
+
+        let uploadedPhoto = null;
+        let writeAttempted = false;
+        let committed = false;
+
+        const oldPhoto =
+            editingMember?.photo_path || null;
+
+        try {
+
+            await checkAdmin();
+
+            const fields = new FormData(form);
+
+            const get = name =>
+                String(fields.get(name) ?? "").trim();
+
+            const payload = {
+
+                nia: get("nia"),
+                full_name: get("full_name"),
+                birth_place: get("birth_place") || null,
+                birth_date: get("birth_date") || null,
+                gender: get("gender") || null,
+                entry_year: Number(get("entry_year")),
+                university: get("university") || null,
+                faculty: get("faculty") || null,
+                study_program: get("study_program") || null,
+                phone: get("phone") || null,
+                position: get("position") || null,
+                address: get("address") || null,
+                membership_status: get("membership_status")
+            };
+
+            if (!payload.nia || !payload.full_name) {
+                throw new Error("NIA dan nama wajib diisi.");
             }
 
-            if (time) {
-                time.textContent =
-                    now.toLocaleTimeString("id-ID", {
-                        timeZone: "Asia/Makassar"
-                    }) + " WITA";
+            const currentYear = Number(
+                new Date().toLocaleDateString("en", {
+                    year: "numeric",
+                    timeZone: "Asia/Makassar"
+                })
+            );
+
+            if (
+                !Number.isInteger(payload.entry_year) ||
+                payload.entry_year < 1947 ||
+                payload.entry_year > currentYear
+            ) {
+                throw new Error("Tahun angkatan tidak valid.");
             }
 
-            if (year) {
-                year.textContent =
-                    now.toLocaleDateString("id-ID", {
-                        year: "numeric",
-                        timeZone: "Asia/Makassar"
-                    });
+            if (
+                !["active", "inactive"]
+                    .includes(payload.membership_status)
+            ) {
+                throw new Error("Status anggota tidak valid.");
             }
+
+            const photo = el("member-photo").files[0];
+
+            if (photo) {
+                uploadedPhoto = await uploadPhoto(photo);
+                payload.photo_path = uploadedPhoto;
+            }
+
+            writeAttempted = true;
+
+            let result;
+
+            if (editingMember) {
+
+                result = await db
+                    .from("members")
+                    .update(payload)
+                    .eq("id", editingMember.id)
+                    .select("id")
+                    .single();
+
+            } else {
+
+                result = await db
+                    .from("members")
+                    .insert(payload)
+                    .select("id")
+                    .single();
+            }
+
+            if (result.error) throw result.error;
+
+            committed = true;
+
+            // Hapus foto lama setelah data baru tersimpan
+            if (uploadedPhoto && oldPhoto) {
+
+                const { error } = await db.storage
+                    .from(MEMBER_PHOTO_BUCKET)
+                    .remove([oldPhoto]);
+
+                if (error) {
+                    console.warn("Foto lama perlu dibersihkan.");
+                }
+            }
+
+            form.reset();
+            editingMember = null;
+
+            showMessage(
+                "Data anggota berhasil disimpan.",
+                true
+            );
+
+            await loadMembers();
+
+        } catch (error) {
+
+            if (committed) {
+
+                showMessage(
+                    "Data tersimpan, tetapi daftar gagal diperbarui. Muat ulang halaman."
+                );
+
+            } else if (error.code === "23505") {
+
+                if (uploadedPhoto) {
+                    await db.storage
+                        .from(MEMBER_PHOTO_BUCKET)
+                        .remove([uploadedPhoto]);
+                }
+
+                showMessage("NIA tersebut sudah terdaftar.");
+
+            } else {
+
+                if (uploadedPhoto && !writeAttempted) {
+                    await db.storage
+                        .from(MEMBER_PHOTO_BUCKET)
+                        .remove([uploadedPhoto]);
+                }
+
+                showMessage(
+                    writeAttempted
+                        ? "Penyimpanan belum terkonfirmasi. Muat ulang dan periksa NIA sebelum mencoba lagi."
+                        : error.message || "Penyimpanan gagal."
+                );
+            }
+
+        } finally {
+
+            saving = false;
+            saveButton.disabled = false;
+
+            saveButton.textContent = editingMember
+                ? "Simpan Perubahan"
+                : "Simpan Data Anggota";
         }
+    });
+
+    // ========================================
+    // 9. EDIT DATA ANGGOTA
+    // ========================================
+
+    function editMember(member) {
+
+        if (saving) return;
+
+        editingMember = member;
+        form.reset();
+
+        const fields = [
+            "nia",
+            "full_name",
+            "birth_place",
+            "birth_date",
+            "gender",
+            "entry_year",
+            "university",
+            "faculty",
+            "study_program",
+            "phone",
+            "position",
+            "address",
+            "membership_status"
+        ];
+
+        fields.forEach(field => {
+
+            const input = form.elements.namedItem(field);
+
+            if (input) {
+                input.value = member[field] ?? "";
+            }
+        });
+
+        saveButton.textContent = "Simpan Perubahan";
+
+        showMessage(
+            "Sedang mengedit: " + member.full_name,
+            true
+        );
+
+        el("tambah-anggota").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    // Tombol membatalkan edit
+    const cancelEdit = document.createElement("button");
+
+    cancelEdit.type = "button";
+    cancelEdit.textContent = "Batal Edit";
+    cancelEdit.className = "primary-button";
+    cancelEdit.style.marginLeft = "10px";
+
+    saveButton.insertAdjacentElement(
+        "afterend",
+        cancelEdit
+    );
+
+    cancelEdit.addEventListener("click", () => {
+
+        if (saving) return;
+
+        editingMember = null;
+        form.reset();
+
+        saveButton.textContent = "Simpan Data Anggota";
+        showMessage("Formulir siap digunakan.", true);
+    });
+
+    // ========================================
+    // 10. PENCARIAN ANGGOTA
+    // ========================================
+
+    search.addEventListener("input", () => {
+        renderMembers(search.value);
+    });
+
+    // ========================================
+    // 11. LOGOUT ADMINISTRATOR
+    // ========================================
+
+    el("logout-button").addEventListener("click", async () => {
+
+        if (saving) {
+            alert("Tunggu proses penyimpanan selesai.");
+            return;
+        }
+
+        const { error } = await db.auth.signOut();
+
+        if (error) {
+            alert("Logout gagal. Silakan coba kembali.");
+            return;
+        }
+
+        dashboard.hidden = true;
+        members = [];
+        table.replaceChildren();
+
+        window.location.replace("admin-login.html");
+    });
+
+    // ========================================
+    // 12. MENJALANKAN DASHBOARD
+    // ========================================
+
+    try {
+
+        await checkAdmin();
+
+        dashboard.hidden = false;
 
         updateClock();
         setInterval(updateClock, 1000);
 
-        // Fungsi logout administrator
-        const logoutButton =
-            document.getElementById("logout-button");
+        await loadMembers();
 
-        if (logoutButton) {
-            logoutButton.addEventListener("click", async () => {
-                logoutButton.disabled = true;
+        saveButton.disabled = false;
+        search.disabled = false;
 
-                try {
-                    const { error } =
-                        await supabaseClient.auth.signOut();
-
-                    if (error) throw error;
-
-                    window.location.replace("admin-login.html");
-                } catch {
-                    alert("Logout gagal. Silakan coba kembali.");
-                    logoutButton.disabled = false;
-                }
-            });
-        }
+        showMessage(
+            "Database terhubung. Formulir siap digunakan.",
+            true
+        );
 
     } catch (error) {
-        console.error("Pemeriksaan akses gagal.");
-        window.location.replace("admin-login.html");
+
+        saveButton.disabled = true;
+        search.disabled = true;
+
+        if (dashboard.hidden) {
+
+            await db.auth.signOut();
+            window.location.replace("admin-login.html");
+
+        } else {
+
+            showMessage(
+                "Gagal memuat database. Periksa koneksi dan muat ulang halaman."
+            );
+        }
     }
 });
