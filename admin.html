@@ -4,16 +4,143 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#650000">
+    <meta name="robots" content="noindex, nofollow">
+
     <title>Dashboard Admin | PMKRI Makassar</title>
+
     <link rel="stylesheet" href="admin.css">
+
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+
+        .logout-button {
+            background: #650000;
+            color: white;
+            border: 1px solid #ffffff50;
+            border-radius: 8px;
+            padding: 10px 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .member-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+            color: #333;
+        }
+
+        .member-panel h2 {
+            color: #650000;
+        }
+
+        .member-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 12px;
+            font: inherit;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .primary-button {
+            background: #650000;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .primary-button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .member-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .member-table th {
+            background: #650000;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .member-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .search-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .helper-text {
+            color: #666;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .member-form {
+                grid-template-columns: 1fr;
+            }
+
+            .member-panel {
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
+
 <body>
+
+<div id="admin-dashboard" hidden>
 
     <!-- HEADER -->
     <header class="topbar">
         <div class="brand">
             <img src="logo.jpg.png" alt="Logo PMKRI"
                  onerror="this.style.display='none'">
+
             <div>
                 <h2>PMKRI Makassar</h2>
                 <small>Sanctus Albertus Magnus</small>
@@ -21,12 +148,18 @@
         </div>
 
         <div class="admin-profile">
-            <span class="notification">♧</span>
             <span class="avatar">👤</span>
+
             <div>
-                <strong>Administrator</strong>
+                <strong id="admin-name">Administrator</strong>
                 <small>Panel Pengelola</small>
             </div>
+
+            <button type="button"
+                    id="logout-button"
+                    class="logout-button">
+                Keluar
+            </button>
         </div>
     </header>
 
@@ -34,27 +167,78 @@
 
         <!-- SIDEBAR -->
         <aside class="sidebar">
+
             <p class="menu-label">MENU UTAMA</p>
 
-            <a class="menu-link active" href="#beranda">⌂ <span>Beranda</span></a>
-            <a class="menu-link" href="#tentang">▤ <span>Tentang</span></a>
-            <a class="menu-link" href="#kegiatan">▦ <span>Kegiatan</span></a>
-            <a class="menu-link" href="#pengurus">♙ <span>Pengurus</span></a>
-            <a class="menu-link" href="#kontak">☎ <span>Kontak</span></a>
-            <a class="menu-link" href="https://mail.google.com/" target="_blank" rel="noopener noreferrer">✉ <span>Buka Gmail</span></a>
+            <a class="menu-link active" href="#beranda">
+                ⌂ <span>Beranda</span>
+            </a>
+
+            <a class="menu-link" href="#tentang">
+                ▤ <span>Tentang</span>
+            </a>
+
+            <a class="menu-link" href="#kegiatan">
+                ▦ <span>Kegiatan</span>
+            </a>
+
+            <a class="menu-link" href="#pengurus">
+                ♙ <span>Pengurus</span>
+            </a>
+
+            <a class="menu-link" href="#kontak">
+                ☎ <span>Kontak</span>
+            </a>
+
+            <a class="menu-link"
+               href="https://mail.google.com/"
+               target="_blank"
+               rel="noopener noreferrer">
+                ✉ <span>Buka Gmail</span>
+            </a>
+
+            <p class="menu-label">KEANGGOTAAN</p>
+
+            <a class="menu-link" href="#data-anggota">
+                ♙ <span>Data Anggota</span>
+            </a>
+
+            <a class="menu-link" href="#tambah-anggota">
+                ＋ <span>Tambah Anggota</span>
+            </a>
+
+            <a class="menu-link" href="#kta-digital">
+                ▣ <span>KTA Digital</span>
+            </a>
+
+            <a class="menu-link" href="#kode-aktivasi">
+                ⚿ <span>Kode Aktivasi</span>
+            </a>
 
             <p class="menu-label">ADMINISTRASI</p>
 
-            <a class="menu-link" href="#artikel">▧ <span>Artikel</span></a>
-            <a class="menu-link" href="#agenda">▦ <span>Agenda</span></a>
-            <a class="menu-link" href="#galeri">▣ <span>Galeri</span></a>
-            <a class="menu-link" href="#pengaturan">⚙ <span>Pengaturan</span></a>
+            <a class="menu-link" href="#artikel">
+                ▧ <span>Artikel</span>
+            </a>
+
+            <a class="menu-link" href="#agenda">
+                ▦ <span>Agenda</span>
+            </a>
+
+            <a class="menu-link" href="#galeri">
+                ▣ <span>Galeri</span>
+            </a>
+
+            <a class="menu-link" href="#pengaturan">
+                ⚙ <span>Pengaturan</span>
+            </a>
 
             <div class="sidebar-motto">
                 <div class="motto-emblem">✚</div>
                 <p>PRO ECCLESIA<br>ET PATRIA</p>
                 <small>Sanctus Albertus Magnus</small>
             </div>
+
         </aside>
 
         <!-- MAIN CONTENT -->
@@ -64,161 +248,322 @@
                 <div>
                     <p class="eyebrow">PANEL ADMINISTRATOR</p>
                     <h1>Selamat Datang, Administrator 👋</h1>
-                    <p>Kelola dan pantau aktivitas PMKRI Cabang Makassar.</p>
+                    <p>Kelola keanggotaan PMKRI Cabang Makassar.</p>
                 </div>
 
                 <div class="date-card">
                     <span>▦</span>
+
                     <div>
-                        <strong id="current-date">Dashboard PMKRI</strong>
-                        <small id="current-time">Memuat waktu...</small>
+                        <strong id="current-date">
+                            Dashboard PMKRI
+                        </strong>
+
+                        <small id="current-time">
+                            Memuat waktu...
+                        </small>
                     </div>
                 </div>
             </section>
 
-            <!-- STATISTICS -->
+            <!-- STATISTIK KEANGGOTAAN -->
             <section class="stats-grid">
 
                 <article class="stat-card">
                     <div class="stat-icon maroon">♙</div>
                     <div>
-                        <p>Total Pengurus</p>
-                        <h2>36</h2>
-                        <small>Data contoh dashboard</small>
+                        <p>Total Anggota</p>
+                        <h2 id="total-members">—</h2>
+                        <small>Database keanggotaan</small>
                     </div>
                 </article>
 
                 <article class="stat-card">
-                    <div class="stat-icon gold">▦</div>
+                    <div class="stat-icon gold">✓</div>
                     <div>
-                        <p>Total Kegiatan</p>
-                        <h2>12</h2>
-                        <small>Data contoh dashboard</small>
+                        <p>Anggota Aktif</p>
+                        <h2 id="active-members">—</h2>
+                        <small>Status keanggotaan aktif</small>
                     </div>
                 </article>
 
                 <article class="stat-card">
-                    <div class="stat-icon brown">▤</div>
+                    <div class="stat-icon brown">♙</div>
                     <div>
-                        <p>Total Artikel</p>
-                        <h2>8</h2>
-                        <small>Data contoh dashboard</small>
+                        <p>Anggota Tidak Aktif</p>
+                        <h2 id="inactive-members">—</h2>
+                        <small>Status keanggotaan tidak aktif</small>
                     </div>
                 </article>
 
                 <article class="stat-card">
                     <div class="stat-icon maroon">▣</div>
                     <div>
-                        <p>Total Galeri</p>
-                        <h2>24</h2>
-                        <small>Data contoh dashboard</small>
+                        <p>KTA Aktif</p>
+                        <h2 id="total-cards">—</h2>
+                        <small>Kartu tanda anggota berlaku</small>
                     </div>
                 </article>
 
             </section>
 
-            <!-- CHART AND ACTIVITIES -->
-            <section class="content-grid">
+            <!-- FORMULIR TAMBAH ANGGOTA -->
+            <section class="member-panel" id="tambah-anggota">
 
-                <article class="panel chart-panel">
-                    <div class="panel-heading">
-                        <h2>▥ Ringkasan Aktivitas</h2>
-                        <span class="legend">● Kegiatan &nbsp; ● Pengurus</span>
+                <h2>Tambah Anggota PMKRI</h2>
+
+                <p class="helper-text">
+                    Masukkan biodata sesuai dokumen keanggotaan.
+                </p>
+
+                <form id="member-form" class="member-form">
+
+                    <div class="form-group">
+                        <label for="nia">Nomor Induk Anggota</label>
+                        <input id="nia" name="nia" type="text" required>
                     </div>
 
-                    <div class="chart">
-                        <div class="chart-row">
-                            <span>Jan</span><div class="bar maroon-bar" style="height:25%"></div><div class="bar gold-bar" style="height:35%"></div>
-                        </div>
-                        <div class="chart-row">
-                            <span>Feb</span><div class="bar maroon-bar" style="height:45%"></div><div class="bar gold-bar" style="height:40%"></div>
-                        </div>
-                        <div class="chart-row">
-                            <span>Mar</span><div class="bar maroon-bar" style="height:50%"></div><div class="bar gold-bar" style="height:60%"></div>
-                        </div>
-                        <div class="chart-row">
-                            <span>Apr</span><div class="bar maroon-bar" style="height:42%"></div><div class="bar gold-bar" style="height:55%"></div>
-                        </div>
-                        <div class="chart-row">
-                            <span>Mei</span><div class="bar maroon-bar" style="height:38%"></div><div class="bar gold-bar" style="height:58%"></div>
-                        </div>
-                        <div class="chart-row">
-                            <span>Jun</span><div class="bar maroon-bar" style="height:30%"></div><div class="bar gold-bar" style="height:35%"></div>
-                        </div>
-                        <div class="chart-row">
-                            <span>Jul</span><div class="bar maroon-bar" style="height:42%"></div><div class="bar gold-bar" style="height:48%"></div>
-                        </div>
-                        <div class="chart-row">
-                            <span>Agu</span><div class="bar maroon-bar" style="height:65%"></div><div class="bar gold-bar" style="height:65%"></div>
-                        </div>
-                        <div class="chart-row">
-                            <span>Sep</span><div class="bar maroon-bar" style="height:80%"></div><div class="bar gold-bar" style="height:65%"></div>
-                        </div>
-                        <div class="chart-row">
-                            <span>Okt</span><div class="bar maroon-bar" style="height:70%"></div><div class="bar gold-bar" style="height:90%"></div>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="panel activity-panel">
-                    <div class="panel-heading">
-                        <h2>Aktivitas Terbaru</h2>
+                    <div class="form-group">
+                        <label for="full_name">Nama Lengkap</label>
+                        <input id="full_name" name="full_name"
+                               type="text" required>
                     </div>
 
-                    <div class="activity-item">
-                        <span class="activity-icon">▦</span>
-                        <div>
-                            <strong>Rapat Pengurus</strong>
-                            <p>Catat kegiatan terbaru di sini.</p>
-                        </div>
+                    <div class="form-group">
+                        <label for="birth_place">Tempat Lahir</label>
+                        <input id="birth_place" name="birth_place"
+                               type="text">
                     </div>
 
-                    <div class="activity-item">
-                        <span class="activity-icon gold">▤</span>
-                        <div>
-                            <strong>Artikel Organisasi</strong>
-                            <p>Informasi dan berita PMKRI.</p>
-                        </div>
+                    <div class="form-group">
+                        <label for="birth_date">Tanggal Lahir</label>
+                        <input id="birth_date" name="birth_date"
+                               type="date">
                     </div>
 
-                    <div class="activity-item">
-                        <span class="activity-icon">▣</span>
-                        <div>
-                            <strong>Dokumentasi Kegiatan</strong>
-                            <p>Foto kegiatan organisasi.</p>
-                        </div>
+                    <div class="form-group">
+                        <label for="gender">Jenis Kelamin</label>
+
+                        <select id="gender" name="gender">
+                            <option value="">Pilih</option>
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
                     </div>
 
-                    <div class="activity-item">
-                        <span class="activity-icon gold">♙</span>
-                        <div>
-                            <strong>Data Pengurus</strong>
-                            <p>Informasi struktur kepengurusan.</p>
-                        </div>
+                    <div class="form-group">
+                        <label for="entry_year">Tahun Angkatan PMKRI</label>
+                        <input id="entry_year" name="entry_year"
+                               type="number" min="1947" required>
                     </div>
-                </article>
+
+                    <div class="form-group">
+                        <label for="university">Perguruan Tinggi</label>
+                        <input id="university" name="university"
+                               type="text">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="faculty">Fakultas</label>
+                        <input id="faculty" name="faculty" type="text">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="study_program">Program Studi</label>
+                        <input id="study_program" name="study_program"
+                               type="text">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Nomor WhatsApp</label>
+                        <input id="phone" name="phone" type="tel">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="position">Jabatan Organisasi</label>
+                        <input id="position" name="position"
+                               type="text" placeholder="Jika ada">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="membership_status">
+                            Status Keanggotaan
+                        </label>
+
+                        <select id="membership_status"
+                                name="membership_status">
+                            <option value="inactive">Tidak Aktif</option>
+                            <option value="active">Aktif</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="address">Alamat Domisili</label>
+                        <textarea id="address" name="address"
+                                  rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="member-photo">Pasfoto Anggota</label>
+
+                        <input id="member-photo"
+                               name="photo"
+                               type="file"
+                               accept="image/jpeg,image/png,image/webp">
+
+                        <small class="helper-text">
+                            Format JPG, PNG, WEBP. Maksimal 2 MB.
+                        </small>
+                    </div>
+
+                    <div class="full-width">
+                        <button id="save-member-button"
+                                type="submit"
+                                class="primary-button"
+                                disabled>
+                            Simpan Data Anggota
+                        </button>
+
+                        <p id="member-message" role="status">
+                            Integrasi penyimpanan belum diaktifkan.
+                        </p>
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- DAFTAR ANGGOTA -->
+            <section class="member-panel" id="data-anggota">
+
+                <h2>Database Anggota PMKRI</h2>
+
+                <input type="search"
+                       id="search-member"
+                       class="search-input"
+                       placeholder="Cari nama, NIA, atau tahun angkatan..."
+                       disabled>
+
+                <div class="table-wrapper">
+
+                    <table class="member-table">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>NIA</th>
+                                <th>Nama Lengkap</th>
+                                <th>Angkatan</th>
+                                <th>Status</th>
+                                <th>KTA</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="members-table-body">
+                            <tr>
+                                <td colspan="7">
+                                    Integrasi data belum diaktifkan.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- KTA DIGITAL -->
+            <section class="member-panel" id="kta-digital">
+
+                <h2>Kartu Tanda Anggota Digital</h2>
+
+                <p>
+                    Pengelolaan penerbitan KTA, QR Code,
+                    unduh dan cetak kartu anggota.
+                </p>
+
+                <button type="button"
+                        class="primary-button"
+                        disabled>
+                    Kelola KTA Digital
+                </button>
+
+                <p class="helper-text">
+                    Fitur akan diaktifkan setelah integrasi KTA selesai.
+                </p>
+
+            </section>
+
+            <!-- KODE AKTIVASI -->
+            <section class="member-panel" id="kode-aktivasi">
+
+                <h2>Kode Aktivasi Anggota</h2>
+
+                <p>
+                    Penerbitan kode aktivasi sekali pakai
+                    untuk verifikasi perangkat anggota.
+                </p>
+
+                <button type="button"
+                        class="primary-button"
+                        disabled>
+                    Buat Kode Aktivasi
+                </button>
+
+                <p class="helper-text">
+                    Fitur akan diaktifkan setelah backend selesai.
+                </p>
 
             </section>
 
             <!-- ORGANIZATION BANNER -->
             <section class="organization-banner">
+
                 <div class="banner-symbol">✚</div>
+
                 <div class="banner-text">
                     <h2>PMKRI Cabang Makassar</h2>
                     <strong>Sanctus Albertus Magnus</strong>
-                    <p>Berpikir kritis, bertindak solider, dan mengabdi bagi bangsa.</p>
+
+                    <p>
+                        Berpikir kritis, bertindak solider,
+                        dan mengabdi bagi bangsa.
+                    </p>
                 </div>
-                <a href="index.html" class="public-link">Lihat Website Publik →</a>
+
+                <a href="index.html" class="public-link">
+                    Lihat Website Publik →
+                </a>
+
             </section>
 
             <footer class="footer">
-                <p>© <span id="current-year"></span> PMKRI Cabang Makassar.</p>
+                <p>
+                    © <span id="current-year"></span>
+                    PMKRI Cabang Makassar.
+                </p>
+
                 <span>Sanctus Albertus Magnus</span>
             </footer>
 
         </main>
+
     </div>
 
-    <script src="admin.js"></script>
+</div>
+
+<noscript>
+    Aktifkan JavaScript untuk menggunakan dashboard administrator.
+</noscript>
+
+<!-- LIBRARY SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- KONFIGURASI DATABASE -->
+<script src="supabase-config.js"></script>
+
+<!-- FUNGSI ADMINISTRATOR -->
+<script src="admin.js"></script>
+
 </body>
 </html>
