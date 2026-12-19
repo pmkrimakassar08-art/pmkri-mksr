@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     function verificationUrl(token) {
         if(!uuid.test(token)) throw new Error("Token QR tidak valid.");
-        const url=new URL("verifikasi-kta.html",location.href);
+        const url = new URL("https://pmkri-mksr.vercel.app/verifikasi-kta.html");
         url.hash="token="+token;
         return url.href;
     }
