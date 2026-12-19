@@ -71,6 +71,70 @@
   </style>
   <script defer src="pengurus.js?v=20261218"></script>
 <script defer src="script%20(1).js?v=20261219"></script>
+  <style>
+/* Tombol Login Anggota PMKRI */
+.topbar .login-anggota-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.topbar .login-anggota-btn svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Tampilan HP dan tablet */
+@media (max-width: 1024px) {
+  .topbar .login-anggota-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    gap: 0;
+  }
+
+  .topbar .login-anggota-btn span {
+    display: none;
+  }
+
+  .topbar .navwrap {
+    gap: 8px;
+  }
+
+  .topbar .brand {
+    min-width: 0;
+    margin-right: auto;
+  }
+}
+
+/* Tampilan HP berukuran kecil */
+@media (max-width: 380px) {
+  .topbar .navwrap {
+    gap: 6px;
+  }
+
+  .topbar .brand img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .topbar .brand strong {
+    font-size: 16px;
+  }
+
+  .topbar .brand small {
+    font-size: 10px;
+  }
+}
+</style>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" width="0" height="0" aria-hidden="true">
@@ -135,13 +199,22 @@
         <a href="#pengurus">Pengurus</a>
         <a href="#kontak">Kontak</a>
       </nav>
-      <a href="/anggota-login.html" class="btn wine" aria-label="Login Anggota">
-  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"
-       fill="none" stroke="currentColor" stroke-width="2"
-       stroke-linecap="round" stroke-linejoin="round">
+      <a href="https://pmkri-mksr.vercel.app/anggota-login.html"
+   class="btn wine login-anggota-btn"
+   aria-label="Login Anggota"
+   title="Login Anggota">
+
+  <svg class="icon" aria-hidden="true"
+       viewBox="0 0 24 24"
+       fill="none"
+       stroke="currentColor"
+       stroke-width="2"
+       stroke-linecap="round"
+       stroke-linejoin="round">
     <circle cx="12" cy="8" r="4"/>
     <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>
   </svg>
+
   <span>Login Anggota</span>
 </a>
       <button class="btn wine ask" type="button" aria-label="Hubungi Kami" data-ask="Informasi umum"><svg class="icon" aria-hidden="true"><use href="#i-message-circle"/></svg> <span>Hubungi Kami</span></button>
