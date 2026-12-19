@@ -75,7 +75,8 @@ module.exports = async (req, res) => {
       {
         method: "POST",
         redirect: "error",
-
+        signal: AbortSignal.timeout(8000),
+        
         headers: {
           apikey: key,
           "Content-Type": "application/json"
