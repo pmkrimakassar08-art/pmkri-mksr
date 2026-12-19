@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#650000">
+    <title>Login Administrator | PMKRI Makassar</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #350000, #850000);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 35px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 15px 45px rgba(0,0,0,.3);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .brand img {
+            width: 85px;
+            height: 85px;
+            object-fit: contain;
+        }
+
+        .brand h2 {
+            color: #650000;
+            margin-bottom: 5px;
+        }
+
+        .brand p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        h3 {
+            color: #650000;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 14px;
+            background: #650000;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        #message {
+            color: #a00000;
+            font-size: 14px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .back {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #650000;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        footer {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            color: #777;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-card">
+
+    <div class="brand">
+        <img src="logo.jpg.png" alt="Logo PMKRI">
+        <h2>PMKRI CABANG MAKASSAR</h2>
+        <p>Sanctus Albertus Magnus</p>
+    </div>
+
+    <h3>Login Administrator</h3>
+    <p>Portal pengelolaan keanggotaan PMKRI.</p>
+
+    <form id="login-form">
+
+        <label for="email">Email Administrator</label>
+        <input
+            type="email"
+            id="email"
+            autocomplete="username"
+            placeholder="Masukkan email"
+            required
+        >
+
+        <label for="password">Kata Sandi</label>
+        <input
+            type="password"
+            id="password"
+            autocomplete="current-password"
+            placeholder="Masukkan kata sandi"
+            required
+        >
+
+        <button type="submit" id="login-button">
+            Masuk ke Dashboard
+        </button>
+
+        <p id="message" role="status"></p>
+
+    </form>
+
+    <a href="index.html" class="back">
+        Kembali ke Website Utama
+    </a>
+
+    <footer>
+        PRO ECCLESIA ET PATRIA<br><br>
+        PMKRI Cabang Makassar<br>
+        Sanctus Albertus Magnus
+    </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+    const form = document.getElementById("login-form");
+    const message = document.getElementById("message");
+    const button = document.getElementById("login-button");
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        button.disabled = true;
+        button.textContent = "Memverifikasi...";
+        message.textContent = "";
+
+        try {
+            const { data, error } =
+                await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+            if (error || !data.user) {
+                throw new Error("Login gagal");
+            }
+
+            const { data: admin, error: adminError } =
+                await supabaseClient
+                    .from("admins")
+                    .select("role, is_active")
+                    .eq("id", data.user.id)
+                    .maybeSingle();
+
+            if (
+                adminError ||
+                !admin ||
+                !admin.is_active ||
+                !["admin", "super_admin"].includes(admin.role)
+            ) {
+                await supabaseClient.auth.signOut();
+                throw new Error("Akses ditolak");
+            }
+
+            window.location.replace("admin.html");
+
+        } catch (error) {
+            message.textContent =
+                "Login gagal. Periksa email, kata sandi, atau hak akses Anda.";
+
+        } finally {
+            button.disabled = false;
+            button.textContent = "Masuk ke Dashboard";
+        }
+    });
+</script>
+
+</body>
+</html>

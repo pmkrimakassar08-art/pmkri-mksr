@@ -1,0 +1,359 @@
+<!doctype html>
+
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Ruang Anggota | PMKRI Makassar</title>
+<link rel="icon" href="/logo.png">
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:#f8f6f1;color:#2d2223;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+nav,main,footer{width:min(1120px,92%);margin:auto}
+header{background:#57040c;border-bottom:3px solid #d5ad51;color:white}
+nav,.brand,.row,.identity,.actions{display:flex;align-items:center;gap:16px}
+nav,.row{justify-content:space-between}
+nav{padding:18px 0}.brand img{width:55px;height:55px;object-fit:contain}
+.brand strong{display:block;font-size:18px}.brand i{font:italic 16px Georgia;color:#ffe3a1}
+a{color:inherit;text-underline-offset:4px}nav a{font-size:14px}
+h1,h2{font-family:Georgia,serif;color:#610914;margin:0;line-height:1.15}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px}
+main{padding:40px 0}.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:start;margin-top:26px}
+section{background:white;border:1px solid #e9e1d8;border-radius:22px;overflow:hidden;box-shadow:0 8px 22px #3b110509;min-width:0}
+.identity{padding:26px;background:linear-gradient(120deg,#57040c,#901824);color:white;gap:22px}
+.identity h2{font:700 24px/1.22 system-ui;color:white;margin:8px 0}
+.portrait{flex:none;width:96px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid #e7c67a;background:#f9ecd1;color:#610914;display:grid;place-items:center;font:bold 30px Georgia}
+.portrait img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 35%}
+small,footer{font-size:11px;letter-spacing:1.8px;font-weight:700;text-transform:uppercase}
+small{color:#ffe2a3}
+#nia{font-size:14px;color:#fff0d7}
+.pad{padding:26px}
+dl{margin:0}dl div{padding:11px 0;border-bottom:1px solid #eee9e4;display:grid;grid-template-columns:40% 1fr;gap:12px;font-size:15px}
+dl div:last-child{border:none;padding-bottom:0}
+dt,p{color:#6b605b}dd{margin:0;font-weight:600}
+h3{color:#790e1b;font-size:16px;margin:26px 0 4px}h3:first-child{margin-top:0}
+button{font:600 14px system-ui;color:#700a16;background:white;border:1px solid #d5c8be;padding:12px 17px;border-radius:10px;cursor:pointer}
+button:hover{background:#f9f2e9}button:disabled{cursor:wait;opacity:.6}
+#pdf{background:#700915;color:white;border-color:#700915}
+.actions{gap:10px;flex-wrap:wrap;margin-top:18px}
+canvas{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 4px 14px #3710051a}
+#nomor{font-weight:600;letter-spacing:.4px;margin:7px 0 18px}
+#info,#status,#note{font-size:14px}
+#status:empty,#info:empty{display:none}
+#note{background:#fff5da;color:#725018;padding:12px;border-radius:8px}
+footer{text-align:center;padding:6px 0 40px;color:#806538}
+@media(max-width:880px){.grid{grid-template-columns:1fr}main,nav{max-width:610px}}
+@media(max-width:520px){.pad,.identity{padding:17px}.identity{gap:14px}.portrait{width:76px}.identity h2{font-size:21px}.brand img{width:40px;height:40px}.brand strong,.brand i,nav a{font-size:13px}.brand,nav{gap:9px}.row{gap:10px}main{padding:26px 0}button{padding:12px;font-size:13px}dl div{font-size:14px}h1{font-size:29px}}
+nav {
+  flex-wrap: wrap;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+}
+
+#logout {
+  padding: 9px 16px;
+  background: white;
+  color: #650000;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#logout:hover {
+  background: #ffe3a1;
+}
+
+#logout:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .account {
+    gap: 12px;
+  }
+
+  #logout {
+    padding: 8px 13px;
+    font-size: 13px;
+  }
+}
+</style>
+</head>
+<body>
+<header><nav>
+<div class="brand"><img src="/logo.png" alt=""><div><strong>PMKRI Cabang Makassar</strong><i>Sanctus Albertus Magnus</i></div></div>
+<div class="account">
+  <a href="/">Beranda</a>
+  <button type="button" id="logout">Logout</button>
+</div>
+</nav>
+</header>
+<main>
+<div class="row"><h1>Ruang Anggota</h1><button id="reload">Muat ulang</button></div>
+<p role="status" id="status">Memeriksa sesi anggota…</p>
+<div class="grid" id="panel" hidden>
+<section>
+<div class="identity">
+<div class="portrait" id="photo"></div>
+<div><small>● Anggota aktif</small><h2 id="nama"></h2><div id="nia"></div></div>
+</div>
+<div class="pad">
+<h3>Keanggotaan</h3><dl id="org"></dl>
+<h3>Biodata dan pendidikan</h3><dl id="bio"></dl>
+<p id="photoInfo" role="status"></p>
+</div>
+</section>
+<section class="pad">
+<h2>KTA Digital</h2>
+<p id="nomor"></p>
+<p id="info" role="status"></p>
+<div id="card" hidden>
+<canvas width="1369" height="864" id="front" aria-label="KTA sisi depan"></canvas>
+<canvas width="1369" height="864" id="back" aria-label="KTA sisi belakang" hidden></canvas>
+<div class="actions"><button id="flip">Lihat belakang</button><button id="pdf">Unduh PDF</button></div>
+<p id="note" hidden>Versi uji coba. QR mengarah ke domain pratinjau. Unduh ulang dari situs resmi sebelum mencetak kartu.</p>
+</div>
+</section>
+</div>
+</main>
+<footer>Pro Ecclesia et Patria</footer>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const front=el("front"),back=el("back");
+const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+let version=0, cardNumber="", qrLibrary;
+function clearPage(){
+  version++;
+  cardNumber="";
+  el("panel").hidden=el("card").hidden=true;
+  for(const id of ["photo","nama","nia","org","bio","nomor","info","photoInfo"]) el(id).replaceChildren();
+  for(const c of [front,back]) c.getContext("2d").clearRect(0,0,c.width,c.height);
+  front.hidden=false;back.hidden=true;
+  el("flip").textContent="Lihat belakang";
+}
+function rows(id,items){
+  for(const [label,value] of items){
+    const div=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");
+    dt.textContent=label;dd.textContent=value||"—";
+    div.append(dt,dd);el(id).append(div);
+  }
+}
+function qrReady(){
+  if(window.QRious)return Promise.resolve();
+  if(!qrLibrary)qrLibrary=new Promise((resolve,reject)=>{
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js";
+    s.onload=resolve;s.onerror=()=>{qrLibrary=null;reject(new Error("QR gagal dimuat. Periksa koneksi lalu muat ulang."))};
+    document.head.append(s);
+  });
+  return qrLibrary;
+}
+    function loadImage(src) {
+        return new Promise((resolve,reject) => {
+            const i = new Image();
+            i.onload = () => resolve(i);
+            i.onerror = () => reject(new Error("Gambar tidak dapat dimuat."));
+            i.src = src;
+        });
+    }
+    function drawPhoto(ctx,img) {
+        // Diukur dari template Canva 1369 x 864. Memotong tengah mengikuti bingkai asli.
+        const x=24,y=395,w=198,h=262;
+        const ratio=Math.max(w/img.naturalWidth,h/img.naturalHeight);
+        const iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(x,y,w,h,7); ctx.clip();
+        ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);
+        ctx.restore();
+    }
+    function drawValue(ctx,value,x,y,width,weight="500") {
+        let text = String(value ?? "").trim().replace(/\s+/g," ");
+        if (!text) throw new Error("Data KTA belum lengkap.");
+        // Menyusutkan ukuran huruf; apabila nama ekstrem, tidak dipotong diam-diam.
+        for(let size=25;size>=16;size--){
+            ctx.font=weight+" "+size+"px Arial, sans-serif";
+            if(ctx.measureText(text).width<=width){
+                ctx.fillStyle="#101010"; ctx.textBaseline="middle";
+                ctx.fillText(text,x,y); return;
+            }
+        }
+        throw new Error("Data terlalu panjang untuk template KTA. Periksa biodata anggota.");
+    }
+    function verificationUrl(token) {
+        if(!uuid.test(token)) throw new Error("Token QR tidak valid.");
+        const url = new URL("https://pmkri-mksr.vercel.app/verifikasi-kta.html");
+        url.hash="token="+token;
+        return url.href;
+    }
+async function load(){
+  clearPage();
+  const run=version;
+  el("status").textContent="Memeriksa sesi anggota…";
+  let d;
+  try{
+    const r=await fetch("/api/anggota-saya",{cache:"no-store",credentials:"same-origin",signal:AbortSignal.timeout(30000)});
+    if(run!==version)return;
+    if(r.status===401){location.replace("/anggota-login.html");return}
+    if(r.status===403){el("status").textContent="Akses ditolak. Hubungi administrator PMKRI.";return}
+    d=await r.json();
+    if(!r.ok||d.ok!==true||!d.nama)throw new Error();
+  }catch{
+    if(run===version)el("status").textContent="Profil belum dapat dimuat. Periksa koneksi dan tekan Muat ulang.";
+    return;
+  }
+  if(run!==version)return;
+  el("status").textContent="";
+  el("nama").textContent=d.nama;
+  el("nia").textContent="NIA "+(d.nia||"—");
+  el("photo").textContent=d.nama.trim().slice(0,1).toUpperCase();
+  rows("org",[["Jabatan",d.jabatan],["Komisariat",d.komisariat],["Kode komisariat",d.kode_komisariat],["Tahun masuk PMKRI",d.tahun]]);
+  rows("bio",[["Jenis kelamin",d.jenis_kelamin],["Universitas",d.universitas],["Fakultas",d.fakultas],["Program studi",d.program_studi],["Tahun masuk kampus",d.tahun_kampus]]);
+  el("nomor").textContent=d.nomor_kta||"Belum ada KTA aktif.";
+  el("panel").hidden=false;
+  el("info").textContent=d.nomor_kta?"Menyiapkan kartu…":"";
+  let p;
+  if(d.foto){
+    try{
+      p=await loadImage("/api/anggota-saya?foto=1");
+      if(run!==version)return;
+      p.alt="Pasfoto anggota";el("photo").replaceChildren(p);
+    }catch{
+      if(run!==version)return;
+      el("photoInfo").textContent="Pasfoto gagal dimuat. Tekan Muat ulang.";
+    }
+  }else el("photoInfo").textContent="Pasfoto belum tersedia.";
+  if(!d.nomor_kta)return;
+  if(!p){el("info").textContent="Pasfoto diperlukan untuk membuat kartu.";return}
+  if(!uuid.test(d.verification_token)){el("info").textContent="QR belum tersedia. Periksa data verifikasi kartu di API anggota.";return}
+  try{
+    const [f,b]=await Promise.all([loadImage("/kta-depan.png"),loadImage("/kta-back.png"),qrReady()]);
+    if(run!==version)return;
+    if([f,b].some(i=>i.naturalWidth!==1369||i.naturalHeight!==864))throw new Error("Ukuran gambar KTA harus 1369 × 864 piksel.");
+    const fc=front.getContext("2d");
+    fc.drawImage(f,0,0);back.getContext("2d").drawImage(b,0,0);drawPhoto(fc,p);
+    drawValue(fc,d.nama,650,423,675,"600");
+    drawValue(fc,d.jenis_kelamin,650,505,675);
+    drawValue(fc,d.kode_komisariat,650,587,420);
+    drawValue(fc,d.nomor_kta,650,665,420,"700");
+    const q=document.createElement("canvas");
+    new QRious({element:q,value:verificationUrl(d.verification_token),size:252,padding:24,level:"M",background:"white",foreground:"black"});
+    fc.drawImage(q,1092,548,252,252);
+    cardNumber=d.nomor_kta;
+    el("note").hidden=!location.hostname.includes("-git-")&&!location.hostname.includes("-kumanireng.vercel.app");
+    el("info").textContent="";
+    el("card").hidden=false;
+  }catch(e){if(run===version)el("info").textContent=e.message||"KTA gagal dimuat."}
+}
+el("flip").onclick=()=>{
+  front.hidden=!front.hidden;back.hidden=!front.hidden;
+  el("flip").textContent=front.hidden?"Lihat depan":"Lihat belakang";
+};
+// Dua halaman sesuai ukuran fisik kartu, 85,60 × 53,98 mm.
+function makePDF(images){
+  const w=(85.6*72/25.4).toFixed(4),h=(53.98*72/25.4).toFixed(4);
+  const parts=[],offsets=[0];let length=0;
+  function add(s){
+    const b=typeof s==="string"?new TextEncoder().encode(s):s;
+    parts.push(b);length+=b.length;
+  }
+  function obj(n,s){offsets[n]=length;add(n+" 0 obj\n"+s+"\nendobj\n")}
+  add("%PDF-1.4\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>");
+  images.forEach((bytes,i)=>{
+    const n=3+3*i;
+    obj(n,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+w+" "+h+"] /Resources << /XObject << /Card "+(n+2)+" 0 R >> >> /Contents "+(n+1)+" 0 R >>");
+    const cmd="q "+w+" 0 0 "+h+" 0 0 cm /Card Do Q\n";
+    obj(n+1,"<< /Length "+cmd.length+" >>\nstream\n"+cmd+"endstream");
+    offsets[n+2]=length;
+    add((n+2)+" 0 obj\n<< /Type /XObject /Subtype /Image /Width 1369 /Height 864 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bytes.length+" >>\nstream\n");
+    add(bytes);add("\nendstream\nendobj\n");
+  });
+  const start=length;
+  add("xref\n0 9\n0000000000 65535 f \n");
+  offsets.slice(1).forEach(n=>add(String(n).padStart(10,"0")+" 00000 n \n"));
+  add("trailer\n<< /Size 9 /Root 1 0 R >>\nstartxref\n"+start+"\n%%EOF\n");
+  return new Blob(parts,{type:"application/pdf"});
+}
+el("pdf").onclick=()=>{
+  if(!cardNumber||el("card").hidden)return;
+  try{
+    const images=[front,back].map(c=>{
+      const src=c.toDataURL("image/jpeg",0.98);
+      if(!src.startsWith("data:image/jpeg;base64,"))throw new Error();
+      return Uint8Array.from(atob(src.split(",")[1]),ch=>ch.charCodeAt(0));
+    });
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(makePDF(images));
+    a.download="KTA-"+cardNumber.replace(/[^a-zA-Z0-9_-]/g,"-")+".pdf";
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  }catch{el("info").textContent="PDF gagal dibuat. Coba muat ulang halaman."}
+};
+  el("logout").onclick = async () => {
+
+  const konfirmasi = confirm(
+    "Apakah Anda yakin ingin keluar dari Ruang Anggota?\n\n" +
+    "Saat masuk kembali, Anda mungkin memerlukan kode aktivasi baru."
+  );
+
+  if (!konfirmasi) return;
+
+  el("logout").disabled = true;
+  el("reload").disabled = true;
+
+  clearPage();
+
+  el("status").textContent = "Sedang keluar...";
+
+  try {
+
+    const r = await fetch("/api/anggota-logout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-PMKRI-Logout": "1"
+      },
+      body: "{}",
+      credentials: "same-origin",
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000)
+    });
+
+    const data = await r.json();
+
+    if (!r.ok || data.ok !== true) {
+      throw new Error("Logout gagal");
+    }
+
+    location.replace("/anggota-login.html");
+
+  } catch {
+
+    el("status").textContent =
+      "Logout belum terkonfirmasi. Periksa koneksi dan tekan Logout lagi.";
+
+  } finally {
+
+    el("logout").disabled = false;
+    el("reload").disabled = false;
+
+  }
+};
+el("reload").onclick=load;
+window.addEventListener("pagehide",clearPage);
+window.addEventListener("pageshow",load);
+</script>
+</body>
+</html>

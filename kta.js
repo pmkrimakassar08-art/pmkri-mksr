@@ -1,0 +1,157 @@
+"use strict";
+document.addEventListener("DOMContentLoaded", async () => {
+    const el = id => document.getElementById(id);
+    const status = (message, error=false) => {
+        el("status").textContent = message;
+        el("status").classList.toggle("error", error);
+    };
+    const db = typeof supabaseClient !== "undefined" ? supabaseClient : null;
+    const select = el("member"), front = el("front"), back = el("back");
+    let cards = new Map(), selected = null, generation = 0;
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    function validCard(c) {
+        return c && c.card_status === "active" && !c.revoked_at &&
+            (!c.expires_at || Date.parse(c.expires_at) > Date.now()) &&
+            c.members?.membership_status === "active";
+    }
+    async function requireAdmin() {
+        const {data, error} = await db.auth.getUser();
+        if (error || !data?.user) throw new Error("Sesi administrator tidak tersedia.");
+        const {data:admin,error:adminError} = await db.from("admins")
+            .select("role,is_active").eq("id", data.user.id).maybeSingle();
+        if(adminError || !admin?.is_active || !["admin","super_admin"].includes(admin.role))
+            throw new Error("Akses administrator ditolak.");
+    }
+    function clearCard() {
+        selected = null;
+        el("cards").hidden = true;
+        for(const c of [front,back]) c.getContext("2d").clearRect(0,0,c.width,c.height);
+    }
+    function loadImage(src) {
+        return new Promise((resolve,reject) => {
+            const i = new Image();
+            i.onload = () => resolve(i);
+            i.onerror = () => reject(new Error("Gambar tidak dapat dimuat."));
+            i.src = src;
+        });
+    }
+    function drawPhoto(ctx,img) {
+        // Diukur dari template Canva 1369 x 864. Memotong tengah mengikuti bingkai asli.
+        const x=24,y=395,w=198,h=262;
+        const ratio=Math.max(w/img.naturalWidth,h/img.naturalHeight);
+        const iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(x,y,w,h,7); ctx.clip();
+        ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);
+        ctx.restore();
+    }
+    function drawValue(ctx,value,x,y,width,weight="500") {
+        let text = String(value ?? "").trim().replace(/\s+/g," ");
+        if (!text) throw new Error("Data KTA belum lengkap.");
+        // Menyusutkan ukuran huruf; apabila nama ekstrem, tidak dipotong diam-diam.
+        for(let size=25;size>=16;size--){
+            ctx.font=weight+" "+size+"px Arial, sans-serif";
+            if(ctx.measureText(text).width<=width){
+                ctx.fillStyle="#101010"; ctx.textBaseline="middle";
+                ctx.fillText(text,x,y); return;
+            }
+        }
+        throw new Error("Data terlalu panjang untuk template KTA. Periksa biodata anggota.");
+    }
+    function verificationUrl(token) {
+        if(!uuid.test(token)) throw new Error("Token QR tidak valid.");
+        const url = new URL("https://pmkri-mksr.vercel.app/verifikasi-kta.html");
+        url.hash="token="+token;
+        return url.href;
+    }
+    async function render(id) {
+        const run=++generation;
+        clearCard();
+        if(!id){status("Pilih KTA anggota untuk melihat kartu.");return;}
+        status("Memuat KTA dan pasfoto...");
+        try{
+            await requireAdmin();
+            const {data:c,error}=await db.from("member_cards")
+                .select("id,card_number,verification_token,card_status,expires_at,revoked_at,members(id,full_name,gender,commissariat_code,photo_path,membership_status)")
+                .eq("id",id).maybeSingle();
+            if(error) throw error;
+            if(!validCard(c)) throw new Error("KTA tidak aktif atau tidak dapat diakses.");
+            if(!c.members.photo_path) throw new Error("Pasfoto belum tersedia.");
+            const {data:photo,error:photoError}=await db.storage.from("member-photos").download(c.members.photo_path);
+            if(photoError || !photo) throw new Error("Pasfoto tidak dapat diakses.");
+            const objectUrl=URL.createObjectURL(photo);
+            let assets;
+            try {
+                assets=await Promise.all([loadImage("kta-depan.png"),loadImage("kta-back.png"),loadImage(objectUrl)]);
+            } finally {URL.revokeObjectURL(objectUrl);}
+            if(run!==generation) return;
+            if(typeof QRious!=="function") throw new Error("Library QR Code gagal dimuat. Coba muat ulang halaman.");
+            const [f,b,p]=assets;
+            if(f.naturalWidth!==1369||f.naturalHeight!==864||b.naturalWidth!==1369||b.naturalHeight!==864)
+                throw new Error("Ukuran template berbeda dari template yang disiapkan. Periksa file PNG.");
+            const fc=front.getContext("2d"),bc=back.getContext("2d");
+            fc.drawImage(f,0,0);bc.drawImage(b,0,0);drawPhoto(fc,p);
+            // Label asli terletak di kiri x=630; baseline diselaraskan dengan template.
+            drawValue(fc,c.members.full_name,650,423,675,"600");
+            drawValue(fc,c.members.gender,650,505,675);
+            drawValue(fc,c.members.commissariat_code,650,587,420);
+            drawValue(fc,c.card_number,650,665,420,"700");
+            // QR berukuran ~15,8 mm, termasuk ruang putih untuk pemindaian.
+            const qrCanvas=document.createElement("canvas");
+            new QRious({element:qrCanvas,value:verificationUrl(c.verification_token),size:252,padding:24,level:"M",background:"white",foreground:"black"});
+            fc.save();fc.imageSmoothingEnabled=false;fc.drawImage(qrCanvas,1092,548,252,252);fc.restore();
+            selected=c;el("cards").hidden=false;
+            status("KTA siap dilihat dan diunduh.");
+        }catch(e){if(run===generation){clearCard();status(e.message || "Gagal memuat KTA.",true);}}
+    }
+    async function loadCards(){
+        let rows=[];
+        for(let start=0;;start+=500){
+            const {data,error}=await db.from("member_cards")
+                .select("id,card_number,card_status,expires_at,revoked_at,members(id,full_name,membership_status)")
+                .eq("card_status","active").is("revoked_at",null).order("id").range(start,start+499);
+            if(error)throw error;
+            rows.push(...data);
+            if(data.length<500)break;
+        }
+        rows=rows.filter(validCard).sort((a,b)=>a.members.full_name.localeCompare(b.members.full_name,"id"));
+        cards=new Map(rows.map(c=>[c.id,c]));
+        select.replaceChildren(new Option(rows.length?"Pilih anggota":"Belum ada KTA aktif",""));
+        for(const c of rows) select.add(new Option(c.members.full_name+" — "+c.card_number,c.id));
+        select.disabled=!rows.length;
+        if(rows.length===1){select.value=rows[0].id;await render(rows[0].id);}
+        else status(rows.length?"Pilih KTA anggota untuk melihat kartu.":"Belum ada KTA aktif yang dapat ditampilkan.");
+    }
+    function download(canvas,side) {
+        if(!selected)return;
+        const name=selected.card_number.replace(/[^a-zA-Z0-9_-]/g,"-");
+        canvas.toBlob(blob=>{
+            if(!blob){status("Gagal membuat PNG.",true);return;}
+            const url=URL.createObjectURL(blob);
+            const a=document.createElement("a");a.href=url;a.download="KTA-"+name+"-"+side+".png";a.click();
+            setTimeout(()=>URL.revokeObjectURL(url),5000);
+        },"image/png");
+    }
+    select.addEventListener("change",()=>render(select.value));
+    el("download-front").addEventListener("click",()=>download(front,"depan"));
+    el("download-back").addEventListener("click",()=>download(back,"belakang"));
+    el("download-pdf").addEventListener("click",()=>{
+        if(!selected)return;
+        try{
+            if(!window.jspdf?.jsPDF)throw new Error("Library PDF belum dimuat. Coba muat ulang.");
+            const pdf=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:[85.60,53.98]});
+            pdf.addImage(front.toDataURL("image/png"),"PNG",0,0,85.60,53.98);
+            pdf.addPage([85.60,53.98],"landscape");
+            pdf.addImage(back.toDataURL("image/png"),"PNG",0,0,85.60,53.98);
+            pdf.save("KTA-"+selected.card_number.replace(/[^a-zA-Z0-9_-]/g,"-")+".pdf");
+        }catch(e){status(e.message||"Gagal membuat PDF.",true);}
+    });
+    el("print").addEventListener("click",()=>{if(selected)window.print();});
+    try{
+        if(!db)throw new Error("Konfigurasi Supabase gagal dimuat.");
+        try{await requireAdmin();}catch(e){location.replace("admin-login.html");return;}
+        el("workspace").hidden=false;
+        el("preview-note").hidden=location.hostname==="pmkri-mksr.vercel.app";
+        await loadCards();
+    }catch(e){status(e.message||"Gagal menghubungkan database.",true);}
+});

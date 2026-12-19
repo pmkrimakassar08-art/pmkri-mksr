@@ -79,15 +79,15 @@ window.PENGURUS = [
     "foto": ""
   },
   {
-    "nama": "Egianus",
+    "nama": "Stefania Kun Tadas",
     "jabatan": "Presidium RISTEK",
     "inisial": "E",
     "tempatLahir": "",
     "tanggalLahir": "",
-    "kampus": "",
+    "kampus": "STIMLAS Makassar",
     "komisariat": "",
-    "alamat": "",
-    "hp": "",
+    "alamat": "jalan ABDESIR lr. 7A",
+    "hp": "081236098185",
     "email": "",
     "foto": ""
   },
