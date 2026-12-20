@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+
+  <title>Uji Coba OTP | PMKRI Makassar</title>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f6f3ef;
+      color: #252525;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    header {
+      background: #650000;
+      color: white;
+      padding: 20px 24px;
+    }
+
+    header strong,
+    header small {
+      display: block;
+    }
+
+    main {
+      max-width: 520px;
+      margin: 32px auto;
+      padding: 28px;
+      border: 1px solid #e3dfd9;
+      border-radius: 16px;
+      background: white;
+    }
+
+    h1 {
+      color: #650000;
+      font-size: 26px;
+      margin: 0 0 8px;
+    }
+
+    p {
+      margin: 8px 0 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 14px 0 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      font: inherit;
+      border: 1px solid #c9c4bd;
+      border-radius: 8px;
+    }
+
+    input[readonly] {
+      background: #f8f7f5;
+      color: #444;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 8px;
+      background: #650000;
+      color: white;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 3px solid #a58336;
+      outline-offset: 2px;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid #e3dfd9;
+      margin: 24px 0;
+    }
+
+    #code {
+      letter-spacing: .35em;
+      text-align: center;
+      font-size: 24px;
+    }
+
+    #status {
+      margin: 18px 0 0;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    #status:empty {
+      display: none;
+    }
+
+    #status.info {
+      background: #f5f1e6;
+      color: #5c4718;
+    }
+
+    #status.error {
+      background: #fbeaea;
+      color: #8a1724;
+    }
+
+    #status.success {
+      background: #eaf7ed;
+      color: #1c6633;
+    }
+
+    .hint {
+      color: #636363;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    @media (max-width: 560px) {
+      main {
+        margin: 16px;
+        padding: 20px;
+      }
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <header>
+    <strong>PMKRI Cabang Makassar</strong>
+    <small>Sanctus Albertus Magnus</small>
+  </header>
+
+  <main>
+
+    <h1>Uji Coba Login OTP</h1>
+
+    <p class="hint">
+      Halaman sementara khusus akun Anggota Percobaan.
+    </p>
+
+    <form id="requestForm">
+
+      <label for="name">Nama lengkap</label>
+
+      <input
+        id="name"
+        value="Anggota Percobaan"
+        readonly
+      >
+
+      <label for="year">Tahun masuk PMKRI</label>
+
+      <input
+        id="year"
+        value="2025"
+        readonly
+      >
+
+      <label for="email">Email anggota yang terdaftar</label>
+
+      <input
+        id="email"
+        type="email"
+        autocomplete="email"
+        maxlength="254"
+        required
+      >
+
+      <button id="sendButton" type="submit">
+        Kirim Kode OTP
+      </button>
+
+    </form>
+
+    <hr>
+
+    <form id="verifyForm">
+
+      <label for="code">Kode OTP 6 digit</label>
+
+      <input
+        id="code"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        pattern="[0-9]{6}"
+        maxlength="6"
+        required
+        disabled
+      >
+
+      <p class="hint">
+        Kode berlaku 5 menit, hanya sekali pakai.
+      </p>
+
+      <button
+        id="verifyButton"
+        type="submit"
+        disabled
+      >
+        Verifikasi dan Login
+      </button>
+
+    </form>
+
+    <div
+      id="status"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+  </main>
+
+  <script>
+
+    "use strict";
+
+    const byId = id => document.getElementById(id);
+
+    const sendButton = byId("sendButton");
+    const verifyButton = byId("verifyButton");
+    const emailInput = byId("email");
+    const codeInput = byId("code");
+    const statusBox = byId("status");
+
+    let challengeId = null;
+    let busy = "";
+    let nextRequestAt = 0;
+
+    function show(message, type = "info") {
+
+      statusBox.textContent = message;
+      statusBox.className = type;
+
+    }
+
+    function render() {
+
+      const remaining = Math.max(
+        0,
+        Math.ceil((nextRequestAt - Date.now()) / 1000)
+      );
+
+      sendButton.disabled =
+        !!busy || remaining > 0;
+
+      sendButton.textContent =
+        busy === "send"
+          ? "Memproses..."
+          : remaining > 0
+          ? "Kirim ulang (" + remaining + " detik)"
+          : challengeId
+          ? "Kirim Ulang OTP"
+          : "Kirim Kode OTP";
+
+      emailInput.disabled = !!busy;
+
+      codeInput.disabled =
+        !!busy || !challengeId;
+
+      verifyButton.disabled =
+        !!busy || !challengeId;
+
+      verifyButton.textContent =
+        busy === "verify"
+          ? "Memverifikasi..."
+          : "Verifikasi dan Login";
+
+    }
+
+    async function postJson(path, data) {
+
+      const controller = new AbortController();
+
+      const timer = setTimeout(
+        () => controller.abort(),
+        20000
+      );
+
+      try {
+
+        const response = await fetch(path, {
+
+          method: "POST",
+
+          credentials: "same-origin",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify(data),
+
+          signal: controller.signal
+
+        });
+
+        const result =
+          await response.json().catch(() => null);
+
+        return { response, result };
+
+      } finally {
+
+        clearTimeout(timer);
+
+      }
+
+    }
+
+    // Permintaan pengiriman OTP.
+
+    byId("requestForm").addEventListener(
+
+      "submit",
+
+      async event => {
+
+        event.preventDefault();
+
+        if (
+          busy ||
+          Date.now() < nextRequestAt
+        ) {
+          return;
+        }
+
+        busy = "send";
+
+        challengeId = null;
+
+        codeInput.value = "";
+
+        nextRequestAt = Date.now() + 30000;
+
+        render();
+
+        show("Permintaan OTP sedang diproses.");
+
+        try {
+
+          const { response, result } = await postJson(
+
+            "/api/minta-otp",
+
+            {
+
+              full_name: "Anggota Percobaan",
+
+              entry_year: 2025,
+
+              email: emailInput.value.trim()
+
+            }
+
+          );
+
+          if (
+            response.status !== 202 ||
+            result?.ok !== true ||
+            typeof result.challenge_id !== "string" ||
+            !/^[a-f0-9-]{36}$/i.test(result.challenge_id)
+          ) {
+
+            show(
+              result?.message ||
+              "Permintaan OTP belum dapat diproses.",
+              "error"
+            );
+
+            return;
+
+          }
+
+          challengeId = result.challenge_id;
+
+          nextRequestAt = Math.max(
+            nextRequestAt,
+            Date.now() + 30000
+          );
+
+          show(
+            "Permintaan diterima. Jika data sesuai, OTP akan dikirim ke email terdaftar. Periksa Kotak Masuk dan Spam."
+          );
+
+        } catch {
+
+          show(
+            "Pengiriman belum terkonfirmasi. Periksa koneksi dan email sebelum mencoba lagi.",
+            "error"
+          );
+
+        } finally {
+
+          busy = "";
+
+          render();
+
+        }
+
+      }
+
+    );
+
+    // Verifikasi kode OTP.
+
+    byId("verifyForm").addEventListener(
+
+      "submit",
+
+      async event => {
+
+        event.preventDefault();
+
+        if (busy || !challengeId) {
+          return;
+        }
+
+        const code = codeInput.value.trim();
+
+        if (!/^[0-9]{6}$/.test(code)) {
+
+          show(
+            "Masukkan tepat 6 digit angka.",
+            "error"
+          );
+
+          return;
+
+        }
+
+        busy = "verify";
+
+        render();
+
+        show("Kode OTP sedang diverifikasi.");
+
+        try {
+
+          const { response, result } = await postJson(
+
+            "/api/verifikasi-otp",
+
+            {
+
+              challenge_id: challengeId,
+
+              code: code
+
+            }
+
+          );
+
+          if (
+            !response.ok ||
+            result?.ok !== true
+          ) {
+
+            show(
+              result?.message ||
+              "Verifikasi belum terkonfirmasi.",
+              "error"
+            );
+
+            codeInput.value = "";
+
+            return;
+
+          }
+
+          show(
+            "Login berhasil. Membuka Ruang Anggota...",
+            "success"
+          );
+
+          window.location.assign("/anggota.html");
+
+        } catch {
+
+          show(
+            "Verifikasi belum terkonfirmasi. Periksa koneksi dan coba lagi.",
+            "error"
+          );
+
+        } finally {
+
+          busy = "";
+
+          render();
+
+        }
+
+      }
+
+    );
+
+    setInterval(render, 250);
+
+    render();
+
+  </script>
+
+</body>
+</html>
