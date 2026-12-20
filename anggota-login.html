@@ -411,7 +411,7 @@ a:focus-visible {
                     <p class="helper">
                         Periksa Kotak Masuk dan Spam.
                         Pengiriman ulang tersedia
-                        setelah 30 detik.
+                        setelah 90 detik.
                     </p>
 
                 </div>
@@ -787,7 +787,7 @@ sendButton.addEventListener("click", async () => {
 
     busy = "send";
 
-    nextRequestAt = Date.now() + 30000;
+    nextRequestAt = Date.now() + 90000;
 
     showMessage("Permintaan OTP sedang diproses.");
 
@@ -828,7 +828,7 @@ sendButton.addEventListener("click", async () => {
 
         nextRequestAt = Math.max(
             nextRequestAt,
-            Date.now() + 30000
+            Date.now() + 90000
         );
 
         showMessage(
