@@ -171,6 +171,99 @@
     width: 21px;
     height: 21px;
 }
+    /* Tata letak ringkas Tiga Benang Merah */
+
+#beranda .values {
+    padding: 20px 0 24px;
+}
+
+/* Menghilangkan ketiga ikon */
+#beranda .values .valueico {
+    display: none !important;
+}
+
+/* Judul bagian */
+#beranda .values .ribbon {
+    margin: 0 0 16px;
+    font-size: 12px;
+}
+
+/* Tata letak tiga kolom */
+#beranda .values .trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    margin: 0;
+}
+
+/* Mengatur posisi tulisan */
+#beranda .values .trio > div {
+    display: block;
+    text-align: center;
+    padding: 0 18px;
+    min-width: 0;
+    border: 0;
+}
+
+/* Garis pemisah kolom */
+#beranda .values .trio > div + div {
+    border-left: 1px solid #ded6c8;
+}
+
+/* Ukuran judul */
+#beranda .values .trio h3 {
+    font-size: 21px;
+    line-height: 1.2;
+    margin: 0 0 5px;
+}
+
+/* Ukuran deskripsi */
+#beranda .values .trio p {
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 0;
+    max-width: none;
+}
+
+/* Tampilan HP */
+@media (max-width: 640px) {
+
+    #beranda .values {
+        padding: 16px 0;
+    }
+
+    #beranda .values .trio {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    #beranda .values .trio > div + div {
+        border-left: none;
+        border-top: 1px solid #ded6c8;
+        padding-top: 12px;
+    }
+
+    #beranda .values .trio h3 {
+        font-size: 18px;
+    }
+}
+    /* Merapikan tampilan Beranda PMKRI */
+
+#topbar .navwrap > .brand > span {
+    display: none !important;
+}
+
+#topbar .navwrap > .brand {
+    gap: 0;
+}
+
+#beranda .hero .slide-tools {
+    display: none !important;
+}
+
+#beranda .hero h1 .signature {
+    display: none !important;
+}
 </style>
 </head>
 <body>
@@ -232,8 +325,8 @@
       <nav id="navigasi" aria-label="Menu utama">
         <a href="#beranda">Beranda</a>
         <a href="#profil">Profil Cabang</a>
-        <a href="#kegiatan">Kegiatan</a>
         <a href="#pengurus">Pengurus</a>
+        <a href="#kegiatan">Kegiatan</a>
         <a href="#kontak">Kontak</a>
         <a href="/anggota.html">Login Anggota</a>
       </nav>
