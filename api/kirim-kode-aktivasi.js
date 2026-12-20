@@ -214,7 +214,7 @@ module.exports = async (req, res) => {
 
     const rawCode = String(error?.code || "");
 
-    const errorCode = /^[A-Z0-9_]{1,30}$/.test(rawCode)
+    const errorCode = /^[A-Z0-9_]{1,60}$/.test(rawCode)
         ? rawCode
         : "UNKNOWN";
 
