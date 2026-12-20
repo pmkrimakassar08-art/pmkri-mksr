@@ -410,6 +410,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 faculty: get("faculty") || null,
                 study_program: get("study_program") || null,
                 phone: get("phone") || null,
+                ...(fields.has("email")
+                ? { email: get("email") || null }
+                : {}),
                 position: get("position") || null,
                 address: get("address") || null,
                 membership_status: get("membership_status")
@@ -571,6 +574,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             "faculty",
             "study_program",
             "phone",
+            "email",
             "position",
             "address",
             "membership_status"
