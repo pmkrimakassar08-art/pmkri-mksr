@@ -14,6 +14,9 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/serif.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/italic.woff2">
   <link rel="preload" as="image" href="assets/keluarga.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20261218">
   <style>
     /* Posisi indikator dan semua tombol tetap saat foto berganti. */
@@ -264,6 +267,46 @@
 #beranda .hero h1 .signature {
     display: none !important;
 }
+    /* Semboyan PMKRI pada halaman Beranda */
+
+#beranda .hero-motto {
+    font-family: 'Great Vibes', cursive;
+    font-weight: 400;
+    line-height: 1.45;
+    margin: 22px 0 26px;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+#beranda .hero-motto span {
+    display: block;
+}
+
+#beranda .motto-first {
+    font-size: 32px;
+    color: #FFE9AC;
+}
+
+#beranda .motto-second {
+    font-size: 29px;
+    color: #FFF8E7;
+    margin-top: 4px;
+}
+
+/* Tampilan HP */
+
+@media (max-width: 740px) {
+    #beranda .hero-motto {
+        margin: 16px 0 20px;
+    }
+
+    #beranda .motto-first {
+        font-size: 23px;
+    }
+
+    #beranda .motto-second {
+        font-size: 22px;
+    }
+}
 </style>
 </head>
 <body>
@@ -376,7 +419,10 @@
                 <path pathLength="1" d="M4 19 C96 1 244 2 364 10"/>
                 <path pathLength="1" d="M40 20 C119 8 220 7 302 11"/>
               </svg></em></h1>
-            <p class="hero-desc">Sejak 1955, mahasiswa Katolik di Makassar tumbuh bersama dalam iman, ilmu, dan pengabdian bagi Gereja dan Tanah Air.</p>
+           <p class="hero-desc hero-motto">
+    <span class="motto-first">Religio Omnium Scientiarum Anima</span>
+    <span class="motto-second">Pro Ecclesia et Patria</span>
+</p>
             <div class="actions">
               <a href="#profil" class="btn gold">Kenali PMKRI</a>
               <a href="#kegiatan" class="btn ghost"><svg class="icon" aria-hidden="true"><use href="#i-calendar-days"/></svg> Lihat Kegiatan</a>
