@@ -2,8 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#650000">
 
 <title>Login Anggota | PMKRI Makassar</title>
@@ -26,17 +25,12 @@ body {
     align-items: center;
     padding: 24px 16px;
     background:
-        radial-gradient(
-            circle at top right,
-            #a42424,
-            transparent 55%
-        ),
-        linear-gradient(
-            135deg,
-            #350000,
-            #650000,
-            #430000
-        );
+        radial-gradient(circle at top right, #a42424, transparent 55%),
+        linear-gradient(135deg, #350000, #650000, #430000);
+}
+
+[hidden] {
+    display: none !important;
 }
 
 .login-card {
@@ -173,6 +167,63 @@ input:focus {
     cursor: wait;
 }
 
+.mode-switch {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.mode-switch button {
+    flex: 1;
+    border: 1px solid #650000;
+    border-radius: 9px;
+    padding: 11px 6px;
+    background: white;
+    color: #650000;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mode-switch button[aria-pressed="true"] {
+    background: #650000;
+    color: white;
+}
+
+.secondary-button {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #650000;
+    border-radius: 10px;
+    background: white;
+    color: #650000;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mode-switch button:disabled,
+.secondary-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+#otp-code {
+    text-align: center;
+    letter-spacing: .32em;
+    font-size: 23px;
+}
+
+#pilot-note {
+    margin-bottom: 18px;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #d4af37;
+    outline-offset: 3px;
+}
+
 .message {
     padding: 13px;
     border-radius: 8px;
@@ -269,9 +320,7 @@ input:focus {
 <main class="login-card">
 
     <header class="header">
-        <img src="logo.png"
-             alt="Logo PMKRI Cabang Makassar">
-  
+        <img src="logo.png" alt="Logo PMKRI Cabang Makassar">
         <h1>PMKRI Cabang Makassar</h1>
         <p>Sanctus Albertus Magnus</p>
     </header>
@@ -285,63 +334,128 @@ input:focus {
             PMKRI Cabang Makassar
         </p>
 
-        <div id="message"
-             class="message"
-             role="status"
-             aria-live="polite"></div>
+        <div class="mode-switch" id="mode-switch"
+             role="group" aria-label="Metode login">
+
+            <button type="button" id="mode-otp"
+                    aria-pressed="false">
+                OTP Email
+            </button>
+
+            <button type="button" id="mode-legacy"
+                    aria-pressed="true">
+                Kode Aktivasi
+            </button>
+
+        </div>
+
+        <p id="pilot-note" class="helper" hidden>
+            OTP masih dalam uji coba khusus Anggota Percobaan.
+            Anggota lain dapat menggunakan Kode Aktivasi.
+        </p>
+
+        <div id="message" class="message"
+             role="status" aria-live="polite"></div>
 
         <form id="login-form" method="post">
 
             <div class="form-group">
-                <label for="nama">
-                    Nama Lengkap
-                </label>
+                <label for="nama">Nama Lengkap</label>
 
-                <input
-                    type="text"
-                    id="nama"
+                <input type="text" id="nama"
                     placeholder="Masukkan nama lengkap"
                     autocomplete="name"
-                    maxlength="150"
-                    required
-                >
+                    maxlength="150" required>
             </div>
 
             <div class="form-group">
-                <label for="tahun">
-                    Tahun Masuk PMKRI
-                </label>
+                <label for="tahun">Tahun Masuk PMKRI</label>
 
-                <input
-                    type="text"
-                    id="tahun"
+                <input type="text" id="tahun"
                     placeholder="Contoh 2025"
                     inputmode="numeric"
                     pattern="[0-9]{4}"
-                    maxlength="4"
-                    required
-                >
+                    maxlength="4" required>
             </div>
 
-            <div class="form-group">
+            <!-- FORM LOGIN OTP -->
 
-                <label for="kode">
-                    Kode Aktivasi
-                </label>
+            <div id="otp-panel" hidden>
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Email Anggota Terdaftar
+                    </label>
+
+                    <input type="email" id="email"
+                        placeholder="Masukkan email terdaftar"
+                        autocomplete="email"
+                        maxlength="254"
+                        required disabled>
+
+                    <p class="helper">
+                        Gunakan email yang tercatat
+                        di database anggota.
+                    </p>
+
+                </div>
+
+                <div class="form-group">
+
+                    <button type="button" id="send-otp"
+                        class="secondary-button" disabled>
+                        Kirim Kode OTP
+                    </button>
+
+                    <p class="helper">
+                        Periksa Kotak Masuk dan Spam.
+                        Pengiriman ulang tersedia
+                        setelah 30 detik.
+                    </p>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="otp-code">
+                        Kode OTP 6 Digit
+                    </label>
+
+                    <input type="text" id="otp-code"
+                        placeholder="000000"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        pattern="[0-9]{6}"
+                        maxlength="6"
+                        spellcheck="false"
+                        required disabled>
+
+                    <p class="helper">
+                        Berlaku 5 menit, maksimal 3 percobaan,
+                        dan hanya dapat digunakan sekali.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- FORM AKTIVASI LAMA -->
+
+            <div id="legacy-panel" class="form-group">
+
+                <label for="kode">Kode Aktivasi</label>
 
                 <div class="password-box">
 
-                    <input
-                        type="password"
-                        id="kode"
+                    <input type="password" id="kode"
                         placeholder="Kode aktivasi"
                         autocomplete="one-time-code"
+                        maxlength="32"
                         spellcheck="false"
-                        required
-                    >
+                        required>
 
-                    <button
-                        type="button"
+                    <button type="button"
                         class="toggle-button"
                         id="toggle-code">
                         Tampilkan
@@ -356,8 +470,7 @@ input:focus {
 
             </div>
 
-            <button
-                type="submit"
+            <button type="submit"
                 class="login-button"
                 id="login-button">
                 Masuk
@@ -365,8 +478,8 @@ input:focus {
 
         </form>
 
-        <div class="help">
-            Belum memiliki kode aktivasi?
+        <div class="help" id="help">
+            Mengalami kendala login?
             <strong>Hubungi Administrator PMKRI</strong>
         </div>
 
@@ -377,171 +490,504 @@ input:focus {
     </section>
 
     <footer class="footer">
-
         PRO ECCLESIA ET PATRIA
 
         <small>
             © 2026 PMKRI Cabang Makassar
         </small>
-
     </footer>
 
 </main>
 
 <script>
+"use strict";
 
-const form = document.getElementById("login-form");
-const button = document.getElementById("login-button");
-const message = document.getElementById("message");
-const kodeInput = document.getElementById("kode");
-const toggle = document.getElementById("toggle-code");
+// Biarkan false selama tahap pengujian.
+// Ubah menjadi true setelah backend siap untuk semua anggota.
 
-// Menampilkan dan menyembunyikan kode
+const OTP_PUBLIC = false;
 
-toggle.addEventListener("click", () => {
+const el = id => document.getElementById(id);
 
-    const hidden = kodeInput.type === "password";
+const form = el("login-form");
+const message = el("message");
 
-    kodeInput.type = hidden ? "text" : "password";
+const nameInput = el("nama");
+const yearInput = el("tahun");
+const emailInput = el("email");
+const otpInput = el("otp-code");
+const legacyInput = el("kode");
 
-    toggle.textContent = hidden
-        ? "Sembunyikan"
-        : "Tampilkan";
+const sendButton = el("send-otp");
+const loginButton = el("login-button");
 
-});
+let mode = OTP_PUBLIC ? "otp" : "legacy";
+let challengeId = null;
+let nextRequestAt = 0;
+let busy = "";
+let loggedIn = false;
 
 // Menampilkan pesan
 
-function showMessage(text, type) {
+function showMessage(text, type = "info") {
 
     message.className = "message " + type;
-
     message.textContent = text;
 
 }
 
-// Proses login anggota
+// Mengatur tampilan tombol
 
-form.addEventListener("submit", async (event) => {
+function render() {
 
-    event.preventDefault();
+    const otpMode = mode === "otp";
+    const locked = Boolean(busy) || loggedIn;
 
-    if (button.disabled) return;
+    const seconds = Math.max(
+        0,
+        Math.ceil((nextRequestAt - Date.now()) / 1000)
+    );
 
-    const nama =
-        document.getElementById("nama").value.trim();
+    el("otp-panel").hidden = !otpMode;
+    el("legacy-panel").hidden = otpMode;
 
-    const tahun =
-        document.getElementById("tahun").value.trim();
+    el("pilot-note").hidden =
+        loggedIn || !otpMode || OTP_PUBLIC;
 
-    const kode =
-        kodeInput.value.trim().toUpperCase();
+    el("mode-otp").setAttribute(
+        "aria-pressed", String(otpMode)
+    );
 
-    if (!nama || !tahun || !kode) {
+    el("mode-legacy").setAttribute(
+        "aria-pressed", String(!otpMode)
+    );
 
-        showMessage(
-            "Mohon lengkapi seluruh kolom.",
-            "error"
-        );
+    el("mode-otp").disabled = locked;
+    el("mode-legacy").disabled = locked;
 
-        return;
-    }
+    nameInput.disabled = locked;
+    yearInput.disabled = locked;
 
-    if (!/^\d{4}$/.test(tahun)) {
+    emailInput.disabled = !otpMode || locked;
 
-        showMessage(
-            "Tahun masuk PMKRI harus 4 angka.",
-            "error"
-        );
+    otpInput.disabled =
+        !otpMode || locked || !challengeId;
 
-        return;
-    }
+    legacyInput.disabled = otpMode || locked;
 
-    if (!/^[A-F0-9]{32}$/.test(kode)) {
+    el("toggle-code").disabled = otpMode || locked;
 
-        showMessage(
-            "Format kode aktivasi tidak sesuai.",
-            "error"
-        );
+    sendButton.disabled =
+        !otpMode || locked || seconds > 0;
 
-        return;
-    }
+    sendButton.textContent =
+        busy === "send" ? "Memproses..." :
+        seconds > 0 ? "Kirim ulang (" + seconds + " detik)" :
+        challengeId ? "Kirim Ulang OTP" :
+        "Kirim Kode OTP";
 
-    button.disabled = true;
+    loginButton.disabled =
+        locked || (otpMode && !challengeId);
 
-    button.textContent = "Memverifikasi...";
+    loginButton.textContent =
+        busy === "login" ? "Memverifikasi..." :
+        otpMode ? "Verifikasi dan Login" : "Masuk";
 
-    showMessage(
-        "Sedang memeriksa data keanggotaan.",
-        "info"
+}
+
+function resetChallenge() {
+
+    challengeId = null;
+    otpInput.value = "";
+
+}
+
+// Mengganti metode login
+
+function switchMode(value) {
+
+    if (busy || loggedIn || value === mode) return;
+
+    mode = value;
+
+    resetChallenge();
+
+    legacyInput.value = "";
+    legacyInput.type = "password";
+
+    el("toggle-code").textContent = "Tampilkan";
+
+    showMessage("");
+
+    render();
+
+}
+
+el("mode-otp").addEventListener("click", () => {
+
+    switchMode("otp");
+
+});
+
+el("mode-legacy").addEventListener("click", () => {
+
+    switchMode("legacy");
+
+});
+
+// Mencegah kode lama digunakan setelah identitas berubah
+
+for (const input of [nameInput, yearInput, emailInput]) {
+
+    input.addEventListener("input", () => {
+
+        if (challengeId) {
+
+            resetChallenge();
+
+            showMessage(
+                "Data berubah. Silakan minta OTP baru."
+            );
+
+            render();
+
+        }
+
+    });
+
+}
+
+// Memastikan OTP hanya terdiri dari angka
+
+otpInput.addEventListener("input", () => {
+
+    otpInput.value = otpInput.value
+        .replace(/[^0-9]/g, "")
+        .slice(0, 6);
+
+});
+
+// Menampilkan kode aktivasi lama
+
+el("toggle-code").addEventListener("click", () => {
+
+    const hidden = legacyInput.type === "password";
+
+    legacyInput.type = hidden ? "text" : "password";
+
+    el("toggle-code").textContent =
+        hidden ? "Sembunyikan" : "Tampilkan";
+
+});
+
+// Permintaan API
+
+async function postJson(path, data) {
+
+    const controller = new AbortController();
+
+    const timer = setTimeout(
+        () => controller.abort(),
+        20000
     );
 
     try {
 
-        const response = await fetch(
-            "/api/anggota-login",
-            {
-                method: "POST",
+        const response = await fetch(path, {
 
-                credentials: "same-origin",
+            method: "POST",
 
-                headers: {
-                    "Content-Type": "application/json"
-                },
+            credentials: "same-origin",
 
-                body: JSON.stringify({
-                    nama,
-                    tahun,
-                    kode
-                })
-            }
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(data),
+
+            signal: controller.signal
+
+        });
+
+        const result = await response.json()
+            .catch(() => null);
+
+        return { response, result };
+
+    } finally {
+
+        clearTimeout(timer);
+
+    }
+
+}
+
+// Pengiriman OTP ke email
+
+sendButton.addEventListener("click", async () => {
+
+    if (
+        mode !== "otp" ||
+        busy ||
+        loggedIn ||
+        Date.now() < nextRequestAt
+    ) return;
+
+    if (
+        !nameInput.reportValidity() ||
+        !yearInput.reportValidity() ||
+        !emailInput.reportValidity()
+    ) return;
+
+    const fullName = nameInput.value.trim();
+
+    const entryYear = Number(yearInput.value.trim());
+
+    const email = emailInput.value.trim();
+
+    if (
+        !fullName ||
+        !/^[0-9]{4}$/.test(yearInput.value.trim())
+    ) {
+
+        showMessage(
+            "Masukkan nama dan tahun masuk yang benar.",
+            "error"
         );
 
-        const result = await response.json();
+        return;
 
-        if (!response.ok || result.ok !== true) {
+    }
+
+    // Pembatasan selama tahap pengujian
+
+    if (!OTP_PUBLIC && (
+        fullName.toLowerCase() !== "anggota percobaan" ||
+        entryYear !== 2025
+    )) {
+
+        showMessage(
+            "OTP masih khusus Anggota Percobaan. " +
+            "Gunakan Kode Aktivasi untuk anggota lain.",
+            "info"
+        );
+
+        return;
+
+    }
+
+    resetChallenge();
+
+    busy = "send";
+
+    nextRequestAt = Date.now() + 30000;
+
+    showMessage("Permintaan OTP sedang diproses.");
+
+    render();
+
+    try {
+
+        const { response, result } =
+            await postJson("/api/minta-otp", {
+
+                full_name: fullName,
+
+                entry_year: entryYear,
+
+                email
+
+            });
+
+        if (
+            response.status !== 202 ||
+            result?.ok !== true ||
+            typeof result.challenge_id !== "string" ||
+            !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i
+                .test(result.challenge_id)
+        ) {
 
             showMessage(
-                result.message ||
+                result?.message ||
+                "Permintaan OTP belum dapat diproses.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        challengeId = result.challenge_id;
+
+        nextRequestAt = Math.max(
+            nextRequestAt,
+            Date.now() + 30000
+        );
+
+        showMessage(
+            "Permintaan diterima. Jika data sesuai, " +
+            "OTP akan dikirim ke email terdaftar. " +
+            "Periksa Kotak Masuk dan Spam. " +
+            "Gunakan kode terakhir yang diminta."
+        );
+
+    } catch {
+
+        showMessage(
+            "Pengiriman belum terkonfirmasi. " +
+            "Periksa koneksi dan email sebelum mencoba lagi.",
+            "error"
+        );
+
+    } finally {
+
+        busy = "";
+
+        render();
+
+        if (challengeId) otpInput.focus();
+
+    }
+
+});
+
+// Proses verifikasi dan login
+
+form.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (busy || loggedIn) return;
+
+    let path;
+    let data;
+
+    if (mode === "otp") {
+
+        if (
+            !challengeId ||
+            !/^[0-9]{6}$/.test(otpInput.value)
+        ) {
+
+            showMessage(
+                "Minta OTP dan masukkan tepat 6 digit angka.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        path = "/api/verifikasi-otp";
+
+        data = {
+
+            challenge_id: challengeId,
+
+            code: otpInput.value
+
+        };
+
+    } else {
+
+        const nama = nameInput.value.trim();
+
+        const tahun = yearInput.value.trim();
+
+        const kode = legacyInput.value
+            .trim()
+            .toUpperCase();
+
+        if (
+            !nama ||
+            !/^[0-9]{4}$/.test(tahun) ||
+            !/^[A-F0-9]{32}$/.test(kode)
+        ) {
+
+            showMessage(
+                "Periksa nama, tahun masuk, dan format kode aktivasi.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        path = "/api/anggota-login";
+
+        data = { nama, tahun, kode };
+
+    }
+
+    busy = "login";
+
+    showMessage("Sedang memeriksa data keanggotaan.");
+
+    render();
+
+    try {
+
+        const { response, result } =
+            await postJson(path, data);
+
+        if (!response.ok || result?.ok !== true) {
+
+            showMessage(
+                result?.message ||
                 "Login gagal. Periksa data Anda.",
                 "error"
             );
 
             return;
+
         }
+
+        loggedIn = true;
+
+        clearInterval(countdownTimer);
+
+        resetChallenge();
 
         form.reset();
 
         form.hidden = true;
+
+        el("mode-switch").hidden = true;
+
+        el("help").hidden = true;
 
         showMessage(
             "Login berhasil! Perangkat Anda telah terverifikasi.",
             "success"
         );
 
-        document.querySelector(".help").hidden = true;
-      
         setTimeout(() => {
-            window.location.replace("/anggota.html");
-        }, 1500);
-          
 
-        } catch (error) {
-  
+            window.location.replace("/anggota.html");
+
+        }, 1200);
+
+    } catch {
+
         showMessage(
-            "Koneksi bermasalah. Hubungi administrator jika aktivasi belum terkonfirmasi.",
+            "Verifikasi belum terkonfirmasi. Periksa koneksi. " +
+            "Jika kode tidak bisa dipakai, minta kode baru.",
             "error"
         );
 
     } finally {
 
-        button.disabled = false;
+        busy = "";
 
-        button.textContent = "Masuk";
+        render();
 
     }
 
 });
+
+render();
+
+const countdownTimer = setInterval(render, 1000);
 
 </script>
 
