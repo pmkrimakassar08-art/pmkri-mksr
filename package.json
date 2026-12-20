@@ -1,0 +1,8 @@
+{
+  "name": "pmkri-makassar",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "nodemailer": "10.6.8"
+  }
+}
