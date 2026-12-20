@@ -150,11 +150,11 @@ let pressedOutside=false;
 pop.addEventListener("pointerdown",e=>{pressedOutside=e.target===pop});
 pop.addEventListener("click",e=>{if(e.target===pop && pressedOutside)dismissDialog();pressedOutside=false});
 pop.addEventListener("close",()=>{if(!pop.open)detail.replaceChildren()});
-
 const nav=$("#navigasi");
 const menu=$(".menu");
-const links=all("#navigasi a");
+const links=all('#navigasi a[href^="#"]');
 const sections=links.map(link=>$(link.hash));
+
 function toggleMenu(open) {
   menu.setAttribute("aria-expanded",String(open));
   menu.setAttribute("aria-label",open?"Tutup menu":"Buka menu");

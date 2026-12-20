@@ -201,12 +201,49 @@ async function load(){
   el("status").textContent="Memeriksa sesi anggota…";
   let d;
   try{
-    const r=await fetch("/api/anggota-saya",{cache:"no-store",credentials:"same-origin",signal:AbortSignal.timeout(30000)});
-    if(run!==version)return;
-    if(r.status===401){location.replace("/anggota-login.html");return}
-    if(r.status===403){el("status").textContent="Akses ditolak. Hubungi administrator PMKRI.";return}
-    d=await r.json();
-    if(!r.ok||d.ok!==true||!d.nama)throw new Error();
+    const r = await fetch("/api/anggota-profil", {
+  cache: "no-store",
+  credentials: "same-origin",
+  signal: AbortSignal.timeout(30000)
+});
+
+if (run !== version) return;
+
+if (r.status === 401) {
+  location.replace("/anggota-login.html");
+  return;
+}
+
+if (r.status === 403) {
+  el("status").textContent =
+    "Akses ditolak. Hubungi administrator PMKRI.";
+  return;
+}
+
+const result = await r.json();
+const profil = result?.profile;
+const kartu = result?.card;
+
+if (!r.ok || result?.ok !== true || !profil?.full_name) {
+  throw new Error();
+}
+
+d = {
+  nama: profil.full_name,
+  nia: profil.nia,
+  jenis_kelamin: profil.gender,
+  universitas: profil.university,
+  fakultas: profil.faculty,
+  program_studi: profil.study_program,
+  tahun_kampus: profil.campus_entry_year,
+  tahun: profil.entry_year,
+  komisariat: profil.commissariat_name,
+  kode_komisariat: profil.commissariat_code,
+  jabatan: profil.position,
+  foto: Boolean(profil.photo_path),
+  nomor_kta: kartu?.card_number ?? null,
+  verification_token: kartu?.verification_token ?? null
+};
   }catch{
     if(run===version)el("status").textContent="Profil belum dapat dimuat. Periksa koneksi dan tekan Muat ulang.";
     return;
