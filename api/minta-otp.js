@@ -112,39 +112,89 @@ async function processOtp(input, challengeId, config) {
 
     try {
 
+      
       // Mengirim OTP otomatis melalui email.
-      const info = await mailer.sendMail({
+      const safeName = String(member.full_name || "Anggota PMKRI")
+        .replace(/[&<>"']/g, c => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[c]);
 
+      const info = await mailer.sendMail({
         from: {
           name: "PMKRI Cabang Makassar",
           address: config.smtp.user
         },
-
-        to: {
-          address: email
-        },
-
-       subject: "Kode OTP Login Anggota | PMKRI Cabang Makassar",
+        to: { address: email },
+        subject: "Kode OTP Login Anggota | PMKRI Cabang Makassar",
 
         text: [
-          "PERHIMPUNAN MAHASISWA KATOLIK REPUBLIK INDONESIA",
-          "CABANG MAKASSAR - Sanctus Albertus Magnus",
+          "PMKRI Cabang Makassar - Sanctus Albertus Magnus",
           "",
-          "Hallo, " + member.full_name + ".",
-          "",
+          "Salam sejahtera, " + member.full_name + ".",
           "Kode OTP login anggota Anda:",
           code,
           "",
-          "Kode berlaku 5 menit sejak dibuat dan hanya dapat digunakan sekali.",
+          "Kode berlaku 5 menit dan hanya dapat digunakan sekali.",
           "Masukkan kode pada halaman login anggota yang sedang Anda buka.",
-          "Jangan bagikan kode kepada siapa pun.",
+          "Jangan bagikan kode ini kepada siapa pun.",
+          "Jika Anda tidak meminta kode ini, abaikan email ini.",
           "",
-          
-          "Religio Omnium Scientiarum Anima"
+          "Religio Omnium Scientiarum Anima",
           "Pro Ecclesia et Patria"
-        ].join("\n")
+        ].join("\n"),
 
+        html: `
+<!DOCTYPE html>
+<html lang="id">
+<body style="margin:0;padding:0;background:#f5f2ef;font-family:Arial,sans-serif;color:#292929;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f2ef;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e7dfd8;border-radius:12px;overflow:hidden;">
+
+<tr><td align="center" style="background:#650000;color:#ffffff;padding:26px 16px;border-bottom:4px solid #D4AF37;">
+<div style="font-size:22px;font-weight:bold;">PMKRI Cabang Makassar</div>
+<div style="font-size:14px;color:#f4dc92;margin-top:7px;font-style:italic;">Sanctus Albertus Magnus</div>
+</td></tr>
+
+<tr><td style="padding:26px 22px;font-size:15px;line-height:1.65;">
+<h2 style="margin:0 0 18px;color:#650000;font-size:23px;text-align:center;">Verifikasi Login Anggota</h2>
+
+<p>Salam sejahtera, <strong>${safeName}</strong>.</p>
+
+<p>Gunakan kode berikut untuk menyelesaikan proses login ke Ruang Anggota PMKRI Cabang Makassar.</p>
+
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+<tr><td align="center" style="padding:20px 8px;background:#F9F3EE;border:1px solid #e4d4c6;border-radius:8px;">
+<div style="font-size:12px;font-weight:bold;color:#650000;letter-spacing:1px;">KODE OTP ANDA</div>
+<div style="font-family:Arial,sans-serif;font-size:34px;letter-spacing:5px;color:#650000;font-weight:bold;margin:10px 0;">${code}</div>
+<div style="font-size:13px;color:#555555;">Berlaku 5 menit &bull; Sekali pakai</div>
+</td></tr>
+</table>
+
+<p>Masukkan kode ini pada halaman login anggota yang sedang Anda buka.</p>
+
+<p style="background:#fff7e6;border-left:3px solid #D4AF37;padding:12px;font-size:13px;">Demi keamanan, jangan bagikan kode ini kepada siapa pun, termasuk administrator.</p>
+
+<p style="font-size:13px;">Jika Anda tidak meminta kode ini, abaikan email ini.</p>
+</td></tr>
+
+<tr><td align="center" style="padding:20px 16px;background:#650000;color:#ffffff;">
+<div style="font-style:italic;color:#f4dc92;font-size:13px;">Religio Omnium Scientiarum Anima</div>
+<div style="font-weight:bold;letter-spacing:1px;font-size:12px;margin-top:8px;">PRO ECCLESIA ET PATRIA</div>
+<div style="font-size:11px;color:#f1dddd;margin-top:14px;">Email otomatis dari Sistem Keanggotaan PMKRI Makassar.<br>Tidak perlu membalas email ini.</div>
+</td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>`
       });
+
 
       if (
         Array.isArray(info.accepted) &&
