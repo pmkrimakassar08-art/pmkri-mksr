@@ -322,6 +322,89 @@ document.addEventListener("DOMContentLoaded", async () => {
             tombol.disabled = false;
         }
     };
+                    const emailButton = document.createElement("button");
+    const emailAnggota = String(member.email || "").trim();
+
+    emailButton.type = "button";
+    emailButton.className = "primary-button";
+    emailButton.style.margin = "4px";
+    emailButton.textContent = "Kirim Kode via Email";
+    emailButton.disabled = !emailAnggota;
+
+    if (!emailAnggota) {
+        emailButton.title = "Isi email anggota terlebih dahulu.";
+    }
+
+    action.appendChild(emailButton);
+
+    emailButton.onclick = async () => {
+
+        if (issuing || saving || !emailAnggota) return;
+
+        if (!confirm(
+            "Buat dan kirim kode aktivasi untuk " +
+            member.full_name + " ke " + emailAnggota +
+            "? Kode lama yang belum digunakan akan dibatalkan."
+        )) return;
+
+        issuing = true;
+        tombol.disabled = true;
+        emailButton.disabled = true;
+        emailButton.textContent = "Mengirim...";
+
+        try {
+
+            await checkAdmin();
+
+            const { data, error } = await db.auth.getSession();
+            const token = data?.session?.access_token;
+
+            if (error || !token) {
+                alert("Sesi administrator tidak tersedia. Silakan login ulang.");
+                return;
+            }
+
+            const response = await fetch("/api/kirim-kode-aktivasi", {
+                method: "POST",
+                cache: "no-store",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    member_id: member.id
+                }),
+                signal: AbortSignal.timeout(90000)
+            });
+
+            const result = await response.json().catch(() => null);
+
+            if (!response.ok || result?.ok !== true) {
+                alert(
+                    result?.message ||
+                    "Pengiriman belum terkonfirmasi. Periksa email sebelum mencoba kembali."
+                );
+                return;
+            }
+
+            alert(result.message || "Kode aktivasi berhasil dikirim.");
+
+        } catch {
+
+            alert(
+                "Pengiriman belum terkonfirmasi. Periksa koneksi dan email anggota sebelum mencoba kembali."
+            );
+
+        } finally {
+
+            issuing = false;
+            tombol.disabled = false;
+            emailButton.disabled = !emailAnggota;
+            emailButton.textContent = "Kirim Kode via Email";
+
+        }
+    };
 }
         });
     }
