@@ -88,16 +88,18 @@ module.exports = async (req, res) => {
 
   }
 
-  // Production belum diaktifkan selama persiapan.
+// Mengizinkan pengujian OTP di Preview dan Production.
+  if (
+  process.env.VERCEL_ENV !== "preview" &&
+  process.env.VERCEL_ENV !== "production"
+) {
 
-  if (process.env.VERCEL_ENV !== "preview") {
+  return fail(
+    503,
+    "Fitur OTP belum tersedia."
+  );
 
-    return fail(
-      503,
-      "Fitur OTP belum tersedia."
-    );
-
-  }
+}
 
   // Membaca data formulir.
 
