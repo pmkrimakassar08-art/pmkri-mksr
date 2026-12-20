@@ -134,6 +134,43 @@
     font-size: 10px;
   }
 }
+    /* Sembunyikan Login Anggota berbentuk teks di navigasi */
+#topbar #navigasi a[href="/anggota.html"],
+#topbar #navigasi a[href$="anggota-login.html"],
+#topbar #navigasi .login-anggota-mobile {
+    display: none !important;
+}
+
+/* Sembunyikan tombol Hubungi Kami di header */
+#topbar .navwrap > .ask {
+    display: none !important;
+}
+
+/* Ikon Login Anggota untuk laptop dan HP */
+#topbar .login-anggota-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    flex-shrink: 0;
+    gap: 0;
+}
+
+/* Sembunyikan tulisan Login Anggota */
+#topbar .login-anggota-btn span {
+    display: none !important;
+}
+
+/* Ukuran ikon pengguna */
+#topbar .login-anggota-btn svg {
+    width: 21px;
+    height: 21px;
+}
 </style>
 </head>
 <body>
