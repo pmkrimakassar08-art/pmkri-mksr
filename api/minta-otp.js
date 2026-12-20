@@ -124,13 +124,13 @@ async function processOtp(input, challengeId, config) {
           address: email
         },
 
-        subject: "[UJI COBA] Kode OTP Anggota PMKRI Makassar",
+       subject: "Kode OTP Login Anggota | PMKRI Cabang Makassar",
 
         text: [
           "PERHIMPUNAN MAHASISWA KATOLIK REPUBLIK INDONESIA",
           "CABANG MAKASSAR - Sanctus Albertus Magnus",
           "",
-          "Salam sejahtera, " + member.full_name + ".",
+          "Hallo, " + member.full_name + ".",
           "",
           "Kode OTP login anggota Anda:",
           code,
@@ -139,8 +139,8 @@ async function processOtp(input, challengeId, config) {
           "Masukkan kode pada halaman login anggota yang sedang Anda buka.",
           "Jangan bagikan kode kepada siapa pun.",
           "",
-          "Jika Anda tidak meminta kode ini, abaikan email ini.",
-          "",
+          
+          "Religio Omnium Scientiarum Anima"
           "Pro Ecclesia et Patria"
         ].join("\n")
 
