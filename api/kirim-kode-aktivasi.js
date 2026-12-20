@@ -205,8 +205,35 @@ module.exports = async (req, res) => {
 
     // Periksa SMTP sebelum membuat kode baru
 
+    try {
     await mailer.verify();
 
+    console.log("SMTP_VERIFY_SUCCESS");
+
+} catch (error) {
+
+    const rawCode = String(error?.code || "");
+
+    const errorCode = /^[A-Z0-9_]{1,30}$/.test(rawCode)
+        ? rawCode
+        : "UNKNOWN";
+
+    const responseCode = Number.isInteger(error?.responseCode)
+        ? error.responseCode
+        : 0;
+
+    console.error("SMTP_VERIFY_FAILED", {
+        code: errorCode,
+        responseCode: responseCode
+    });
+
+    return fail(
+        502,
+        "Koneksi SMTP gagal: " + errorCode +
+        " (" + responseCode + "). Kode belum dibuat."
+    );
+}
+    
     // 5. Membuat kode aktivasi melalui Supabase
 
     codeRequested = true;
