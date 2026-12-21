@@ -27,14 +27,35 @@ document.addEventListener("DOMContentLoaded", async () => {
         el("cards").hidden = true;
         for(const c of [front,back]) c.getContext("2d").clearRect(0,0,c.width,c.height);
     }
-    function loadImage(src) {
-        return new Promise((resolve,reject) => {
-            const i = new Image();
-            i.onload = () => resolve(i);
-            i.onerror = () => reject(new Error("Gambar tidak dapat dimuat."));
-            i.src = src;
-        });
-    }
+    
+function loadImage(src, label = "Gambar") {
+    return new Promise((resolve, reject) => {
+        const i = new Image();
+
+        i.onload = () => {
+            console.log(
+                label + " berhasil dimuat:",
+                i.naturalWidth,
+                i.naturalHeight
+            );
+            resolve(i);
+        };
+
+        i.onerror = (error) => {
+            console.error(
+                "Gagal memuat " + label,
+                error
+            );
+
+            reject(new Error(
+                label + " tidak dapat dimuat."
+            ));
+        };
+
+        i.src = src;
+    });
+}
+
     function drawPhoto(ctx,img) {
         // Diukur dari template Canva 1369 x 864. Memotong tengah mengikuti bingkai asli.
         const x=24,y=395,w=198,h=262;
@@ -79,10 +100,36 @@ document.addEventListener("DOMContentLoaded", async () => {
             if(!c.members.photo_path) throw new Error("Pasfoto belum tersedia.");
             const {data:photo,error:photoError}=await db.storage.from("member-photos").download(c.members.photo_path);
             if(photoError || !photo) throw new Error("Pasfoto tidak dapat diakses.");
-            const objectUrl=URL.createObjectURL(photo);
+            
+console.log("Informasi pasfoto:", {
+    type: photo.type,
+    size: photo.size
+});
+
+if (photo.size === 0) {
+    throw new Error("File pasfoto kosong.");
+}
+
+const objectUrl = URL.createObjectURL(photo);
+
             let assets;
             try {
-                assets=await Promise.all([loadImage("kta-depan.png"),loadImage("kta-back.png"),loadImage(objectUrl)]);
+                
+assets = await Promise.all([
+    loadImage(
+        "./kta-depan.png",
+        "Template KTA depan"
+    ),
+    loadImage(
+        "./kta-back.png",
+        "Template KTA belakang"
+    ),
+    loadImage(
+        objectUrl,
+        "Pasfoto anggota"
+    )
+]);
+
             } finally {URL.revokeObjectURL(objectUrl);}
             if(run!==generation) return;
             if(typeof QRious!=="function") throw new Error("Library QR Code gagal dimuat. Coba muat ulang halaman.");
