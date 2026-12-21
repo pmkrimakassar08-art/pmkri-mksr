@@ -440,7 +440,7 @@ a:focus-visible {
 
             </div>
 
-            <!-- FORM AKTIVASI LAMA -->
+            <!-- FORM KODE AKTIVASI -->
 
             <div id="legacy-panel" class="form-group">
 
@@ -449,10 +449,14 @@ a:focus-visible {
                 <div class="password-box">
 
                     <input type="password" id="kode"
-                        placeholder="Kode aktivasi"
+                        placeholder="Contoh MKS-48271635"
                         autocomplete="one-time-code"
+                        autocapitalize="characters"
+                        autocorrect="off"
+                        inputmode="text"
                         maxlength="32"
                         spellcheck="false"
+                        aria-describedby="activation-helper"
                         required>
 
                     <button type="button"
@@ -463,12 +467,13 @@ a:focus-visible {
 
                 </div>
 
-                <p class="helper">
-                    Masukkan kode sekali pakai
-                    yang diberikan administrator.
+                <p class="helper" id="activation-helper">
+                    Masukkan kode sekali pakai yang diberikan administrator.
+                    Kode format lama tetap berlaku selama belum kedaluwarsa atau dibatalkan.
                 </p>
 
             </div>
+
 
             <button type="submit"
                 class="login-button"
@@ -905,20 +910,25 @@ form.addEventListener("submit", async event => {
             .trim()
             .toUpperCase();
 
+       
+        const formatMks = /^MKS-[0-9]{8}$/.test(kode);
+        const formatLama = /^[A-F0-9]{32}$/.test(kode);
+
         if (
             !nama ||
             !/^[0-9]{4}$/.test(tahun) ||
-            !/^[A-F0-9]{32}$/.test(kode)
+            (!formatMks && !formatLama)
         ) {
 
             showMessage(
-                "Periksa nama, tahun masuk, dan format kode aktivasi.",
+                "Periksa nama, tahun masuk, dan kode aktivasi. Gunakan format MKS-12345678 atau kode lama yang masih berlaku.",
                 "error"
             );
 
             return;
 
         }
+
 
         path = "/api/anggota-login";
 
