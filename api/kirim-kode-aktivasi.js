@@ -234,12 +234,12 @@ module.exports = async (req, res) => {
     );
 }
     
-    // 5. Membuat kode aktivasi melalui Supabase
-
+    
+    // 5. Membuat kode aktivasi MKS melalui Supabase
     codeRequested = true;
 
     const rpcResponse = await call(
-      "/rest/v1/rpc/create_activation_code",
+      "/rest/v1/rpc/create_activation_code_v2",
       {
         method: "POST",
         body: JSON.stringify({
@@ -259,7 +259,7 @@ module.exports = async (req, res) => {
 
     if (
       typeof code !== "string" ||
-      !/^[A-F0-9]{32}$/.test(code)
+      !/^MKS-[0-9]{8}$/.test(code)
     ) {
       return fail(
         502,
@@ -267,47 +267,108 @@ module.exports = async (req, res) => {
       );
     }
 
-    // 6. Mengirim email kepada anggota
+    // 6. Mengirim email kode aktivasi kepada anggota
 
-    const preview =
-      process.env.VERCEL_ENV !== "production";
+    const safeName = String(member.full_name || "Anggota PMKRI")
+      .replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[c]);
 
     const info = await mailer.sendMail({
-
       from: {
         name: "PMKRI Cabang Makassar",
         address: SMTP_USER
       },
-
-      to: {
-        address: email,
-        name: ""
-      },
-
-      subject:
-        (preview ? "[UJI COBA] " : "") +
-        "Kode Aktivasi Anggota PMKRI Makassar",
+      to: { address: email, name: "" },
+      subject: "Kode Aktivasi Akun Anggota | PMKRI Cabang Makassar",
 
       text: [
-        "PERHIMPUNAN MAHASISWA KATOLIK REPUBLIK INDONESIA",
-        "CABANG MAKASSAR - Sanctus Albertus Magnus",
+        "PMKRI Cabang Makassar - Sanctus Albertus Magnus",
         "",
         "Salam sejahtera, " + member.full_name + ".",
-        "",
-        "Kode aktivasi akun anggota Anda:",
+        "Administrator telah menerbitkan kode aktivasi akun anggota Anda:",
         code,
         "",
-        "Kode berlaku 24 jam sejak diterbitkan dan hanya dapat digunakan sekali.",
+        "Kode berlaku 15 menit sejak diterbitkan dan hanya dapat digunakan sekali.",
+        "Maksimal 3 kali percobaan kode yang salah.",
         "Buka: " + LOGIN_URL,
-        "Masukkan nama lengkap, tahun masuk PMKRI, dan kode tersebut.",
-        "Jangan bagikan kode kepada siapa pun.",
-        "",
+        "Pilih Kode Aktivasi, lalu masukkan nama lengkap, tahun masuk PMKRI, dan kode tersebut.",
+        "Jangan bagikan kode ini kepada siapa pun.",
         "Jika Anda tidak meminta aktivasi, hubungi administrator PMKRI.",
         "",
+        "Religio Omnium Scientiarum Anima",
         "Pro Ecclesia et Patria"
-      ].join("\n")
+      ].join("\n"),
 
+      html: `
+<!DOCTYPE html>
+<html lang="id">
+<body style="margin:0;padding:0;background:#f5f2ef;font-family:Arial,sans-serif;color:#292929;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f2ef;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e7dfd8;border-radius:12px;overflow:hidden;">
+
+<tr><td align="center" style="background:#650000;color:#ffffff;padding:26px 16px;border-bottom:4px solid #D4AF37;">
+<div style="font-size:22px;font-weight:bold;">PMKRI Cabang Makassar</div>
+<div style="font-size:14px;color:#f4dc92;margin-top:7px;font-style:italic;">Sanctus Albertus Magnus</div>
+</td></tr>
+
+<tr><td style="padding:26px 22px;font-size:15px;line-height:1.65;">
+<h2 style="margin:0 0 18px;color:#650000;font-size:23px;text-align:center;">Aktivasi Akun Keanggotaan</h2>
+
+<p>Salam sejahtera, <strong>${safeName}</strong>.</p>
+
+<p>Administrator PMKRI Cabang Makassar telah menerbitkan kode aktivasi untuk akun keanggotaan Anda.</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;">
+<tr><td align="center" style="padding:20px 10px;background:#F9F3EE;border:1px solid #e4d4c6;border-radius:8px;">
+
+<div style="font-size:12px;font-weight:bold;color:#650000;letter-spacing:1px;">KODE AKTIVASI ANDA</div>
+
+<div style="font-family:monospace;font-size:24px;letter-spacing:1px;color:#650000;font-weight:bold;word-break:break-all;overflow-wrap:anywhere;margin:12px 0;">${code}</div>
+
+<div style="font-size:13px;color:#555555;">Berlaku 15 menit sejak diterbitkan &bull; Sekali pakai</div>
+
+<div style="font-size:13px;color:#555555;">Maksimal 3 kali percobaan yang salah</div>
+
+</td></tr>
+</table>
+
+<p>Untuk mengaktifkan akses ke Ruang Anggota:</p>
+
+<ol style="padding-left:20px;">
+<li>Buka halaman Login Anggota.</li>
+<li>Pilih menu <strong>Kode Aktivasi</strong>.</li>
+<li>Masukkan nama lengkap, tahun masuk PMKRI, dan kode aktivasi.</li>
+</ol>
+
+<p style="text-align:center;margin:24px 0;">
+<a href="${LOGIN_URL}" style="display:inline-block;background:#650000;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:7px;">Buka Halaman Login</a>
+</p>
+
+<p style="background:#fff7e6;border-left:3px solid #D4AF37;padding:12px;font-size:13px;">Demi keamanan, jangan bagikan kode ini kepada siapa pun, termasuk administrator.</p>
+
+<p style="font-size:13px;">Jika Anda tidak meminta aktivasi, hubungi administrator PMKRI.</p>
+
+</td></tr>
+
+<tr><td align="center" style="padding:20px 16px;background:#650000;color:#ffffff;">
+<div style="font-style:italic;color:#f4dc92;font-size:13px;">Religio Omnium Scientiarum Anima</div>
+<div style="font-weight:bold;letter-spacing:1px;font-size:12px;margin-top:8px;">PRO ECCLESIA ET PATRIA</div>
+<div style="font-size:11px;color:#f1dddd;margin-top:14px;">Email otomatis dari Sistem Keanggotaan PMKRI Makassar.<br>Tidak perlu membalas email ini.</div>
+</td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>`
     });
+
 
     if (
       !Array.isArray(info.accepted) ||
