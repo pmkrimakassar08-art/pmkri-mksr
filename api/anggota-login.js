@@ -1,4 +1,6 @@
-const { randomBytes, createHash } = require("node:crypto");
+
+const { randomBytes, createHash, createHmac } = require("node:crypto");
+const { isIP } = require("node:net");
 
 module.exports = async (req, res) => {
 
@@ -14,53 +16,102 @@ module.exports = async (req, res) => {
   }
 
   // Pemeriksaan asal permintaan
-  if (req.headers.origin !== "https://" + req.headers.host)
+  if (
+    typeof req.headers.host !== "string" ||
+    req.headers.origin !== "https://" + req.headers.host
+  ) {
     return fail(403, "Asal permintaan ditolak.");
+  }
 
   if (!/^application\/json(;|$)/i.test(
     req.headers["content-type"] || ""
-  ))
+  )) {
     return fail(415, "Format harus JSON.");
+  }
 
-  // Koneksi Supabase melalui Vercel
   const {
     SUPABASE_URL: url,
-    SUPABASE_SECRET_KEY: key
+    SUPABASE_SECRET_KEY: key,
+    OTP_HMAC_SECRET
   } = process.env;
 
-  if (!url || !key)
+  if (!url || !key) {
     return fail(503, "Konfigurasi belum lengkap.");
+  }
 
   let body;
 
   try {
     body = req.body;
 
-    if (typeof body === "string")
+    if (typeof body === "string") {
       body = JSON.parse(body);
-
+    }
   } catch {
     return fail(400, "Format data salah.");
   }
 
   const { nama, tahun, kode } = body || {};
 
-  // Validasi identitas anggota
+  const normalizedCode =
+    typeof kode === "string" && kode.length <= 64
+      ? kode.trim().toUpperCase()
+      : "";
+
+  const isMks = /^MKS-[0-9]{8}$/.test(normalizedCode);
+
+  const isLegacy = /^[A-F0-9]{32}$/.test(normalizedCode);
+
+  // Menerima format baru dan lama selama masa transisi
   if (
     typeof nama !== "string" ||
     !nama.trim() ||
     nama.length > 150 ||
     !["number", "string"].includes(typeof tahun) ||
     !/^\d{4}$/.test(tahun) ||
-    typeof kode !== "string" ||
-    !/^[a-f0-9]{32}$/i.test(kode.trim())
-  )
+    (!isMks && !isLegacy)
+  ) {
     return fail(
       400,
       "Periksa nama, tahun masuk PMKRI dan kode aktivasi."
     );
+  }
 
   try {
+    let rpcName = "activate_member_device";
+    let ipKey;
+
+    // Kode MKS menggunakan fungsi verifikasi versi 2
+    if (isMks) {
+      const rawIp = req.headers["x-vercel-forwarded-for"];
+
+      if (
+        typeof rawIp !== "string" ||
+        !isIP(rawIp.trim()) ||
+        !OTP_HMAC_SECRET ||
+        !/^[a-f0-9]{64}$/i.test(OTP_HMAC_SECRET)
+      ) {
+        return fail(
+          503,
+          "Layanan aktivasi sementara tidak tersedia."
+        );
+      }
+
+      let ip = rawIp.trim();
+
+      if (isIP(ip) === 6) {
+        ip = new URL("http://[" + ip + "]/").hostname;
+      }
+
+      ipKey = createHmac(
+        "sha256",
+        Buffer.from(OTP_HMAC_SECRET, "hex")
+      )
+        .update("pmkri-activation-ip:v2:" + ip)
+        .digest("hex");
+
+      rpcName = "activate_member_device_v2";
+    }
 
     // Membuat token perangkat
     const token = randomBytes(32).toString("hex");
@@ -69,37 +120,44 @@ module.exports = async (req, res) => {
       .update(token)
       .digest("hex");
 
-    // Verifikasi kode aktivasi
+    const payload = {
+      p_full_name: nama.trim(),
+      p_entry_year: Number(tahun),
+      p_code: normalizedCode,
+      p_device_hash: hash
+    };
+
+    if (isMks) {
+      payload.p_ip_key = ipKey;
+    }
+
+    // Verifikasi kode di Supabase
     const result = await fetch(
-      new URL("/rest/v1/rpc/activate_member_device", url),
+      new URL("/rest/v1/rpc/" + rpcName, url),
       {
         method: "POST",
         redirect: "error",
         signal: AbortSignal.timeout(8000),
-        
         headers: {
           apikey: key,
           "Content-Type": "application/json"
         },
-
-        body: JSON.stringify({
-          p_full_name: nama.trim(),
-          p_entry_year: Number(tahun),
-          p_code: kode.trim().toUpperCase(),
-          p_device_hash: hash
-        })
+        body: JSON.stringify(payload)
       }
     );
 
-    if (!result.ok) throw new Error();
+    if (!result.ok) {
+      throw new Error();
+    }
 
-    if (await result.json() !== true)
+    if (await result.json() !== true) {
       return fail(
         401,
-        "Data atau kode aktivasi tidak valid."
+        "Data atau kode aktivasi tidak valid, kedaluwarsa, atau telah digunakan."
       );
+    }
 
-    // Menyimpan sesi selama 30 hari
+    // Menyimpan sesi perangkat selama 30 hari
     res.setHeader(
       "Set-Cookie",
       "__Host-pmkri=" + token +
