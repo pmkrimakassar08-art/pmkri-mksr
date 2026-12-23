@@ -27,18 +27,10 @@ async function processOtp(input, challengeId, config) {
     // Membuat OTP acak 6 digit.
     const code = String(randomInt(1000000)).padStart(6, "0");
 
-    const otpMac = mac(
-      config.key,
-      "pmkri-email-otp:v1:" + challengeId + ":" + code
-    );
-
-    // Membuat OTP acak 6 digit.
-    const code = String(randomInt(1000000)).padStart(6, "0");
-
-    const otpMac = mac(
-      config.key,
-      "pmkri-email-otp:v1:" + challengeId + ":" + code
-    );
+const otpMac = mac(
+  config.key,
+  "pmkri-email-otp:v1:" + challengeId + ":" + code
+);
 
     // Menghubungkan API dengan fungsi OTP Supabase.
     const result = await fetch(
