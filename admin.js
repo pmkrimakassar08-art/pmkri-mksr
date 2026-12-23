@@ -128,8 +128,39 @@ document.addEventListener("DOMContentLoaded", async () => {
             for (const card of data) cards.set(card.member_id, card);
             if (data.length < pageSize) break;
         }
+       
+        members.sort((a, b) => {
+
+            const getSerial = member => {
+
+                if (
+                    String(member.nia).trim().toUpperCase()
+                    === "TEST-001"
+                ) {
+                    return Infinity;
+                }
+
+                const cardNumber =
+                    cards.get(member.id)?.card_number || "";
+
+                const match =
+                    cardNumber.match(/\/MKS\/([0-9]+)$/);
+
+                return match
+                    ? Number(match[1])
+                    : Number.MAX_SAFE_INTEGER;
+            };
+
+            return (
+                getSerial(a) - getSerial(b) ||
+                a.full_name.localeCompare(b.full_name, "id")
+            );
+
+        });
+
         renderMembers(search.value);
         await loadStatistics();
+
     }
 
     // ========================================
@@ -201,20 +232,34 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
 
-        filtered.forEach((member, index) => {
+    filtered.forEach((member) => {
 
-            const row = table.insertRow();
+    const row = table.insertRow();
 
-            const values = [
-                index + 1,
-                member.nia,
-                member.full_name,
-                member.entry_year,
-                member.membership_status === "active"
-                    ? "Aktif"
-                    : "Tidak Aktif",
-                cards.get(member.id)?.card_number || "Belum diterbitkan"
-            ];
+    const cardNumber =
+        cards.get(member.id)?.card_number || "";
+
+    const isTest =
+        String(member.nia).trim().toUpperCase() === "TEST-001";
+
+    const serialMatch =
+        cardNumber.match(/\/MKS\/([0-9]+)$/);
+
+    const officialNumber =
+        !isTest && serialMatch
+            ? serialMatch[1]
+            : "—";
+
+    const values = [
+        officialNumber,
+        member.nia,
+        member.full_name,
+        member.entry_year,
+        member.membership_status === "active"
+            ? "Aktif"
+            : "Tidak Aktif",
+        cardNumber || "Belum diterbitkan"
+    ];
 
             values.forEach(value => {
                 const cell = row.insertCell();
