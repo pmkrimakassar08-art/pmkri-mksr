@@ -167,36 +167,48 @@ document.addEventListener("DOMContentLoaded", async () => {
     // 5. STATISTIK DATABASE
     // ========================================
 
+   
     async function loadStatistics() {
 
+        // Mengecualikan Anggota Percobaan
+        // dari seluruh statistik resmi.
+        const officialMembers = members.filter(member =>
+            String(member.nia || "")
+                .trim()
+                .toUpperCase() !== "TEST-001"
+        );
+
         el("total-members").textContent =
-            members.length;
+            officialMembers.length;
 
         el("active-members").textContent =
-            members.filter(
+            officialMembers.filter(
                 m => m.membership_status === "active"
             ).length;
 
         el("inactive-members").textContent =
-            members.filter(
+            officialMembers.filter(
                 m => m.membership_status === "inactive"
             ).length;
 
-        const { count, error } = await db
-            .from("member_cards")
-            .select("id", {
-                count: "exact",
-                head: true
-            })
-            .eq("card_status", "active")
-            .is("revoked_at", null)
-            .or(
-                "expires_at.is.null,expires_at.gt." +
-                new Date().toISOString()
+        const now = Date.now();
+
+        const officialIds = new Set(
+            officialMembers.map(member => member.id)
+        );
+
+        const activeCards = Array.from(cards.values())
+            .filter(card =>
+                officialIds.has(card.member_id) &&
+                card.revoked_at == null &&
+                (
+                    card.expires_at == null ||
+                    new Date(card.expires_at).getTime() > now
+                )
             );
 
         el("total-cards").textContent =
-            error ? "—" : count;
+            activeCards.length;
     }
 
     // ========================================
