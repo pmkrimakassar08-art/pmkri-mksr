@@ -20,13 +20,17 @@ async function processOtp(input, challengeId, config) {
 
   try {
 
-    // Pengujian sementara hanya untuk Anggota Percobaan.
-    if (
-      input.full_name.toLowerCase() !== "anggota percobaan" ||
-      input.entry_year !== 2025
-    ) {
-      return;
-    }
+    async function processOtp(input, challengeId, config) {
+
+  try {
+
+    // Membuat OTP acak 6 digit.
+    const code = String(randomInt(1000000)).padStart(6, "0");
+
+    const otpMac = mac(
+      config.key,
+      "pmkri-email-otp:v1:" + challengeId + ":" + code
+    );
 
     // Membuat OTP acak 6 digit.
     const code = String(randomInt(1000000)).padStart(6, "0");
