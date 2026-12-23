@@ -235,15 +235,17 @@ module.exports = async (req, res) => {
 }
     
     
-    // 5. Membuat kode aktivasi MKS melalui Supabase
+    // 5. Membuat kode aktivasi hanya jika email penerima masih resmi.
+    // RPC mengunci data anggota dan memeriksa ulang alamat email.
     codeRequested = true;
 
     const rpcResponse = await call(
-      "/rest/v1/rpc/create_activation_code_v2",
+      "/rest/v1/rpc/create_activation_code_for_email",
       {
         method: "POST",
         body: JSON.stringify({
-          p_member_id: member.id
+          p_member_id: member.id,
+          p_expected_email: email
         })
       }
     );
@@ -256,6 +258,16 @@ module.exports = async (req, res) => {
     }
 
     const code = await rpcResponse.json();
+
+    // Jika email berubah atau kode tidak dapat diterbitkan,
+    // hentikan proses: jangan mengirim kode ke alamat lama.
+    if (code === null) {
+      codeRequested = false;
+      return fail(
+        409,
+        "Kode aktivasi tidak diterbitkan. Muat ulang data anggota dan periksa email resmi sebelum mencoba kembali."
+      );
+    }
 
     if (
       typeof code !== "string" ||
