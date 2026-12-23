@@ -244,8 +244,20 @@ document.addEventListener("DOMContentLoaded", async () => {
                 reviewResult = approve
                     ? "Perubahan disetujui. Sesi lama dicabut. Muat ulang dashboard sebelum mengedit data anggota."
                     : "Pengajuan ditolak. Email resmi tetap sama.";
-                if (data.notification_queued) reviewResult += " Notifikasi masuk antrean.";
                 resultKind = "success";
+                if (data.notification_queued === true) {
+                    feedback(reviewResult + " Mengirim kedua notifikasi…","success");
+                    const kinds = ["old","new"];
+                    const results = await Promise.all(kinds.map(k=>sendNotice(row.id,k,false,run)));
+                    if (closed || run !== generation) return;
+                    results.forEach((result,index)=>{
+                        reviewResult += "\n" + targetName(kinds[index]) + " — " + result.message;
+                        if (!result.ok) resultKind = "warning";
+                    });
+                } else {
+                    reviewResult += " Antrean belum terkonfirmasi.";
+                    resultKind = "warning";
+                }
                 offset = 0;
                 filter.value = decision;
             }
@@ -265,6 +277,72 @@ document.addEventListener("DOMContentLoaded", async () => {
     function detail(label, value, className) {
         const box = node("div", undefined, className);
         box.append(node("span", label), node("p", displayValue(value)));
+        return box;
+    }
+
+    const targetName = kind => kind === "old" ? "Email lama" : "Email baru";
+
+    async function sendNotice(id, kind, retry, run) {
+        const unknown = {ok:false, message:"Belum terkonfirmasi. Periksa antrean sebelum mencoba lagi."};
+        try {
+            const {data,error} = await db.auth.getSession();
+            const session = data?.session;
+            if (error || !session?.access_token || session.user?.id !== adminId || closed || run !== generation)
+                return {ok:false,message:"Periksa sesi admin dan muat ulang."};
+            const response = await fetch("/api/notifikasi-perubahan-email", {
+                method:"POST", redirect:"error", cache:"no-store", credentials:"same-origin",
+                signal:AbortSignal.timeout(90000),
+                headers:{"Content-Type":"application/json",Authorization:"Bearer " + session.access_token},
+                body:JSON.stringify({request_id:id,kind,retry})
+            });
+            const result = await response.json();
+            if (response.ok && result?.ok === true && ["SENT","ALREADY_SENT"].includes(result.code))
+                return {ok:true,message:"Diterima server email."};
+            if (result?.ok === false && typeof result.message === "string")
+                return {ok:false,message:result.message};
+        } catch {}
+        return unknown;
+    }
+
+    async function manualSend(row, kind, retry) {
+        if (busy || closed || !visibleRows.includes(row)) return;
+        const address = kind === "old" ? row.old_email : row.new_email;
+        const question = (retry ? "Pastikan pesan belum diterima. Pengiriman ulang bisa menghasilkan pesan ganda. " : "") +
+            "Kirim pemberitahuan keputusan " + dateText(row.reviewed_at) + " ke " + address + "?";
+        if (!window.confirm(question)) return;
+        const run = ++generation;
+        busy = true;
+        enableControls();
+        feedback("Mengirim pemberitahuan…");
+        const result = await sendNotice(row.id,kind,retry,run);
+        if (closed || generation !== run) return;
+        busy = false;
+        await load(targetName(kind) + " — " + result.message,result.ok ? "success" : "warning");
+    }
+
+    function delivery(row,kind) {
+        const key = kind + "_notification_";
+        const status = row[key+"status"], count = row[key+"attempts"];
+        const last = Date.parse(row[key+"last_attempt_at"] || "");
+        const box = node("div",undefined,"ec-detail");
+        const retry = ["uncertain","sending"].includes(status);
+        const ready = Number.isFinite(last) && Date.now()-last >= 300000;
+        const label = status==="sending" && ready ? "Belum terkonfirmasi" : notice(status);
+        box.append(node("span",targetName(kind)),node("p",label));
+        if (status==="sent") {
+            box.append(node("p",dateText(row[key+"sent_at"]),"ec-meta"));
+        } else if (Number.isInteger(count) && (status==="pending" || retry)) {
+            box.append(node("p","Percobaan " + count + "/3" + (Number.isFinite(last) ?
+                " · Terakhir " + dateText(row[key+"last_attempt_at"]) : ""),"ec-meta"));
+            if (count >= 3) box.append(node("p","Batas percobaan tercapai. Periksa secara manual.","ec-warning"));
+            else if (retry && !ready) box.append(node("p","Tunggu lima menit sejak percobaan terakhir, lalu muat ulang pengajuan.","ec-meta"));
+            else {
+                const actions = node("div",undefined,"ec-actions");
+                actions.append(button((retry?"Kirim ulang ke ":"Kirim ke ")+targetName(kind).toLowerCase(),
+                    ()=>manualSend(row,kind,retry)));
+                box.append(actions);
+            }
+        }
         return box;
     }
 
@@ -321,8 +399,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             } else if (["approved","rejected"].includes(row.status)) {
                 item.append(detail("Catatan admin",row.admin_note,"ec-detail"),
                     node("p","Diproses " + dateText(row.reviewed_at),"ec-meta"),
-                    node("p","Notifikasi email lama · " + notice(row.old_notification_status),"ec-meta"),
-                    node("p","Notifikasi email baru · " + notice(row.new_notification_status),"ec-meta"));
+                    delivery(row,"old"),delivery(row,"new"));
             }
             list.append(item);
         }
