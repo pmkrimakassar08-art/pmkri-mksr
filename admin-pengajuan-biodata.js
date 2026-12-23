@@ -1,4 +1,4 @@
-// PMKRI Makassar - Panel persetujuan perubahan biodata.
+// PMKRI Makassar - Panel persetujuan perubahan biodata dan notifikasi email.
 // Pasang sebagai admin-pengajuan-biodata.js setelah script admin.js.
 document.addEventListener("DOMContentLoaded", async () => {
     "use strict";
@@ -81,6 +81,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         #pengajuan-biodata-admin .pr-message:empty{display:none}
         #pengajuan-biodata-admin .pr-message[data-kind=error]{color:#a00000}
         #pengajuan-biodata-admin .pr-message[data-kind=success]{color:#17633b}
+        #pengajuan-biodata-admin .pr-message[data-kind=warning]{color:#765000}
+        #pengajuan-biodata-admin .pr-email{margin-top:14px;padding:12px;background:#f7f5f3;border-radius:8px;border:1px solid #e9e0dc}
+        #pengajuan-biodata-admin .pr-email .pr-meta{margin-top:6px}
+        #pengajuan-biodata-admin .pr-email .pr-actions{margin-top:10px}
+        #pengajuan-biodata-admin .pr-email-heading{font-size:13px;font-weight:700;color:#650000}
+        #pengajuan-biodata-admin .pr-tag.email-sent{background:#e0f3e5;color:#17633b}
+        #pengajuan-biodata-admin .pr-tag.email-wait{background:#fff1d2;color:#765000}
+        #pengajuan-biodata-admin .pr-tag.email-unknown{background:#fbe5e7;color:#9c1b22}
+        #pengajuan-biodata-admin .pr-tag.email-old{background:#eee;color:#555}
         #pengajuan-biodata-admin .pr-list{display:grid;gap:12px;margin-top:12px}
         #pengajuan-biodata-admin .pr-item{border:1px solid #e9e0dc;border-radius:12px;padding:17px;min-width:0}
         #pengajuan-biodata-admin .pr-title{font-size:16px;color:#650000;font-weight:750}
@@ -196,6 +205,96 @@ document.addEventListener("DOMContentLoaded", async () => {
         panel.hidden = true;
     }
 
+    // Hanya ID pengajuan dan flag retry dikirim ke API.
+    // Email tujuan, keputusan, dan izin admin diverifikasi oleh server.
+    async function sendNotification(requestId, retry, run) {
+        const unknown = {
+            ok: false,
+            message: "Hasil pengiriman belum terkonfirmasi. Periksa status sebelum mencoba kembali."
+        };
+        try {
+            const { data, error } = await db.auth.getSession();
+            const session = data?.session;
+            if (closed || run !== generation || error ||
+                session?.user?.id !== adminId || !session?.access_token) {
+                return { ok: false, message: "Sesi admin tidak tersedia. Login ulang untuk mengirim notifikasi." };
+            }
+            const response = await fetch("/api/kirim-notifikasi-biodata", {
+                method: "POST",
+                credentials: "same-origin",
+                redirect: "error",
+                cache: "no-store",
+                signal: AbortSignal.timeout(90000),
+                headers: {
+                    "Authorization": "Bearer " + session.access_token,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({ request_id: requestId, retry: retry === true })
+            });
+            const result = await response.json();
+            if (response.ok && result?.ok === true) {
+                if (result.code === "SENT") {
+                    return { ok: true, message: "Notifikasi diterima server email tujuan." };
+                }
+                if (result.code === "ALREADY_SENT") {
+                    return { ok: true, message: "Notifikasi sebelumnya sudah diterima server email tujuan." };
+                }
+            }
+            const errors = {
+                NO_EMAIL: "Email anggota belum tersedia atau tidak valid.",
+                LIMIT: "Batas tiga percobaan pengiriman tercapai.",
+                WAIT: "Tunggu lima menit sejak percobaan terakhir.",
+                RETRY_CONFIRM: "Pengiriman sebelumnya belum terkonfirmasi. Periksa status sebelum mengirim ulang.",
+                NOT_QUEUED: "Pengajuan ini belum memiliki antrean notifikasi.",
+                AUTH: "Sesi admin belum dapat diverifikasi. Login ulang jika diperlukan.",
+                FORBIDDEN: "Akses administrator ditolak.",
+                CONFIG: "Konfigurasi layanan email belum lengkap.",
+                RECORD_UNKNOWN: "Server email menerima pesan, tetapi pencatatan belum terkonfirmasi. Jangan langsung mengirim ulang.",
+                UNCERTAIN: "Pengiriman belum terkonfirmasi. Periksa email sebelum mengirim ulang."
+            };
+            if (typeof result?.code === "string" && Object.hasOwn(errors, result.code)) {
+                return { ok: false, message: errors[result.code] };
+            }
+            return unknown;
+        } catch {
+            return unknown;
+        }
+    }
+
+    async function manualNotification(row, retry) {
+        if (busy || closed || !adminId || !["approved", "rejected"].includes(row.status)) return;
+        if (retry) {
+            if (!["sending", "uncertain"].includes(row.email_status) ||
+                row.email_attempts >= 3) return;
+            const last = Date.parse(row.email_last_attempt_at || "");
+            if (!Number.isFinite(last) || Date.now() - last < 300000) return;
+            if (!window.confirm("Pengiriman sebelumnya belum terkonfirmasi. Pastikan anggota belum menerima email. Pengiriman ulang dapat menyebabkan email ganda. Lanjutkan?")) return;
+        } else {
+            if (row.email_status !== "pending" || row.email_attempts >= 3) return;
+            if (!window.confirm("Kirim notifikasi hasil pengajuan ke email terdaftar anggota?")) return;
+        }
+        const run = ++generation;
+        busy = true;
+        enableControls();
+        feedback("Mengirim notifikasi email...");
+        let result = { ok: false, message: "Pengiriman belum terkonfirmasi. Muat ulang pengajuan." };
+        try {
+            if (await checkAdmin() !== adminId || closed) {
+                closePanel();
+                return;
+            }
+            result = await sendNotification(row.id, retry, run);
+        } catch {
+            // Keputusan sudah tersimpan; kegagalan email tidak mengubah biodata.
+        } finally {
+            if (run === generation && !closed) {
+                busy = false;
+                await load(result.message, result.ok ? "success" : "warning");
+            }
+        }
+    }
+
     async function review(row, decision, noteInput) {
         if (busy || closed || row.status !== "pending") return;
         const note = noteInput.value.trim();
@@ -238,6 +337,16 @@ document.addEventListener("DOMContentLoaded", async () => {
                     : "Pengajuan ditolak. Data resmi anggota tetap dipertahankan.";
                 resultKind = "success";
                 offset = 0;
+                // Tampilkan keputusan yang baru diproses, termasuk status email.
+                filter.value = decision;
+                feedback(reviewResult + "\nMengirim notifikasi email...", "success");
+                const notification = await sendNotification(row.id, false, run);
+                if (run !== generation || closed) return;
+                reviewResult += "\n" + notification.message;
+                if (!notification.ok) {
+                    reviewResult += "\nKeputusan tetap tersimpan. Periksa status email pada pengajuan.";
+                    resultKind = "warning";
+                }
             }
         } catch {
             if (run === generation && !closed) {
@@ -256,6 +365,67 @@ document.addEventListener("DOMContentLoaded", async () => {
         const box = node("div", undefined, className);
         box.append(node("span", label), node("p", displayValue(value)));
         return box;
+    }
+
+    function emailPanel(row) {
+        const section = node("div", undefined, "pr-email");
+        const top = node("div", undefined, "pr-head");
+        top.append(node("p", "Notifikasi email", "pr-email-heading"));
+        const status = row.email_status;
+        const attempts = Number.isInteger(row.email_attempts) ? row.email_attempts : null;
+        const last = Date.parse(row.email_last_attempt_at || "");
+        const retry = status === "sending" || status === "uncertain";
+        let badgeText = "Status belum tersedia";
+        let badgeClass = "email-old";
+        let description = "";
+        let action = null;
+
+        if (status === "sent") {
+            badgeText = "Diterima server email";
+            badgeClass = "email-sent";
+            description = "Diterima server SMTP; belum menjamin email masuk ke kotak masuk.";
+        } else if (status === "pending") {
+            badgeText = "Belum dikirim";
+            badgeClass = "email-wait";
+            description = "Notifikasi masih menunggu pengiriman.";
+            if (attempts !== null && attempts < 3) {
+                action = button("Kirim notifikasi", () => manualNotification(row, false));
+            }
+        } else if (retry) {
+            const waiting = !Number.isFinite(last) || Date.now() - last < 300000;
+            badgeText = status === "sending" && waiting ? "Sedang diproses / belum terkonfirmasi" : "Belum terkonfirmasi";
+            badgeClass = "email-unknown";
+            if (attempts === null || attempts >= 3) {
+                description = "Batas percobaan tercapai atau data percobaan tidak tersedia. Periksa secara manual.";
+            } else if (waiting) {
+                description = "Tunggu minimal lima menit sejak percobaan terakhir, lalu klik Muat ulang pengajuan.";
+            } else {
+                description = "Periksa dahulu apakah anggota sudah menerima email. Kirim ulang hanya bila diperlukan; email ganda masih mungkin terjadi.";
+                action = button("Kirim ulang notifikasi", () => manualNotification(row, true));
+            }
+        } else if (status === null) {
+            badgeText = "Pengajuan lama";
+            description = "Diproses sebelum fitur notifikasi email diaktifkan. Tidak dikirim secara otomatis.";
+        }
+
+        top.append(node("span", badgeText, "pr-tag " + badgeClass));
+        section.append(top);
+        if (description) section.append(node("p", description, "pr-meta"));
+        if (status !== null && attempts !== null) {
+            section.append(node("p", "Percobaan pengiriman: " + attempts + "/3", "pr-meta"));
+        }
+        if (row.email_last_attempt_at) {
+            section.append(node("p", "Percobaan terakhir: " + dateText(row.email_last_attempt_at), "pr-meta"));
+        }
+        if (status === "sent" && row.email_sent_at) {
+            section.append(node("p", "Diterima server: " + dateText(row.email_sent_at), "pr-meta"));
+        }
+        if (action) {
+            const actions = node("div", undefined, "pr-actions");
+            actions.append(action);
+            section.append(actions);
+        }
+        return section;
     }
 
     function renderRows() {
@@ -314,6 +484,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             } else {
                 item.append(detail("Catatan administrator", row.admin_note, "pr-detail"));
                 if (row.reviewed_at) item.append(node("p", "Diproses: " + dateText(row.reviewed_at), "pr-meta"));
+                if (["approved", "rejected"].includes(row.status)) item.append(emailPanel(row));
             }
             list.append(item);
         }
