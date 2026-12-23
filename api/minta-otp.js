@@ -1,5 +1,5 @@
 // PMKRI Makassar - API permintaan OTP email.
-// Khusus uji coba Preview.
+// Layanan OTP untuk seluruh anggota aktif terdaftar.
 
 const { randomInt, randomUUID, createHmac } = require("node:crypto");
 const { isIP } = require("node:net");
@@ -20,17 +20,13 @@ async function processOtp(input, challengeId, config) {
 
   try {
 
-    async function processOtp(input, challengeId, config) {
-
-  try {
-
     // Membuat OTP acak 6 digit.
     const code = String(randomInt(1000000)).padStart(6, "0");
 
-const otpMac = mac(
-  config.key,
-  "pmkri-email-otp:v1:" + challengeId + ":" + code
-);
+    const otpMac = mac(
+      config.key,
+      "pmkri-email-otp:v1:" + challengeId + ":" + code
+    );
 
     // Menghubungkan API dengan fungsi OTP Supabase.
     const result = await fetch(
@@ -279,7 +275,7 @@ module.exports = async (req, res) => {
 
   }
 
-  // Mengizinkan pengujian OTP di Preview dan Production.
+  // Mengizinkan layanan OTP di Preview dan Production.
 
 if (
   process.env.VERCEL_ENV !== "preview" &&
