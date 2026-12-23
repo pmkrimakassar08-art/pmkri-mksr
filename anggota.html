@@ -74,6 +74,50 @@ footer strong{display:block;font:italic 16px Georgia,serif;margin-bottom:6px}
 @media(max-width:800px){.grid{grid-template-columns:1fr}.hero-card-number{width:100%;border-left:0;border-top:1px solid #ffffff35;padding:16px 0 0}.identity{flex-wrap:wrap}.services{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){nav,main,footer{width:calc(100% - 28px)}nav{gap:10px;padding:12px 0}.brand{gap:9px}.brand img{width:40px;height:40px}.brand strong{font-size:14px}.brand i{font-size:12px}.account{gap:10px}.account a{font-size:12px}#logout{padding:8px 12px;font-size:12px}main{padding-top:24px}.row{align-items:flex-start;gap:8px}.row button{padding:9px 12px;font-size:12px;flex:none}.dashboard{gap:15px;margin-top:18px}.identity{padding:18px;gap:15px}.portrait{width:72px}.summary{gap:7px}.metric{padding:12px 9px}.metric span{font-size:11px}.metric strong{font-size:15px}.surface{padding:17px}.services{gap:8px}.service{font-size:13px;padding:13px 10px}dl div{font-size:13px;gap:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.requests-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);gap:20px;align-items:start}
+.request-form{display:grid;gap:14px;margin-top:20px}
+.request-form label{display:block;font-weight:650;font-size:13px;margin-bottom:5px}
+.request-form input,.request-form textarea,.request-form select{display:block;width:100%;padding:11px 12px;border:1px solid #d8d0cc;border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+.request-form input:focus,.request-form textarea:focus,.request-form select:focus{outline:2px solid #bc8f30;outline-offset:1px}
+.request-form :disabled{opacity:.65;cursor:not-allowed;background:#f5f3f2}
+.request-form textarea{resize:vertical;min-height:90px}
+.request-current{padding:12px 14px;background:var(--paper);border-radius:9px}
+.request-current span{display:block;color:var(--muted);font-size:12px}
+.request-current strong{display:block;white-space:pre-wrap;margin-top:3px}
+.request-copy{font-size:13px;margin-top:6px}
+.request-primary{background:var(--wine);border-color:var(--wine);color:#fff}
+.request-primary:hover{background:#850c15}
+.request-primary:disabled{background:var(--wine);color:#fff}
+.request-feedback{font-size:13px;margin-top:12px;white-space:pre-wrap}
+.request-feedback:empty{display:none}
+.request-feedback[data-kind=error]{color:#9c1b22}
+.request-feedback[data-kind=success]{color:#17633b}
+.request-history{display:grid;gap:12px;margin-top:16px}
+.request-item{padding:15px;border:1px solid var(--line);border-radius:12px}
+.request-item-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.request-item-head strong{color:var(--wine)}
+.request-tag{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.request-tag.pending{background:#fff1d2;color:#765000}
+.request-tag.approved{background:#e0f3e5;color:#17633b}
+.request-tag.rejected{background:#fbe5e7;color:#9c1b22}
+.request-date{font-size:12px;color:var(--muted);margin-top:5px}
+.request-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.request-values>div{background:var(--paper);padding:10px;border-radius:8px;min-width:0}
+.request-values span,.request-note span{font-size:11px;color:var(--muted);display:block}
+.request-values p,.request-note p{color:var(--ink);font-size:13px;white-space:pre-wrap}
+.request-note{padding-top:9px;margin-top:9px;border-top:1px solid var(--line)}
+.request-empty{background:var(--paper);border-radius:9px;padding:14px;font-size:13px;color:var(--muted)}
+@media(max-width:800px){.requests-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.request-values{grid-template-columns:1fr}}
+#emailForm,#emailLog{overflow-wrap:anywhere;min-width:0}
+#emailForm input{font-size:16px}
+#emailForm .mail-code{letter-spacing:.25em;font:600 22px monospace}
+#emailForm .mail-time{font-size:13px;color:var(--wine)}
+#emailForm .mail-stop{border-color:transparent;text-decoration:underline}
+#emailForm h3{margin:0}
+#emailLog .request-item p{white-space:pre-wrap}
+#ubah-email,#riwayat-email{scroll-margin-top:16px}
 </style>
 </head>
 <body>
@@ -115,6 +159,10 @@ footer strong{display:block;font:italic 16px Georgia,serif;margin-bottom:6px}
         <a class="service" href="#profil">Profil Saya <span class="arrow" aria-hidden="true">›</span></a>
         <a class="service" href="#kta">KTA Digital <span class="arrow" aria-hidden="true">›</span></a>
         <button class="service" type="button" id="quickPdf" disabled>Unduh KTA <span class="arrow" aria-hidden="true">↓</span></button>
+        <a class="service" href="#ubah-biodata">Ubah Biodata <span class="arrow" aria-hidden="true">›</span></a>
+        <a class="service" href="#riwayat-pengajuan">Riwayat Biodata <span class="arrow" aria-hidden="true">›</span></a>
+        <a class="service" href="#ubah-email">Ubah Email <span class="arrow" aria-hidden="true">›</span></a>
+        <a class="service" href="#riwayat-email">Riwayat Email <span class="arrow" aria-hidden="true">›</span></a>
         <a class="service" href="https://wa.me/6285185346006" target="_blank" rel="noopener noreferrer">Bantuan admin <span class="arrow" aria-hidden="true">›</span></a>
       </div>
     </section>
@@ -137,6 +185,56 @@ footer strong{display:block;font:italic 16px Georgia,serif;margin-bottom:6px}
         </div>
       </section>
     </div>
+    <div class="requests-grid">
+      <section class="surface" id="ubah-biodata" aria-labelledby="requestTitle">
+        <h2 id="requestTitle">Ubah Biodata</h2>
+        <p class="request-copy">Ajukan koreksi biodata. Data resmi hanya berubah setelah disetujui administrator.</p>
+        <form id="requestForm" class="request-form">
+          <div>
+            <label for="requestField">Data yang diubah</label>
+            <select id="requestField" required disabled>
+              <option value="">Pilih jenis data</option>
+              <option value="full_name">Nama lengkap</option>
+              <option value="phone">Nomor telepon / WhatsApp</option>
+              <option value="address">Alamat</option>
+              <option value="university">Universitas</option>
+              <option value="faculty">Fakultas</option>
+              <option value="study_program">Program studi</option>
+            </select>
+          </div>
+          <div class="request-current"><span>Data saat ini</span><strong id="requestCurrent">—</strong></div>
+          <div>
+            <label for="requestValue">Data baru</label>
+            <input id="requestValue" maxlength="150" required disabled autocomplete="off">
+            <p id="requestHint" class="request-copy"></p>
+          </div>
+          <div>
+            <label for="requestReason">Alasan perubahan</label>
+            <textarea id="requestReason" minlength="5" maxlength="1000" rows="3" placeholder="Jelaskan alasan koreksi biodata." required disabled></textarea>
+          </div>
+          <button id="requestSubmit" type="submit" class="request-primary" disabled>Ajukan Perubahan</button>
+        </form>
+        <p id="requestFeedback" class="request-feedback" role="status" aria-live="polite"></p>
+      </section>
+      <section class="surface" id="riwayat-pengajuan" aria-labelledby="historyTitle">
+        <div class="row"><h2 id="historyTitle">Riwayat Pengajuan</h2><button type="button" id="requestReload" disabled>Muat ulang</button></div>
+        <p class="request-copy">Status dan catatan administrator untuk pengajuan terbaru (maksimal 100).</p>
+        <p id="historyFeedback" class="request-feedback" role="status" aria-live="polite"></p>
+        <div id="requestHistory" class="request-history"></div>
+      </section>
+    </div>
+    <div class="requests-grid">
+      <section class="surface" id="ubah-email" aria-labelledby="emailTitle">
+        <div class="row"><h2 id="emailTitle">Ubah Email</h2><button type="button" id="emailRefresh">Muat ulang</button></div>
+        <p class="request-copy">Setelah admin menyetujui perubahan, semua perangkat akan keluar. Masuk kembali memakai email baru.</p>
+        <p class="request-feedback" id="emailMsg" role="status" aria-live="polite"></p>
+        <div id="emailForm" class="request-form"></div>
+      </section>
+      <section class="surface" id="riwayat-email" aria-labelledby="emailHistoryTitle">
+        <h2 id="emailHistoryTitle">Riwayat Perubahan Email</h2>
+        <div class="request-history" id="emailLog"></div>
+      </section>
+    </div>
   </div>
 </main>
 <footer><strong>Pro Ecclesia et Patria</strong>PMKRI Cabang Makassar · Sanctus Albertus Magnus</footer>
@@ -146,13 +244,201 @@ const el=id=>document.getElementById(id);
 const front=el("front"),back=el("back");
 const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 let version=0, cardNumber="", qrLibrary;
+
+// Layanan pengajuan biodata menggunakan sesi perangkat yang sudah aktif.
+const requestLabels = {
+  full_name:"Nama lengkap",phone:"Nomor telepon / WhatsApp",
+  address:"Alamat",university:"Universitas",faculty:"Fakultas",
+  study_program:"Program studi"
+};
+let requestData=null,requestRows=[],requestBusy=false,requestLoading=false;
+let requestGeneration=0;
+
+function requestMessage(id,text,kind=""){
+  const node=el(id);
+  node.textContent=text;
+  node.dataset.kind=kind;
+}
+function requestText(value){
+  return value==null||value===""?"—":String(value);
+}
+function resetRequests(){
+  requestGeneration++;
+  requestData=null;requestRows=[];requestBusy=false;requestLoading=false;
+  el("requestForm").reset();
+  el("requestCurrent").textContent="—";
+  el("requestHint").textContent="";
+  el("requestHistory").replaceChildren();
+  requestMessage("requestFeedback","");
+  requestMessage("historyFeedback","");
+  renderRequestForm();
+}
+function renderRequestForm(){
+  const field=el("requestField").value;
+  const valid=Object.hasOwn(requestLabels,field);
+  const pending=valid&&requestRows.some(r=>r.field_name===field&&r.status==="pending");
+  const ready=Boolean(requestData)&&!requestBusy&&!requestLoading;
+  const value=el("requestValue");
+  value.maxLength=field==="address"?500:field==="phone"?30:150;
+  value.inputMode=field==="phone"?"tel":"text";
+  el("requestCurrent").textContent=valid&&requestData?requestText(requestData[field]):"—";
+  el("requestHint").textContent=pending?"Masih ada pengajuan untuk data ini. Tunggu keputusan administrator.":
+    valid&&field==="full_name"?"Gunakan nama resmi. Jika disetujui, gunakan nama terbaru saat login dan unduh ulang KTA.":"";
+  el("requestField").disabled=!ready;
+  value.disabled=!ready||!valid||pending;
+  el("requestReason").disabled=!ready||!valid||pending;
+  el("requestSubmit").disabled=!ready||!valid||pending;
+  el("requestSubmit").textContent=requestBusy?"Mengirim…":"Ajukan Perubahan";
+  el("requestReload").disabled=requestBusy||requestLoading||el("panel").hidden;
+}
+function makeNode(tag,text,className){
+  const node=document.createElement(tag);
+  if(text!==undefined)node.textContent=text;
+  if(className)node.className=className;
+  return node;
+}
+function requestDate(value){
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?"—":d.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Makassar"})+" WITA";
+}
+function renderRequestHistory(){
+  const root=el("requestHistory");
+  root.replaceChildren();
+  if(!requestRows.length){
+    root.append(makeNode("p","Belum ada pengajuan biodata.","request-empty"));
+    return;
+  }
+  const statusLabels={pending:"Menunggu",approved:"Disetujui",rejected:"Ditolak"};
+  for(const r of requestRows){
+    const item=makeNode("article",undefined,"request-item");
+    const head=makeNode("div",undefined,"request-item-head");
+    head.append(makeNode("strong",Object.hasOwn(requestLabels,r.field_name)?requestLabels[r.field_name]:"Perubahan biodata"));
+    const status=Object.hasOwn(statusLabels,r.status)?r.status:"pending";
+    head.append(makeNode("span",statusLabels[status],"request-tag "+status));
+    item.append(head,makeNode("p",requestDate(r.created_at),"request-date"));
+    const values=makeNode("div",undefined,"request-values");
+    for(const [label,value] of [["Data sebelumnya",r.old_value],["Data diajukan",r.new_value]]){
+      const cell=makeNode("div");
+      cell.append(makeNode("span",label),makeNode("p",requestText(value)));values.append(cell);
+    }
+    item.append(values);
+    for(const [label,value] of [["Alasan pengajuan",r.reason],["Catatan administrator",r.admin_note]]){
+      if(value==null||value==="")continue;
+      const note=makeNode("div",undefined,"request-note");
+      note.append(makeNode("span",label),makeNode("p",requestText(value)));item.append(note);
+    }
+    if(r.reviewed_at)item.append(makeNode("p","Diproses: "+requestDate(r.reviewed_at),"request-date"));
+    root.append(item);
+  }
+}
+async function fetchRequestData(){
+  const r=await fetch("/api/pengajuan-biodata",{
+    cache:"no-store",credentials:"same-origin",redirect:"error",
+    signal:AbortSignal.timeout(20000)
+  });
+  if(r.status===401)return {sessionExpired:true};
+  const data=await r.json().catch(()=>null);
+  if(!r.ok||data?.ok!==true||!data.current||typeof data.current!=="object"||
+     Array.isArray(data.current)||!Array.isArray(data.requests)||
+     data.requests.some(row=>!row||typeof row!=="object"||Array.isArray(row))){
+    throw new Error(data?.message||"Riwayat pengajuan belum dapat dimuat.");
+  }
+  return data;
+}
+function requestSessionExpired(){
+  clearPage();
+  location.replace("/anggota-login.html");
+}
+async function loadRequests(run=version){
+  if(run!==version||el("panel").hidden||requestBusy||requestLoading)return;
+  const gen=++requestGeneration;
+  requestLoading=true;requestData=null;requestRows=[];
+  el("requestHistory").replaceChildren();
+  requestMessage("historyFeedback","Memuat riwayat…");
+  renderRequestForm();
+  try{
+    const data=await fetchRequestData();
+    if(run!==version||gen!==requestGeneration)return;
+    if(data.sessionExpired){requestSessionExpired();return;}
+    requestData=data.current;requestRows=data.requests;
+    renderRequestHistory();
+    requestMessage("historyFeedback","");
+  }catch(e){
+    if(run===version&&gen===requestGeneration){
+      requestMessage("historyFeedback",e.message||"Riwayat gagal dimuat. Tekan Muat ulang.","error");
+    }
+  }finally{
+    if(run===version&&gen===requestGeneration){requestLoading=false;renderRequestForm();}
+  }
+}
+el("requestField").addEventListener("change",()=>{
+  el("requestValue").value="";
+  requestMessage("requestFeedback","");
+  renderRequestForm();
+});
+el("requestReload").onclick=()=>loadRequests();
+el("requestForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(requestBusy||requestLoading||!requestData||el("panel").hidden)return;
+  const field=el("requestField").value;
+  const newValue=el("requestValue").value.trim();
+  const reason=el("requestReason").value.trim();
+  const max=field==="address"?500:field==="phone"?30:150;
+  if(!Object.hasOwn(requestLabels,field)||!newValue||newValue.length>max||
+      reason.length<5||reason.length>1000){
+    requestMessage("requestFeedback","Lengkapi data baru dan alasan (minimal 5 karakter).","error");return;
+  }
+  if(requestRows.some(r=>r.field_name===field&&r.status==="pending")){
+    requestMessage("requestFeedback","Masih ada pengajuan untuk data ini.","error");return;
+  }
+  if(String(requestData[field]??"")===newValue){
+    requestMessage("requestFeedback","Data baru sama dengan data saat ini.","error");return;
+  }
+  if(!confirm("Ajukan perubahan "+requestLabels[field]+" untuk diperiksa administrator?"))return;
+  const run=version;
+  const gen=++requestGeneration;
+  requestBusy=true;
+  el("reload").disabled=true;
+  requestMessage("requestFeedback","Mengirim pengajuan…");
+  renderRequestForm();
+  try{
+    const r=await fetch("/api/pengajuan-biodata",{
+      method:"POST",cache:"no-store",credentials:"same-origin",redirect:"error",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({field_name:field,new_value:newValue,reason}),
+      signal:AbortSignal.timeout(20000)
+    });
+    const result=await r.json().catch(()=>null);
+    if(run!==version||gen!==requestGeneration)return;
+    if(r.status===401){requestSessionExpired();return;}
+    if(!r.ok||result?.ok!==true){
+      requestMessage("requestFeedback",result?.message||"Pengiriman belum terkonfirmasi. Periksa riwayat sebelum mencoba lagi.","error");
+    }else{
+      el("requestForm").reset();
+      requestMessage("requestFeedback","Pengajuan berhasil dikirim. Menunggu persetujuan administrator.","success");
+    }
+  }catch{
+    if(run===version&&gen===requestGeneration)
+      requestMessage("requestFeedback","Pengiriman belum terkonfirmasi. Periksa riwayat sebelum mencoba lagi.","error");
+  }finally{
+    if(run===version&&gen===requestGeneration){
+      requestBusy=false;el("reload").disabled=false;
+      // Selalu muat ulang riwayat, juga jika hasil pengiriman belum terkonfirmasi.
+      await loadRequests(run);
+    }
+  }
+});
+
 function clearPage(){
+  resetEmail();
+  resetRequests();
   version++;
   cardNumber="";
   el("greeting").textContent="Ruang Anggota";
   el("quickPdf").disabled=true;
   for(const id of ["heroNumber","yearSummary","unitSummary","cardSummary"])el(id).textContent="—";
   el("panel").hidden=el("card").hidden=true;
+  el("requestReload").disabled=true;
   for(const id of ["photo","nama","nia","org","bio","nomor","info","photoInfo"]) el(id).replaceChildren();
   for(const c of [front,back]) c.getContext("2d").clearRect(0,0,c.width,c.height);
   front.hidden=false;back.hidden=true;
@@ -212,6 +498,172 @@ function qrReady(){
         url.hash="token="+token;
         return url.href;
     }
+
+// Perubahan email memakai cookie sesi anggota. OTP tidak disimpan di browser.
+let mailBusy=false,mailTimer;
+const mailBox=el("emailForm"),mailLog=el("emailLog"),mailRefresh=el("emailRefresh");
+const mailLabels={verifying_old:"Verifikasi email lama",verifying_new:"Verifikasi email baru",pending:"Menunggu admin",approved:"Disetujui",rejected:"Ditolak",cancelled:"Dibatalkan",expired:"Kedaluwarsa"};
+function resetEmail(){
+  clearInterval(mailTimer);
+  mailBusy=false;
+  mailBox.replaceChildren();
+  mailLog.replaceChildren();
+  requestMessage("emailMsg","");
+  mailRefresh.disabled=false;
+}
+async function emailCall(body){
+  const response=await fetch("/api/perubahan-email",{
+    method:body?"POST":"GET",credentials:"same-origin",cache:"no-store",redirect:"error",
+    signal:AbortSignal.timeout(body?.action==="issue"?60000:15000),
+    ...(body?{headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{})
+  });
+  if(response.status===401)return {sessionExpired:true};
+  const data=await response.json();
+  if(typeof data?.ok!=="boolean"||(!response.ok&&data.ok))throw Error();
+  return data;
+}
+async function emailAction(body){
+  if(mailBusy||el("panel").hidden)return;
+  const run=version;
+  mailBusy=mailRefresh.disabled=true;
+  clearInterval(mailTimer);
+  for(const field of mailBox.querySelectorAll("input,button"))field.disabled=true;
+  let msg="",kind="";
+  requestMessage("emailMsg",body?.action==="issue"?"Mengirim OTP…":body?"Memproses pengajuan…":"Memuat status email…");
+  try{
+    if(body){
+      try{
+        const result=await emailCall(body);
+        if(run!==version)return;
+        if(result.sessionExpired)return requestSessionExpired();
+        msg=result.message||"Periksa status pengajuan.";
+        kind=result.ok?"success":"error";
+      }catch{
+        msg="Hasil belum terkonfirmasi. Periksa status pengajuan dan kotak masuk sebelum mencoba lagi.";
+        kind="error";
+      }
+    }
+    if(run!==version)return;
+    const data=await emailCall();
+    if(run!==version)return;
+    if(data.sessionExpired)return requestSessionExpired();
+    if(!data.ok||!Array.isArray(data.requests))throw Error();
+    renderEmail(data);
+    requestMessage("emailMsg",msg,kind);
+  }catch{
+    if(run!==version)return;
+    resetEmail();
+    requestMessage("emailMsg",[msg,"Status email belum dapat dimuat. Tekan Muat ulang."].filter(Boolean).join("\n"),"error");
+  }finally{
+    if(run===version)mailBusy=mailRefresh.disabled=false;
+  }
+}
+mailRefresh.onclick=()=>emailAction();
+function renderEmail(data){
+  clearInterval(mailTimer);
+  mailBox.replaceChildren();
+  mailLog.replaceChildren();
+  const n=makeNode;
+  const current=data.requests.find(r=>["verifying_old","verifying_new","pending"].includes(r.status));
+  function button(text,fn,cls=""){
+    const b=n("button",text,cls);b.type="button";b.onclick=fn;return b;
+  }
+  function address(label,value){
+    const box=n("div",undefined,"request-current");
+    box.append(n("span",label),n("strong",value||"Belum terdaftar"));
+    mailBox.append(box);
+  }
+  function formFor(id,label,submit,handler){
+    const form=n("form",undefined,"request-form");
+    form.style.marginTop="0";
+    const group=n("div"),l=n("label",label),input=n("input"),go=n("button",submit,"request-primary");
+    l.htmlFor=input.id=id;
+    input.required=true;
+    go.type="submit";
+    form.onsubmit=e=>{e.preventDefault();if(!mailBusy)handler(input.value.trim());};
+    group.append(l,input);form.append(group,go);mailBox.append(form);
+    return input;
+  }
+  for(const r of data.requests){
+    const item=n("article",undefined,"request-item"),head=n("div",undefined,"request-item-head");
+    const cls=["approved","rejected"].includes(r.status)?r.status:"pending";
+    head.append(n("strong",requestDate(r.created_at)),n("span",mailLabels[r.status]||"Status tidak tersedia","request-tag "+cls));
+    item.append(head,n("p",r.old_email+" → "+r.new_email,"request-copy"));
+    if(r.reviewed_at)item.append(n("p","Diproses "+requestDate(r.reviewed_at),"request-date"));
+    if(r.admin_note)item.append(n("p","Catatan admin — "+r.admin_note,"request-copy"));
+    mailLog.append(item);
+  }
+  if(!data.requests.length)mailLog.append(n("p","Belum ada pengajuan perubahan email.","request-empty"));
+  address("Email terdaftar",data.email);
+  if(!current){
+    if(!data.email){mailBox.append(n("p","Hubungi admin untuk mendaftarkan email.","request-copy"));return;}
+    mailBox.append(n("p","Siapkan akses ke kedua email. Selesaikan verifikasi dalam 30 menit. Maksimal 3 pengajuan dalam 24 jam.","request-copy"));
+    const input=formFor("mailNew","Email baru","Mulai pengajuan",value=>{
+      if(value.toLowerCase()===data.email.toLowerCase()){
+        requestMessage("emailMsg","Masukkan alamat yang berbeda dari email terdaftar.","error");return;
+      }
+      if(confirm("Ajukan perubahan ke "+value+"? Pastikan alamat ini milik Anda."))emailAction({action:"start",new_email:value});
+    });
+    input.type="email";input.maxLength=254;input.autocomplete="off";input.spellcheck=false;
+    return;
+  }
+  const r=current,id=r.id,old=r.status==="verifying_old",stage=old?"old":"new";
+  address("Email yang diajukan",r.new_email);
+  const cancel=button("Batalkan pengajuan",()=>{
+    if(confirm("Batalkan pengajuan ini? Email resmi tetap sama."))emailAction({action:"cancel",request_id:id});
+  },"mail-stop");
+  const pending=r.status==="pending";
+  mailBox.append(n("h3",pending?"Menunggu persetujuan admin":old?"1 dari 2 · Verifikasi email lama":"2 dari 2 · Verifikasi email baru"));
+  const deadline=Date.parse(r.expires_at);
+  const status=n("p","","mail-time");
+  mailBox.append(status);
+  let send,otp,verify;
+  const count=old?r.old_issue_count:r.new_issue_count;
+  const remaining=3-r.failed_attempts;
+  if(pending){
+    mailBox.append(n("p","Kedua email telah diverifikasi. Gunakan email lama sampai admin menyetujui perubahan. Pertahankan sesi perangkat ini agar admin dapat menyetujui pengajuan.","request-copy"));
+  }else if(!r.same_device){
+    mailBox.append(n("p","Lanjutkan verifikasi di perangkat dan sesi yang digunakan saat membuat pengajuan.","request-copy"));
+  }else if(remaining<=0){
+    mailBox.append(n("p","Batas kesalahan tercapai. Batalkan pengajuan atau tunggu hingga kedaluwarsa sebelum memulai kembali.","request-copy"));
+  }else{
+    mailBox.append(n("p","Tujuan OTP — "+(old?r.old_email:r.new_email)+" · Pengiriman "+count+"/3","request-copy"));
+    send=button("",()=>emailAction({action:"issue",request_id:id,stage}),r.challenge_id?"":"request-primary");
+    mailBox.append(send);
+    if(r.challenge_id){
+      otp=formFor("mailOtp","Kode OTP 6 digit","Verifikasi OTP",code=>{
+        const payload={action:"verify",request_id:id,stage,challenge_id:r.challenge_id,code};
+        otp.value="";
+        emailAction(payload);
+      });
+      otp.type="text";otp.pattern="[0-9]{6}";otp.maxLength=6;otp.inputMode="numeric";otp.autocomplete="one-time-code";otp.className="mail-code";
+      verify=otp.form.querySelector("button");
+      mailBox.append(n("p","Gunakan kode terakhir. Sisa percobaan "+remaining+" dari 3. Jangan bagikan OTP kepada siapa pun.","request-copy"));
+    }
+  }
+  mailBox.append(cancel);
+  const clock=ms=>Math.floor(ms/60000)+" menit "+Math.floor(ms/1000%60)+" detik";
+  function tick(){
+    const now=Date.now(),left=deadline-now;
+    if(!(left>0)){
+      status.textContent="Batas waktu berakhir. Tekan Muat ulang untuk memeriksa status terbaru.";
+      for(const e of mailBox.querySelectorAll("button,input"))e.disabled=true;
+      clearInterval(mailTimer);return;
+    }
+    status.textContent=pending?"Batas persetujuan "+requestDate(r.expires_at):"Sisa waktu verifikasi "+clock(left);
+    if(!send)return;
+    const wait=r.otp_issued_at?Math.ceil((Date.parse(r.otp_issued_at)+90000-now)/1000):0;
+    send.disabled=count>=3||wait>0;
+    send.textContent=count>=3?"Batas pengiriman tercapai":wait>0?"Kirim ulang dalam "+wait+" detik":count?"Kirim ulang OTP":old?"Kirim OTP ke email lama":"Kirim OTP ke email baru";
+    if(otp){
+      const valid=Date.parse(r.otp_expires_at)-now;
+      otp.disabled=verify.disabled=!(valid>0);
+      status.textContent+=valid>0?" · OTP berlaku "+clock(valid):count>=3?" · OTP kedaluwarsa. Batalkan untuk memulai lagi.":" · OTP kedaluwarsa. Minta kode baru.";
+    }
+  }
+  mailTimer=setInterval(tick,1000);tick();
+}
+
 async function load(){
   clearPage();
   const run=version;
@@ -279,6 +731,8 @@ d = {
   rows("bio",[["Jenis kelamin",d.jenis_kelamin],["Universitas",d.universitas],["Fakultas",d.fakultas],["Program studi",d.program_studi],["Tahun masuk kampus",d.tahun_kampus]]);
   el("nomor").textContent=d.nomor_kta||"Belum ada KTA aktif.";
   el("panel").hidden=false;
+  void loadRequests(run);
+  void emailAction();
   el("info").textContent=d.nomor_kta?"Menyiapkan kartu…":"";
   let p;
   if(d.foto){
