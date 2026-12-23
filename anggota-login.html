@@ -515,10 +515,8 @@ a:focus-visible {
 <script>
 "use strict";
 
-// Biarkan false selama tahap pengujian.
-// Ubah menjadi true setelah backend siap untuk semua anggota.
-
-const OTP_PUBLIC = false;
+// Aktifkan OTP Email untuk seluruh anggota terdaftar.
+const OTP_PUBLIC = true;
 
 const el = id => document.getElementById(id);
 
@@ -565,7 +563,7 @@ function render() {
     el("legacy-panel").hidden = otpMode;
 
     el("pilot-note").hidden =
-        loggedIn || !otpMode || OTP_PUBLIC;
+    loggedIn || !otpMode;
 
     el("mode-otp").setAttribute(
         "aria-pressed", String(otpMode)
