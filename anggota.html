@@ -8,124 +8,138 @@
 <title>Ruang Anggota | PMKRI Makassar</title>
 <link rel="icon" href="/logo.png">
 <style>
-*{box-sizing:border-box} [hidden]{display:none!important}
-body{margin:0;background:#f8f6f1;color:#2d2223;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
-nav,main,footer{width:min(1120px,92%);margin:auto}
-header{background:#57040c;border-bottom:3px solid #d5ad51;color:white}
-nav,.brand,.row,.identity,.actions{display:flex;align-items:center;gap:16px}
+:root{--wine:#650000;--deep:#400409;--gold:#d4af65;--ink:#292526;--muted:#716b6b;--line:#e8e2df;--paper:#f7f5f3}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+header{background:var(--wine);color:#fff;border-bottom:3px solid var(--gold)}
+nav,main,footer{width:min(1180px,calc(100% - 48px));margin:auto}
+nav,.brand,.account,.row,.identity,.actions{display:flex;align-items:center;gap:16px}
 nav,.row{justify-content:space-between}
-nav{padding:18px 0}.brand img{width:55px;height:55px;object-fit:contain}
-.brand strong{display:block;font-size:18px}.brand i{font:italic 16px Georgia;color:#ffe3a1}
-a{color:inherit;text-underline-offset:4px}nav a{font-size:14px}
-h1,h2{font-family:Georgia,serif;color:#610914;margin:0;line-height:1.15}
-h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px}
-main{padding:40px 0}.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:start;margin-top:26px}
-section{background:white;border:1px solid #e9e1d8;border-radius:22px;overflow:hidden;box-shadow:0 8px 22px #3b110509;min-width:0}
-.identity{padding:26px;background:linear-gradient(120deg,#57040c,#901824);color:white;gap:22px}
-.identity h2{font:700 24px/1.22 system-ui;color:white;margin:8px 0}
-.portrait{flex:none;width:96px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid #e7c67a;background:#f9ecd1;color:#610914;display:grid;place-items:center;font:bold 30px Georgia}
+nav{padding:16px 0;flex-wrap:wrap}
+.brand img{width:52px;height:52px;object-fit:contain}
+.brand strong{display:block;font-size:17px;line-height:1.3}
+.brand i{font:italic 15px Georgia,serif;color:#f1d99c}
+.account{margin-left:auto;gap:14px}
+a{color:inherit;text-underline-offset:4px}
+.account a{font-size:14px}
+button,.service{font:600 14px system-ui;color:var(--wine);background:white;border:1px solid var(--line);padding:12px 17px;border-radius:10px;cursor:pointer;text-decoration:none}
+button:hover,.service:hover{background:#f9efeb;border-color:#c6a8a4}
+button:disabled{cursor:not-allowed;opacity:.55}
+button:focus-visible,a:focus-visible{outline:3px solid #bc8f30;outline-offset:3px}
+#logout{background:white;color:var(--wine);border:0;padding:10px 16px}
+#logout:hover{background:#f1d99c}
+main{padding:32px 0 44px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.035em;line-height:1.2}
+h2{font-size:21px;letter-spacing:-.025em;color:var(--wine)}
+h3{font-size:15px;margin:24px 0 7px;color:var(--wine)}
+h3:first-child{margin-top:0}
+.intro p{color:var(--muted);margin-top:7px}
+#status{margin-top:18px;padding:15px 18px;background:#fff;border:1px solid var(--line);border-radius:12px}
+#status:empty,#info:empty,#photoInfo:empty{display:none}
+.dashboard{margin-top:24px;display:grid;gap:20px}
+.identity{position:relative;padding:28px;background:linear-gradient(115deg,var(--deep),#650000 65%,#8b1b24);color:white;border:1px solid #7a1820;border-radius:19px;gap:22px;overflow:hidden;box-shadow:0 9px 24px #65000012}
+.identity-content{flex:1;min-width:0}
+.identity h2{color:white;font-size:clamp(22px,3vw,29px);margin:7px 0}
+.eyebrow{font-size:12px;font-weight:650;color:#f0d9a3;letter-spacing:.05em}
+.portrait{flex:none;width:91px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:2px solid #e7c67a;background:#f9ecd1;color:#610914;display:grid;place-items:center;font:bold 32px Georgia}
 .portrait img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 35%}
-small,footer{font-size:11px;letter-spacing:1.8px;font-weight:700;text-transform:uppercase}
-small{color:#ffe2a3}
-#nia{font-size:14px;color:#fff0d7}
-.pad{padding:26px}
-dl{margin:0}dl div{padding:11px 0;border-bottom:1px solid #eee9e4;display:grid;grid-template-columns:40% 1fr;gap:12px;font-size:15px}
-dl div:last-child{border:none;padding-bottom:0}
-dt,p{color:#6b605b}dd{margin:0;font-weight:600}
-h3{color:#790e1b;font-size:16px;margin:26px 0 4px}h3:first-child{margin-top:0}
-button{font:600 14px system-ui;color:#700a16;background:white;border:1px solid #d5c8be;padding:12px 17px;border-radius:10px;cursor:pointer}
-button:hover{background:#f9f2e9}button:disabled{cursor:wait;opacity:.6}
-#pdf{background:#700915;color:white;border-color:#700915}
+#nia{color:#f7e7df;font-size:14px}
+.hero-card-number{align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-width:0;border-left:1px solid #ffffff35;padding-left:28px}
+.hero-card-number strong{display:block;font-size:clamp(16px,2vw,22px);line-height:1.35;margin-top:8px;letter-spacing:.025em}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px 20px;min-width:0}
+.metric span{display:block;font-size:12px;color:var(--muted)}
+.metric strong{display:block;font-size:20px;color:var(--wine);margin-top:3px}
+.services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.service{text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:14px 15px}
+.service .arrow{color:#958382;font-size:20px;line-height:1}
+.grid{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.13fr);gap:20px;align-items:start}
+.surface{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px #3b110505;min-width:0;padding:24px}
+dl{margin:0}
+dl div{padding:11px 0;border-bottom:1px solid #f0ecea;display:grid;grid-template-columns:43% minmax(0,1fr);gap:12px;font-size:14px}
+dl div:last-child{border:none}
+dt,p{color:var(--muted)}dd{margin:0;font-weight:550}
+#pdf{background:var(--wine);color:white;border-color:var(--wine)}
+#pdf:hover{background:#850c15}
 .actions{gap:10px;flex-wrap:wrap;margin-top:18px}
-canvas{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 4px 14px #3710051a}
-#nomor{font-weight:600;letter-spacing:.4px;margin:7px 0 18px}
-#info,#status,#note{font-size:14px}
-#status:empty,#info:empty{display:none}
+canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 4px 14px #3710051a}
+#nomor{font-weight:600;letter-spacing:.2px;margin:6px 0 18px;color:var(--muted)}
+#info,#photoInfo,#note{font-size:13px;margin-top:12px}
 #note{background:#fff5da;color:#725018;padding:12px;border-radius:8px}
-footer{text-align:center;padding:6px 0 40px;color:#806538}
-@media(max-width:880px){.grid{grid-template-columns:1fr}main,nav{max-width:610px}}
-@media(max-width:520px){.pad,.identity{padding:17px}.identity{gap:14px}.portrait{width:76px}.identity h2{font-size:21px}.brand img{width:40px;height:40px}.brand strong,.brand i,nav a{font-size:13px}.brand,nav{gap:9px}.row{gap:10px}main{padding:26px 0}button{padding:12px;font-size:13px}dl div{font-size:14px}h1{font-size:29px}}
-nav {
-  flex-wrap: wrap;
-}
-
-.account {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin-left: auto;
-}
-
-#logout {
-  padding: 9px 16px;
-  background: white;
-  color: #650000;
-  font-weight: 700;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-#logout:hover {
-  background: #ffe3a1;
-}
-
-#logout:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-@media (max-width: 520px) {
-  .account {
-    gap: 12px;
-  }
-
-  #logout {
-    padding: 8px 13px;
-    font-size: 13px;
-  }
-}
+footer{text-align:center;padding:22px 0 36px;border-top:1px solid var(--line);color:var(--wine);font-size:12px}
+footer strong{display:block;font:italic 16px Georgia,serif;margin-bottom:6px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.hero-card-number{width:100%;border-left:0;border-top:1px solid #ffffff35;padding:16px 0 0}.identity{flex-wrap:wrap}.services{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){nav,main,footer{width:calc(100% - 28px)}nav{gap:10px;padding:12px 0}.brand{gap:9px}.brand img{width:40px;height:40px}.brand strong{font-size:14px}.brand i{font-size:12px}.account{gap:10px}.account a{font-size:12px}#logout{padding:8px 12px;font-size:12px}main{padding-top:24px}.row{align-items:flex-start;gap:8px}.row button{padding:9px 12px;font-size:12px;flex:none}.dashboard{gap:15px;margin-top:18px}.identity{padding:18px;gap:15px}.portrait{width:72px}.summary{gap:7px}.metric{padding:12px 9px}.metric span{font-size:11px}.metric strong{font-size:15px}.surface{padding:17px}.services{gap:8px}.service{font-size:13px;padding:13px 10px}dl div{font-size:13px;gap:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header><nav>
-<div class="brand"><img src="/logo.png" alt=""><div><strong>PMKRI Cabang Makassar</strong><i>Sanctus Albertus Magnus</i></div></div>
-<div class="account">
-  <a href="/">Beranda</a>
-  <button type="button" id="logout">Logout</button>
-</div>
-</nav>
+<header>
+  <nav aria-label="Navigasi utama">
+    <div class="brand"><img src="/logo.png" alt="Logo PMKRI"><div><strong>PMKRI Cabang Makassar</strong><i>Sanctus Albertus Magnus</i></div></div>
+    <div class="account">
+      <a href="/">Beranda situs</a>
+      <button type="button" id="logout">Keluar</button>
+    </div>
+  </nav>
 </header>
 <main>
-<div class="row"><h1>Ruang Anggota</h1><button id="reload">Muat ulang</button></div>
-<p role="status" id="status">Memeriksa sesi anggota…</p>
-<div class="grid" id="panel" hidden>
-<section>
-<div class="identity">
-<div class="portrait" id="photo"></div>
-<div><small>● Anggota aktif</small><h2 id="nama"></h2><div id="nia"></div></div>
-</div>
-<div class="pad">
-<h3>Keanggotaan</h3><dl id="org"></dl>
-<h3>Biodata dan pendidikan</h3><dl id="bio"></dl>
-<p id="photoInfo" role="status"></p>
-</div>
-</section>
-<section class="pad">
-<h2>KTA Digital</h2>
-<p id="nomor"></p>
-<p id="info" role="status"></p>
-<div id="card" hidden>
-<canvas width="1369" height="864" id="front" aria-label="KTA sisi depan"></canvas>
-<canvas width="1369" height="864" id="back" aria-label="KTA sisi belakang" hidden></canvas>
-<div class="actions"><button id="flip">Lihat belakang</button><button id="pdf">Unduh PDF</button></div>
-<p id="note" hidden>Versi uji coba. QR mengarah ke domain pratinjau. Unduh ulang dari situs resmi sebelum mencetak kartu.</p>
-</div>
-</section>
-</div>
+  <div class="row">
+    <div class="intro"><h1 id="greeting">Ruang Anggota</h1><p>Informasi keanggotaan dan kartu tanda anggota digital.</p></div>
+    <button type="button" id="reload">Muat ulang</button>
+  </div>
+  <p role="status" id="status">Memeriksa sesi anggota…</p>
+  <div class="dashboard" id="panel" hidden>
+    <section class="identity" aria-labelledby="nama">
+      <div class="portrait" id="photo"></div>
+      <div class="identity-content">
+        <span class="eyebrow">SESI ANGGOTA TERVERIFIKASI</span>
+        <h2 id="nama"></h2><div id="nia"></div>
+      </div>
+      <div class="hero-card-number">
+        <span class="eyebrow">Nomor KTA</span>
+        <strong id="heroNumber">—</strong>
+      </div>
+    </section>
+    <div class="summary" aria-label="Ringkasan keanggotaan">
+      <div class="metric"><span>Tahun masuk PMKRI</span><strong id="yearSummary">—</strong></div>
+      <div class="metric"><span>Komisariat</span><strong id="unitSummary">—</strong></div>
+      <div class="metric"><span>KTA Digital</span><strong id="cardSummary">—</strong></div>
+    </div>
+    <section aria-labelledby="serviceTitle">
+      <h2 id="serviceTitle">Layanan anggota</h2>
+      <div class="services">
+        <a class="service" href="#profil">Profil Saya <span class="arrow" aria-hidden="true">›</span></a>
+        <a class="service" href="#kta">KTA Digital <span class="arrow" aria-hidden="true">›</span></a>
+        <button class="service" type="button" id="quickPdf" disabled>Unduh KTA <span class="arrow" aria-hidden="true">↓</span></button>
+        <a class="service" href="https://wa.me/6285185346006" target="_blank" rel="noopener noreferrer">Bantuan admin <span class="arrow" aria-hidden="true">›</span></a>
+      </div>
+    </section>
+    <div class="grid">
+      <section class="surface" id="profil">
+        <h2>Profil Saya</h2>
+        <div><h3>Keanggotaan</h3><dl id="org"></dl>
+        <h3>Biodata dan pendidikan</h3><dl id="bio"></dl>
+        <p id="photoInfo" role="status"></p></div>
+      </section>
+      <section class="surface" id="kta">
+        <h2>KTA Digital</h2>
+        <p id="nomor"></p>
+        <p id="info" role="status"></p>
+        <div id="card" hidden>
+          <canvas width="1369" height="864" id="front" aria-label="KTA sisi depan"></canvas>
+          <canvas width="1369" height="864" id="back" aria-label="KTA sisi belakang" hidden></canvas>
+          <div class="actions"><button type="button" id="flip">Lihat belakang</button><button type="button" id="pdf">Unduh PDF</button></div>
+          <p id="note" hidden>Versi uji coba. Unduh ulang dari situs resmi sebelum mencetak kartu.</p>
+        </div>
+      </section>
+    </div>
+  </div>
 </main>
-<footer>Pro Ecclesia et Patria</footer>
+<footer><strong>Pro Ecclesia et Patria</strong>PMKRI Cabang Makassar · Sanctus Albertus Magnus</footer>
 <script>
 "use strict";
 const el=id=>document.getElementById(id);
@@ -135,6 +149,9 @@ let version=0, cardNumber="", qrLibrary;
 function clearPage(){
   version++;
   cardNumber="";
+  el("greeting").textContent="Ruang Anggota";
+  el("quickPdf").disabled=true;
+  for(const id of ["heroNumber","yearSummary","unitSummary","cardSummary"])el(id).textContent="—";
   el("panel").hidden=el("card").hidden=true;
   for(const id of ["photo","nama","nia","org","bio","nomor","info","photoInfo"]) el(id).replaceChildren();
   for(const c of [front,back]) c.getContext("2d").clearRect(0,0,c.width,c.height);
@@ -251,6 +268,11 @@ d = {
   if(run!==version)return;
   el("status").textContent="";
   el("nama").textContent=d.nama;
+  el("greeting").textContent="Selamat datang, "+d.nama.trim().split(/\s+/)[0]+"!";
+  el("heroNumber").textContent=d.nomor_kta||"Belum diterbitkan";
+  el("yearSummary").textContent=d.tahun||"—";
+  el("unitSummary").textContent=d.kode_komisariat||"—";
+  el("cardSummary").textContent=d.nomor_kta?"Terbit":"Belum terbit";
   el("nia").textContent="NIA "+(d.nia||"—");
   el("photo").textContent=d.nama.trim().slice(0,1).toUpperCase();
   rows("org",[["Jabatan",d.jabatan],["Komisariat",d.komisariat],["Kode komisariat",d.kode_komisariat],["Tahun masuk PMKRI",d.tahun]]);
@@ -289,6 +311,7 @@ d = {
     el("note").hidden=!location.hostname.includes("-git-")&&!location.hostname.includes("-kumanireng.vercel.app");
     el("info").textContent="";
     el("card").hidden=false;
+    el("quickPdf").disabled=false;
   }catch(e){if(run===version)el("info").textContent=e.message||"KTA gagal dimuat."}
 }
 el("flip").onclick=()=>{
@@ -341,7 +364,7 @@ el("pdf").onclick=()=>{
 
   const konfirmasi = confirm(
     "Apakah Anda yakin ingin keluar dari Ruang Anggota?\n\n" +
-    "Saat masuk kembali, Anda mungkin memerlukan kode aktivasi baru."
+    "Saat masuk kembali, gunakan OTP email atau kode aktivasi yang masih berlaku."
   );
 
   if (!konfirmasi) return;
@@ -388,6 +411,7 @@ el("pdf").onclick=()=>{
 
   }
 };
+el("quickPdf").onclick=()=>{if(cardNumber&&!el("card").hidden)el("pdf").click()};
 el("reload").onclick=load;
 window.addEventListener("pagehide",clearPage);
 window.addEventListener("pageshow",load);
