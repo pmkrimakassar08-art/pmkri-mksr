@@ -717,7 +717,7 @@ async function load(){
   el("status").textContent="Memeriksa sesi anggota…";
   let d;
   try{
-    const r = await fetch("/api/anggota-saya", {
+    const r = await fetch("/api/anggota-profil", {
   cache: "no-store",
   credentials: "same-origin",
   signal: AbortSignal.timeout(30000)
