@@ -1,4 +1,22 @@
 const { createHash } = require("node:crypto");
+function readDeviceToken(cookieHeader) {
+  if (typeof cookieHeader !== "string") return null;
+
+  const matches = cookieHeader
+    .split(";")
+    .map((part) => part.trim())
+    .filter((part) => part.startsWith("__Host-pmkri="))
+    .map((part) => part.slice("__Host-pmkri=".length));
+
+  if (
+    matches.length !== 1 ||
+    !/^[a-f0-9]{64}$/.test(matches[0])
+  ) {
+    return null;
+  }
+
+  return matches[0];
+}
 
 module.exports = async (req, res) => {
 
@@ -15,7 +33,7 @@ module.exports = async (req, res) => {
 
   // 1. Pemeriksaan sesi perangkat
 
-  const token = req.cookies?.["__Host-pmkri"];
+  const token = readDeviceToken(req.headers.cookie);
 
   if (
     typeof token !== "string" ||
