@@ -93,7 +93,7 @@ function loadImage(src, label = "Gambar") {
         try{
             await requireAdmin();
             const {data:c,error}=await db.from("member_cards")
-                .select("id,card_number,verification_token,card_status,expires_at,revoked_at,members(id,full_name,gender,commissariat_code,photo_path,membership_status)")
+               .select("id,card_number,verification_token,card_status,issued_at,expires_at,revoked_at,members(id,full_name,gender,commissariat_code,photo_path,membership_status)")
                 .eq("id",id).maybeSingle();
             if(error) throw error;
             if(!validCard(c)) throw new Error("KTA tidak aktif atau tidak dapat diakses.");
@@ -157,6 +157,23 @@ assets = await Promise.all([
     foregroundAlpha:1
 });
             fc.save();fc.imageSmoothingEnabled=false;fc.drawImage(qrCanvas,1092,548,252,252);fc.restore();
+            // Tempat dan tanggal penerbitan KTA
+const tanggalTerbit = new Date(c.issued_at)
+    .toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        timeZone: "Asia/Makassar"
+    }).replace(/\//g, "-");
+
+fc.save();
+fc.font = "500 20px Arial, sans-serif";
+fc.fillStyle = "#101010";
+fc.textAlign = "center";
+fc.textBaseline = "middle";
+fc.fillText("Makassar", 1218, 817);
+fc.fillText(tanggalTerbit, 1218, 842);
+fc.restore();
             selected=c;el("cards").hidden=false;
             status("KTA siap dilihat dan diunduh.");
         }catch(e){if(run===generation){clearCard();status(e.message || "Gagal memuat KTA.",true);}}
