@@ -23,11 +23,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             throw new Error("Akses administrator ditolak.");
     }
     function clearCard() {
-        selected = null;
-        el("cards").hidden = true;
-        for(const c of [front,back]) c.getContext("2d").clearRect(0,0,c.width,c.height);
-    }
-    
+    selected = null;
+    el("signature-file").value = "";
+    el("signature-file").disabled = true;
+    el("signature-upload").disabled = true;
+    el("cards").hidden = true;
+    for(const c of [front,back]) c.getContext("2d").clearRect(0,0,c.width,c.height);
+}
 function loadImage(src, label = "Gambar") {
     return new Promise((resolve, reject) => {
         const i = new Image();
@@ -93,7 +95,7 @@ function loadImage(src, label = "Gambar") {
         try{
             await requireAdmin();
             const {data:c,error}=await db.from("member_cards")
-               .select("id,card_number,verification_token,card_status,issued_at,expires_at,revoked_at,members(id,full_name,gender,commissariat_code,photo_path,membership_status)")
+              .select("id,card_number,verification_token,card_status,issued_at,expires_at,revoked_at,members(id,full_name,gender,commissariat_code,photo_path,signature_path,membership_status)")
                 .eq("id",id).maybeSingle();
             if(error) throw error;
             if(!validCard(c)) throw new Error("KTA tidak aktif atau tidak dapat diakses.");
@@ -131,6 +133,36 @@ assets = await Promise.all([
 ]);
 
             } finally {URL.revokeObjectURL(objectUrl);}
+            // Memuat tanda tangan anggota
+let signatureImg = null;
+let signatureFailed = false;
+
+if (c.members.signature_path) {
+    try {
+        const { data: signature, error: signatureError } =
+            await db.storage
+                .from("member-signatures")
+                .download(c.members.signature_path);
+
+        if (signatureError || !signature) {
+            throw new Error("Tanda tangan tidak dapat dimuat.");
+        }
+
+        const signatureUrl = URL.createObjectURL(signature);
+
+        try {
+            signatureImg = await loadImage(
+                signatureUrl,
+                "Tanda tangan anggota"
+            );
+        } finally {
+            URL.revokeObjectURL(signatureUrl);
+        }
+    } catch (error) {
+        signatureFailed = true;
+        console.warn("Gagal memuat tanda tangan.", error);
+    }
+}
             if(run!==generation) return;
             if(typeof QRious!=="function") throw new Error("Library QR Code gagal dimuat. Coba muat ulang halaman.");
             const [f,b,p]=assets;
@@ -138,6 +170,29 @@ assets = await Promise.all([
                 throw new Error("Ukuran template berbeda dari template yang disiapkan. Periksa file PNG.");
             const fc=front.getContext("2d"),bc=back.getContext("2d");
             fc.drawImage(f,0,0);bc.drawImage(b,0,0);drawPhoto(fc,p);
+            // Menampilkan tanda tangan di bawah foto
+if (signatureImg) {
+    const sx = 73;
+    const sy = 687;
+    const sw = 220;
+    const sh = 80;
+
+    const scale = Math.min(
+        sw / signatureImg.naturalWidth,
+        sh / signatureImg.naturalHeight
+    );
+
+    const iw = signatureImg.naturalWidth * scale;
+    const ih = signatureImg.naturalHeight * scale;
+
+    fc.drawImage(
+        signatureImg,
+        sx + (sw - iw) / 2,
+        sy + (sh - ih) / 2,
+        iw,
+        ih
+    );
+}
             // Label asli terletak di kiri x=630; baseline diselaraskan dengan template.
             drawValue(fc,c.members.full_name,650,423,675,"600");
             drawValue(fc,c.members.gender,650,505,675);
@@ -174,8 +229,17 @@ fc.textBaseline = "middle";
 fc.fillText("Makassar", 1198, 765);
 fc.fillText(tanggalTerbit, 1198, 790);
 fc.restore();
-            selected=c;el("cards").hidden=false;
-            status("KTA siap dilihat dan diunduh.");
+           selected=c;
+el("cards").hidden=false;
+el("signature-file").disabled=false;
+el("signature-upload").disabled=false;
+            status(
+    signatureFailed
+        ? "KTA dimuat, tetapi tanda tangan gagal ditampilkan."
+        : "KTA siap dilihat dan diunduh.",
+    signatureFailed
+);
+return !signatureFailed;
         }catch(e){if(run===generation){clearCard();status(e.message || "Gagal memuat KTA.",true);}}
     }
     async function loadCards(){
@@ -207,6 +271,80 @@ fc.restore();
         },"image/png");
     }
     select.addEventListener("change",()=>render(select.value));
+    // Upload tanda tangan anggota
+el("signature-upload").addEventListener("click", async () => {
+    if (!selected || !selected.members?.id) return;
+
+    const card = selected;
+    const input = el("signature-file");
+    const button = el("signature-upload");
+    const file = input.files[0];
+
+    if (!file) {
+        status("Pilih file tanda tangan terlebih dahulu.", true);
+        return;
+    }
+
+    if (file.type !== "image/png") {
+        status("Tanda tangan harus berformat PNG.", true);
+        return;
+    }
+
+    if (file.size === 0 || file.size > 2 * 1024 * 1024) {
+        status("Ukuran file tidak valid. Maksimal 2 MB.", true);
+        return;
+    }
+
+    select.disabled = true;
+    input.disabled = true;
+    button.disabled = true;
+
+    try {
+        await requireAdmin();
+
+        status("Menyimpan tanda tangan anggota...");
+
+        const memberId = card.members.id;
+        const path = memberId + "/" + crypto.randomUUID() + ".png";
+
+        const { error: uploadError } = await db.storage
+            .from("member-signatures")
+            .upload(path, file, {
+                contentType: "image/png",
+                upsert: false
+            });
+
+        if (uploadError) throw uploadError;
+
+        const { data: saved, error: updateError } = await db
+            .from("members")
+            .update({ signature_path: path })
+            .eq("id", memberId)
+            .select("id,signature_path")
+            .single();
+
+        if (updateError) throw updateError;
+
+        if (saved.signature_path !== path) {
+            throw new Error("Tanda tangan belum tersimpan.");
+        }
+
+        const rendered = await render(card.id);
+
+if (rendered && selected?.id === card.id) {
+    status("Tanda tangan berhasil disimpan.");
+}
+    } catch (error) {
+        status(error.message || "Gagal menyimpan tanda tangan.", true);
+    } finally {
+        select.disabled = !cards.size;
+
+        if (selected?.id === card.id) {
+            input.disabled = false;
+            button.disabled = false;
+        }
+    }
+});
     el("download-front").addEventListener("click",()=>download(front,"depan"));
     el("download-back").addEventListener("click",()=>download(back,"belakang"));
     el("download-pdf").addEventListener("click",()=>{
