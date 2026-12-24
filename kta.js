@@ -58,7 +58,7 @@ function loadImage(src, label = "Gambar") {
 
     function drawPhoto(ctx,img) {
         // Diukur dari template Canva 1369 x 864. Memotong tengah mengikuti bingkai asli.
-        const x=24,y=395,w=198,h=262;
+        const x=65,y=320,w=240,h=320;
         const ratio=Math.max(w/img.naturalWidth,h/img.naturalHeight);
         const iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;
         ctx.save();
