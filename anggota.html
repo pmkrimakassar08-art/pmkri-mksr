@@ -471,11 +471,11 @@ function qrReady(){
     }
     function drawPhoto(ctx,img) {
         // Diukur dari template Canva 1369 x 864. Memotong tengah mengikuti bingkai asli.
-        const x=24,y=395,w=198,h=262;
+        const x=73,y=413,w=220,h=242;
         const ratio=Math.max(w/img.naturalWidth,h/img.naturalHeight);
         const iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;
         ctx.save();
-        ctx.beginPath(); ctx.roundRect(x,y,w,h,7); ctx.clip();
+        ctx.beginPath(); ctx.roundRect(x,y,w,h,12); ctx.clip();
         ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);
         ctx.restore();
     }
@@ -759,8 +759,21 @@ d = {
     drawValue(fc,d.kode_komisariat,650,587,420);
     drawValue(fc,d.nomor_kta,650,665,420,"700");
     const q=document.createElement("canvas");
-    new QRious({element:q,value:verificationUrl(d.verification_token),size:252,padding:24,level:"M",background:"white",foreground:"black"});
-    fc.drawImage(q,1092,548,252,252);
+    new QRious({
+    element:q,
+    value:verificationUrl(d.verification_token),
+    size:252,
+    padding:24,
+    level:"M",
+    background:"white",
+    backgroundAlpha:0,
+    foreground:"black",
+    foregroundAlpha:1
+});
+    fc.save();
+fc.imageSmoothingEnabled = false;
+fc.drawImage(q,1092,548,252,252);
+fc.restore();
     cardNumber=d.nomor_kta;
     el("note").hidden=!location.hostname.includes("-git-")&&!location.hostname.includes("-kumanireng.vercel.app");
     el("info").textContent="";
