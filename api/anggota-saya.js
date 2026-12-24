@@ -125,7 +125,8 @@ module.exports = async (req, res) => {
         "commissariat_name",
         "commissariat_code",
         "position",
-        "photo_path"
+        "photo_path",
+        "signature_path"
       ].join(","),
 
       id,
@@ -223,14 +224,84 @@ module.exports = async (req, res) => {
       return res.status(200).send(data);
 
     }
+      // Mengambil tanda tangan milik anggota
+if (req.query?.ttd === "1") {
 
+  tahap = "TANDA-TANGAN";
+
+  const file = m.signature_path;
+
+  if (!file)
+    return gagal(
+      404,
+      "Tanda tangan belum tersedia."
+    );
+
+  if (
+    typeof file !== "string" ||
+    !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.png$/i.test(file) ||
+    file.split("/")[0].toLowerCase() !==
+      String(sesi[0].member_id).toLowerCase()
+  )
+    return gagal(
+      422,
+      "Lokasi tanda tangan tidak valid."
+    );
+
+  const url = new URL(
+    "/storage/v1/object/authenticated/member-signatures/" +
+    file,
+    SUPABASE_URL
+  );
+
+  const ttd = await fetch(url, {
+    headers: {
+      apikey: SUPABASE_SECRET_KEY
+    },
+    redirect: "error",
+    signal: AbortSignal.timeout(8000)
+  });
+
+  if (!ttd.ok)
+    return gagal(
+      502,
+      "Tanda tangan gagal dimuat."
+    );
+
+  const tipe = ttd.headers
+    .get("content-type")
+    ?.split(";")[0];
+
+  if (tipe !== "image/png")
+    return gagal(
+      415,
+      "Format tanda tangan tidak didukung."
+    );
+
+  const data = Buffer.from(
+    await ttd.arrayBuffer()
+  );
+
+  if (!data.length || data.length > 2 * 1024 * 1024)
+    return gagal(
+      422,
+      "Ukuran tanda tangan tidak sesuai."
+    );
+
+  res.setHeader("Content-Type", "image/png");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+
+  return res.status(200).send(data);
+
+}
     // 7. Mengambil KTA milik anggota
 
     tahap = "KTA";
 
     const [kartu] = await baca("member_cards", {
 
-     select: "card_number,verification_token",
+     select: "card_number,verification_token,issued_at",
       member_id: id,
       card_status: "eq.active",
       revoked_at: "is.null",
@@ -245,9 +316,21 @@ module.exports = async (req, res) => {
 
     // 8. Mengirim biodata anggota
 
-    return res.status(200).json({
+     const { photo_path, signature_path, ...profile } = m;
 
-      ok: true,
+return res.status(200).json({
+
+  ok: true,
+
+  profile: {
+    ...profile,
+    photo_path: photo_path
+      ? "/api/anggota-saya?foto=1"
+      : null,
+    signature_available: Boolean(signature_path)
+  },
+
+  card: kartu ?? null,
 
       nama: m.full_name,
 
