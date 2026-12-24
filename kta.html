@@ -17,6 +17,26 @@
 <div class="panel">
 <label for="member">Pilih KTA anggota</label>
 <select id="member" disabled><option value="">Memuat kartu...</option></select>
+  <div style="margin-top:20px;">
+    <label for="signature-file">
+        Upload Tanda Tangan Anggota
+    </label>
+
+    <input type="file"
+           id="signature-file"
+           accept="image/png"
+           disabled>
+
+    <button type="button"
+            id="signature-upload"
+            disabled>
+        Simpan Tanda Tangan
+    </button>
+
+    <p class="muted">
+        Format PNG transparan, maksimal 2 MB.
+    </p>
+</div>
 <p class="muted" id="preview-note" hidden>Mode pratinjau: QR mengarah ke alamat pengujian Vercel. Jangan gunakan hasil ini sebagai kartu resmi; cetak ulang dari alamat produksi setelah publikasi.</p>
 </div>
 <section id="cards" hidden>
