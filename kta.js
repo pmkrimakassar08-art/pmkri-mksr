@@ -33,8 +33,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 function loadImage(src, label = "Gambar") {
     return new Promise((resolve, reject) => {
         const i = new Image();
-
-        i.onload = () => {
+           i.onload = () => {
             console.log(
                 label + " berhasil dimuat:",
                 i.naturalWidth,
@@ -60,7 +59,7 @@ function loadImage(src, label = "Gambar") {
 
     function drawPhoto(ctx,img) {
         // Diukur dari template Canva 1369 x 864. Memotong tengah mengikuti bingkai asli.
-        const x=73,y=396,w=220,h=280;
+       const x=73,y=350,w=220,h=280;
         const ratio=Math.max(w/img.naturalWidth,h/img.naturalHeight);
         const iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;
         ctx.save();
@@ -68,6 +67,53 @@ function loadImage(src, label = "Gambar") {
         ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);
         ctx.restore();
     }
+    // Menghapus latar putih tanda tangan
+function makeTransparentSignature(img) {
+    const canvas = document.createElement("canvas");
+
+    const scale = Math.min(
+        1,
+        1600 / Math.max(img.naturalWidth, img.naturalHeight)
+    );
+
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+
+    const ctx = canvas.getContext("2d", {
+        willReadFrequently: true
+    });
+
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    const imageData = ctx.getImageData(
+        0, 0, canvas.width, canvas.height
+    );
+
+    const pixels = imageData.data;
+
+    for (let i = 0; i < pixels.length; i += 4) {
+        const brightness =
+            pixels[i] * 0.2126 +
+            pixels[i + 1] * 0.7152 +
+            pixels[i + 2] * 0.0722;
+
+        const opacity = Math.max(
+            0,
+            Math.min(1, (235 - brightness) / 200)
+        );
+
+        const alpha = Math.round(pixels[i + 3] * opacity);
+
+        pixels[i] = 0;
+        pixels[i + 1] = 0;
+        pixels[i + 2] = 0;
+        pixels[i + 3] = alpha < 16 ? 0 : alpha;
+    }
+
+    ctx.putImageData(imageData, 0, 0);
+
+    return canvas;
+}
     function drawValue(ctx,value,x,y,width,weight="500") {
         let text = String(value ?? "").trim().replace(/\s+/g," ");
         if (!text) throw new Error("Data KTA belum lengkap.");
@@ -151,10 +197,12 @@ if (c.members.signature_path) {
         const signatureUrl = URL.createObjectURL(signature);
 
         try {
-            signatureImg = await loadImage(
-                signatureUrl,
-                "Tanda tangan anggota"
-            );
+            signatureImg = makeTransparentSignature(
+    await loadImage(
+        signatureUrl,
+        "Tanda tangan anggota"
+    )
+);
         } finally {
             URL.revokeObjectURL(signatureUrl);
         }
@@ -170,20 +218,20 @@ if (c.members.signature_path) {
                 throw new Error("Ukuran template berbeda dari template yang disiapkan. Periksa file PNG.");
             const fc=front.getContext("2d"),bc=back.getContext("2d");
             fc.drawImage(f,0,0);bc.drawImage(b,0,0);drawPhoto(fc,p);
-            // Menampilkan tanda tangan di bawah foto
+// Menampilkan tanda tangan di bawah foto
 if (signatureImg) {
-    const sx = 73;
-    const sy = 687;
-    const sw = 220;
-    const sh = 80;
+    const sx = 88;
+    const sy = 640;
+    const sw = 190;
+    const sh = 92;
 
     const scale = Math.min(
-        sw / signatureImg.naturalWidth,
-        sh / signatureImg.naturalHeight
+        sw / signatureImg.width,
+        sh / signatureImg.height
     );
 
-    const iw = signatureImg.naturalWidth * scale;
-    const ih = signatureImg.naturalHeight * scale;
+    const iw = signatureImg.width * scale;
+    const ih = signatureImg.height * scale;
 
     fc.drawImage(
         signatureImg,
@@ -284,11 +332,10 @@ el("signature-upload").addEventListener("click", async () => {
         status("Pilih file tanda tangan terlebih dahulu.", true);
         return;
     }
-
-    if (file.type !== "image/png") {
-        status("Tanda tangan harus berformat PNG.", true);
-        return;
-    }
+if (!["image/png", "image/jpeg"].includes(file.type)) {
+    status("Tanda tangan harus berformat JPG, JPEG, atau PNG.", true);
+    return;
+}
 
     if (file.size === 0 || file.size > 2 * 1024 * 1024) {
         status("Ukuran file tidak valid. Maksimal 2 MB.", true);
@@ -306,10 +353,40 @@ el("signature-upload").addEventListener("click", async () => {
 
         const memberId = card.members.id;
         const path = memberId + "/" + crypto.randomUUID() + ".png";
+        // Konversi otomatis menjadi PNG transparan
+status("Menghapus latar belakang tanda tangan...");
+
+const sourceUrl = URL.createObjectURL(file);
+let transparentPng;
+
+try {
+    const originalImage = await loadImage(
+        sourceUrl,
+        "Tanda tangan asli"
+    );
+
+    const transparentCanvas =
+        makeTransparentSignature(originalImage);
+
+    transparentPng = await new Promise(resolve => {
+        transparentCanvas.toBlob(resolve, "image/png");
+    });
+
+    if (!transparentPng || transparentPng.size === 0) {
+        throw new Error("Konversi tanda tangan gagal.");
+    }
+
+    if (transparentPng.size > 2 * 1024 * 1024) {
+        throw new Error("Hasil konversi melebihi 2 MB.");
+    }
+
+} finally {
+    URL.revokeObjectURL(sourceUrl);
+}
 
         const { error: uploadError } = await db.storage
             .from("member-signatures")
-            .upload(path, file, {
+           .upload(path, transparentPng, {
                 contentType: "image/png",
                 upsert: false
             });
