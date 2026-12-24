@@ -62,7 +62,7 @@ function loadImage(src, label = "Gambar") {
         const ratio=Math.max(w/img.naturalWidth,h/img.naturalHeight);
         const iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;
         ctx.save();
-        ctx.beginPath(); ctx.roundRect(x,y,w,h,7); ctx.clip();
+        ctx.beginPath(); ctx.roundRect(x,y,w,h,12); ctx.clip();
         ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);
         ctx.restore();
     }
@@ -145,7 +145,17 @@ assets = await Promise.all([
             drawValue(fc,c.card_number,650,665,420,"700");
             // QR berukuran ~15,8 mm, termasuk ruang putih untuk pemindaian.
             const qrCanvas=document.createElement("canvas");
-            new QRious({element:qrCanvas,value:verificationUrl(c.verification_token),size:252,padding:24,level:"M",background:"white",foreground:"black"});
+            new QRious({
+    element:qrCanvas,
+    value:verificationUrl(c.verification_token),
+    size:252,
+    padding:24,
+    level:"M",
+    background:"white",
+    backgroundAlpha:0,
+    foreground:"black",
+    foregroundAlpha:1
+});
             fc.save();fc.imageSmoothingEnabled=false;fc.drawImage(qrCanvas,1092,548,252,252);fc.restore();
             selected=c;el("cards").hidden=false;
             status("KTA siap dilihat dan diunduh.");
