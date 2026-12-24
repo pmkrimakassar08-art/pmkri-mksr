@@ -479,6 +479,53 @@ function qrReady(){
         ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);
         ctx.restore();
     }
+    // Menghapus latar putih tanda tangan
+function makeTransparentSignature(img) {
+    const canvas = document.createElement("canvas");
+
+    const scale = Math.min(
+        1,
+        1600 / Math.max(img.naturalWidth, img.naturalHeight)
+    );
+
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+
+    const ctx = canvas.getContext("2d", {
+        willReadFrequently: true
+    });
+
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    const imageData = ctx.getImageData(
+        0, 0, canvas.width, canvas.height
+    );
+
+    const pixels = imageData.data;
+
+    for (let i = 0; i < pixels.length; i += 4) {
+        const brightness =
+            pixels[i] * 0.2126 +
+            pixels[i + 1] * 0.7152 +
+            pixels[i + 2] * 0.0722;
+
+        const opacity = Math.max(
+            0,
+            Math.min(1, (235 - brightness) / 200)
+        );
+
+        const alpha = Math.round(pixels[i + 3] * opacity);
+
+        pixels[i] = 0;
+        pixels[i + 1] = 0;
+        pixels[i + 2] = 0;
+        pixels[i + 3] = alpha < 16 ? 0 : alpha;
+    }
+
+    ctx.putImageData(imageData, 0, 0);
+
+    return canvas;
+}
     function drawValue(ctx,value,x,y,width,weight="500") {
         let text = String(value ?? "").trim().replace(/\s+/g," ");
         if (!text) throw new Error("Data KTA belum lengkap.");
@@ -670,7 +717,7 @@ async function load(){
   el("status").textContent="Memeriksa sesi anggota…";
   let d;
   try{
-    const r = await fetch("/api/anggota-profil", {
+    const r = await fetch("/api/anggota-saya", {
   cache: "no-store",
   credentials: "same-origin",
   signal: AbortSignal.timeout(30000)
@@ -710,8 +757,10 @@ d = {
   kode_komisariat: profil.commissariat_code,
   jabatan: profil.position,
   foto: Boolean(profil.photo_path),
+  tanda_tangan: Boolean(profil.signature_available),
   nomor_kta: kartu?.card_number ?? null,
-  verification_token: kartu?.verification_token ?? null
+  verification_token: kartu?.verification_token ?? null,
+  issued_at: kartu?.issued_at ?? null
 };
   }catch{
     if(run===version)el("status").textContent="Profil belum dapat dimuat. Periksa koneksi dan tekan Muat ulang.";
@@ -750,10 +799,51 @@ d = {
   if(!uuid.test(d.verification_token)){el("info").textContent="QR belum tersedia. Periksa data verifikasi kartu di API anggota.";return}
   try{
     const [f,b]=await Promise.all([loadImage("/kta-depan.png"),loadImage("/kta-back.png"),qrReady()]);
+    // Memuat tanda tangan anggota
+let signatureImg = null;
+let signatureFailed = false;
+
+if (d.tanda_tangan) {
+    try {
+        const originalSignature = await loadImage(
+            "/api/anggota-saya?ttd=1"
+        );
+
+        signatureImg =
+            makeTransparentSignature(originalSignature);
+
+    } catch (error) {
+        signatureFailed = true;
+        console.warn("Tanda tangan gagal dimuat.", error);
+    }
+}
     if(run!==version)return;
     if([f,b].some(i=>i.naturalWidth!==1369||i.naturalHeight!==864))throw new Error("Ukuran gambar KTA harus 1369 × 864 piksel.");
     const fc=front.getContext("2d");
     fc.drawImage(f,0,0);back.getContext("2d").drawImage(b,0,0);drawPhoto(fc,p);
+    // Menampilkan tanda tangan di bawah foto
+if (signatureImg) {
+    const sx = 88;
+    const sy = 665;
+    const sw = 190;
+    const sh = 92;
+
+    const scale = Math.min(
+        sw / signatureImg.width,
+        sh / signatureImg.height
+    );
+
+    const iw = signatureImg.width * scale;
+    const ih = signatureImg.height * scale;
+
+    fc.drawImage(
+        signatureImg,
+        sx + (sw - iw) / 2,
+        sy + (sh - ih) / 2,
+        iw,
+        ih
+    );
+}
     drawValue(fc,d.nama,650,423,675,"600");
     drawValue(fc,d.jenis_kelamin,650,505,675);
     drawValue(fc,d.kode_komisariat,650,587,420);
@@ -774,10 +864,34 @@ d = {
 fc.imageSmoothingEnabled = false;
 fc.drawImage(q,1092,548,252,252);
 fc.restore();
+    // Tempat dan tanggal penerbitan KTA
+if (d.issued_at && !Number.isNaN(Date.parse(d.issued_at))) {
+
+    const tanggalTerbit = new Date(d.issued_at)
+        .toLocaleDateString("id-ID", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            timeZone: "Asia/Makassar"
+        }).replace(/\//g, "-");
+
+    fc.save();
+    fc.font = "500 20px Arial, sans-serif";
+    fc.fillStyle = "#101010";
+    fc.textAlign = "center";
+    fc.textBaseline = "middle";
+    fc.fillText("Makassar", 1198, 765);
+    fc.fillText(tanggalTerbit, 1198, 790);
+    fc.restore();
+}
+    
     cardNumber=d.nomor_kta;
     el("note").hidden=!location.hostname.includes("-git-")&&!location.hostname.includes("-kumanireng.vercel.app");
-    el("info").textContent="";
-    el("card").hidden=false;
+   el("info").textContent = signatureFailed
+    ? "Tanda tangan gagal dimuat. Silakan muat ulang."
+    : "";
+
+el("card").hidden=false;
     el("quickPdf").disabled=false;
   }catch(e){if(run===version)el("info").textContent=e.message||"KTA gagal dimuat."}
 }
