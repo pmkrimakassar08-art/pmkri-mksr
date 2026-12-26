@@ -67,53 +67,65 @@ function loadImage(src, label = "Gambar") {
         ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);
         ctx.restore();
     }
-    // Menghapus latar putih tanda tangan
-function makeTransparentSignature(img) {
-    const canvas = document.createElement("canvas");
-
-    const scale = Math.min(
-        1,
-        1600 / Math.max(img.naturalWidth, img.naturalHeight)
-    );
-
-    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-
-    const ctx = canvas.getContext("2d", {
-        willReadFrequently: true
-    });
-
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-    const imageData = ctx.getImageData(
-        0, 0, canvas.width, canvas.height
-    );
-
-    const pixels = imageData.data;
-
-    for (let i = 0; i < pixels.length; i += 4) {
-        const brightness =
-            pixels[i] * 0.2126 +
-            pixels[i + 1] * 0.7152 +
-            pixels[i + 2] * 0.0722;
-
-        const opacity = Math.max(
-            0,
-            Math.min(1, (235 - brightness) / 200)
-        );
-
-        const alpha = Math.round(pixels[i + 3] * opacity);
-
-        pixels[i] = 0;
-        pixels[i + 1] = 0;
-        pixels[i + 2] = 0;
-        pixels[i + 3] = alpha < 16 ? 0 : alpha;
+    // Gunakan kontras setempat agar bayangan kertas tidak ikut tercetak.
+    function makeTransparentSignature(img) {
+        const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement("canvas");
+        const w = canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext("2d", {willReadFrequently:true});
+        ctx.drawImage(img, 0, 0, w, h);
+        const frame = ctx.getImageData(0, 0, w, h);
+        const p = frame.data, n = w*h, stride = w+1;
+        const dark = new Uint8Array(n);
+        const sum = new Uint32Array(stride*(h+1));
+        let clear = 0;
+        for (let y=0; y<h; y++) {
+            let row = 0;
+            for (let x=0; x<w; x++) {
+                const k = y*w+x, i = 4*k;
+                if (p[i+3] === 0) clear++;
+                // PNG lama menyimpan tingkat gelap di kanal alfa.
+                const light = 0.213*p[i]+0.715*p[i+1]+0.072*p[i+2];
+                dark[k] = Math.round((255-light)*p[i+3]/255);
+                row += dark[k];
+                sum[(y+1)*stride+x+1] = sum[y*stride+x+1]+row;
+            }
+        }
+        const r = Math.max(6, Math.round(Math.min(w,h)/40));
+        const clean = clear > n*0.6;
+        let left=w, top=h, right=-1, bottom=-1, count=0;
+        for (let y=0; y<h; y++) {
+            const a = Math.max(0,y-r)*stride, b = Math.min(h,y+r+1)*stride;
+            for (let x=0; x<w; x++) {
+                const k=y*w+x, i=4*k;
+                if (!clean) {
+                    const l=Math.max(0,x-r), u=Math.min(w,x+r+1);
+                    const mean=(sum[b+u]-sum[b+l]-sum[a+u]+sum[a+l]) /
+                        ((u-l)*((b-a)/stride));
+                    const contrast=dark[k]-mean;
+                    p[i]=p[i+1]=p[i+2]=0;
+                    p[i+3]=Math.max(0, (contrast-15)*5);
+                }
+                if (p[i+3]<40) continue;
+                // Abaikan bintik tunggal saat menentukan batas potong.
+                if (!clean && !(x+1<w && dark[k+1]>=dark[k]-15 ||
+                    y+1<h && dark[k+w]>=dark[k]-15)) continue;
+                count++;
+                left=Math.min(left,x); top=Math.min(top,y);
+                right=Math.max(right,x); bottom=Math.max(bottom,y);
+            }
+        }
+        if (count<10 || right-left<3 || bottom-top<2)
+            throw new Error("Goresan tidak terbaca. Gunakan foto lebih dekat dengan cahaya merata.");
+        const pad=Math.max(3,Math.ceil(Math.max(right-left,bottom-top)*0.035));
+        const out=document.createElement("canvas");
+        out.width=right-left+1+2*pad;
+        out.height=bottom-top+1+2*pad;
+        out.getContext("2d").putImageData(frame,pad-left,pad-top);
+        return out;
     }
 
-    ctx.putImageData(imageData, 0, 0);
-
-    return canvas;
-}
     function drawValue(ctx,value,x,y,width,weight="500") {
         let text = String(value ?? "").trim().replace(/\s+/g," ");
         if (!text) throw new Error("Data KTA belum lengkap.");
