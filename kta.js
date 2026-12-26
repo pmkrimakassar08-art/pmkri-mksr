@@ -94,27 +94,62 @@ function loadImage(src, label = "Gambar") {
         }
         const r = Math.max(6, Math.round(Math.min(w,h)/40));
         const clean = clear > n*0.6;
-        let left=w, top=h, right=-1, bottom=-1, count=0;
+        // Ambil juga tinta tipis, lalu pisahkan bintik dari rangkaian piksel tinta.
+        const ink = new Uint8ClampedArray(n);
         for (let y=0; y<h; y++) {
-            const a = Math.max(0,y-r)*stride, b = Math.min(h,y+r+1)*stride;
+            const a=Math.max(0,y-r)*stride, b=Math.min(h,y+r+1)*stride;
             for (let x=0; x<w; x++) {
-                const k=y*w+x, i=4*k;
-                if (!clean) {
+                const k=y*w+x;
+                if (clean) {
+                    ink[k]=p[4*k+3];
+                } else {
                     const l=Math.max(0,x-r), u=Math.min(w,x+r+1);
                     const mean=(sum[b+u]-sum[b+l]-sum[a+u]+sum[a+l]) /
                         ((u-l)*((b-a)/stride));
-                    const contrast=dark[k]-mean;
-                    p[i]=p[i+1]=p[i+2]=0;
-                    p[i+3]=Math.max(0, (contrast-15)*5);
+                    ink[k]=(dark[k]-mean-7)*11;
                 }
-                if (p[i+3]<40) continue;
-                // Abaikan bintik tunggal saat menentukan batas potong.
-                if (!clean && !(x+1<w && dark[k+1]>=dark[k]-15 ||
-                    y+1<h && dark[k+w]>=dark[k]-15)) continue;
-                count++;
-                left=Math.min(left,x); top=Math.min(top,y);
-                right=Math.max(right,x); bottom=Math.max(bottom,y);
             }
+        }
+        const labels=new Int32Array(n), queue=new Int32Array(n);
+        const sizes=[0];
+        let largest=0;
+        for (let k=0;k<n;k++) {
+            if (ink[k]<24 || labels[k]) continue;
+            const id=sizes.length;
+            let end=1, peak=0;
+            queue[0]=k;
+            labels[k]=id;
+            for (let j=0;j<end;j++) {
+                const q=queue[j], x=q%w;
+                peak=Math.max(peak,ink[q]);
+                for (let row=q-w;row<=q+w;row+=w) {
+                    if (row<0 || row>=n) continue;
+                    for (let t=row-(x>0?1:0); t<=row+(x<w-1?1:0); t++) {
+                        if (ink[t]>=24 && !labels[t]) {
+                            labels[t]=id;
+                            queue[end++]=t;
+                        }
+                    }
+                }
+            }
+            const size=peak>=(clean?40:85)?end:0;
+            sizes.push(size);
+            largest=Math.max(largest,size);
+        }
+        const minimum=Math.max(3,Math.min(30,Math.round(largest*0.006)),Math.floor(Math.min(w,h)/100));
+        let left=w, top=h, right=-1, bottom=-1, count=0;
+        for (let k=0;k<n;k++) {
+            const i=4*k;
+            if (sizes[labels[k]]<minimum) {
+                p[i+3]=0;
+                continue;
+            }
+            if (!clean) p[i]=p[i+1]=p[i+2]=0;
+            p[i+3]=ink[k];
+            const x=k%w, y=Math.floor(k/w);
+            count++;
+            left=Math.min(left,x); top=Math.min(top,y);
+            right=Math.max(right,x); bottom=Math.max(bottom,y);
         }
         if (count<10 || right-left<3 || bottom-top<2)
             throw new Error("Goresan tidak terbaca. Gunakan foto lebih dekat dengan cahaya merata.");
@@ -350,7 +385,7 @@ if (!["image/png", "image/jpeg"].includes(file.type)) {
 }
 
     if (file.size === 0 || file.size > 10 * 1024 * 1024) {
-        status("Ukuran file tidak valid. Maksimal 2 MB.", true);
+        status("Ukuran file tidak valid. Maksimal 10 MB.", true);
         return;
     }
 
@@ -388,7 +423,7 @@ try {
         throw new Error("Konversi tanda tangan gagal.");
     }
 
-    if (transparentPng.size > 2 * 1024 * 1024) {
+    if (transparentPng.size > 10 * 1024 * 1024) {
         throw new Error("Hasil konversi melebihi 10 MB.");
     }
 
