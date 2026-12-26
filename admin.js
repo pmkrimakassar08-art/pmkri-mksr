@@ -484,8 +484,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             throw new Error("Format foto tidak didukung.");
         }
 
-        if (file.size > 2 * 1024 * 1024) {
-            throw new Error("Ukuran foto maksimal 2 MB.");
+        if (file.size > 10 * 1024 * 1024) {
+            throw new Error("Ukuran foto maksimal 10 MB.");
         }
 
         const fileName =
