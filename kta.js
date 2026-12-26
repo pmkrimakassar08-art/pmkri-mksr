@@ -377,7 +377,7 @@ try {
     }
 
     if (transparentPng.size > 2 * 1024 * 1024) {
-        throw new Error("Hasil konversi melebihi 2 MB.");
+        throw new Error("Hasil konversi melebihi 10 MB.");
     }
 
 } finally {
