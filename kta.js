@@ -349,7 +349,7 @@ if (!["image/png", "image/jpeg"].includes(file.type)) {
     return;
 }
 
-    if (file.size === 0 || file.size > 2 * 1024 * 1024) {
+    if (file.size === 0 || file.size > 10 * 1024 * 1024) {
         status("Ukuran file tidak valid. Maksimal 2 MB.", true);
         return;
     }
