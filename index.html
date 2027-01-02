@@ -308,6 +308,90 @@
     }
 }
 </style>
+
+  <style>
+    /* Peta lokasi Margasiswa pada halaman Beranda. */
+    #beranda .home-location {
+      flex: 0 0 auto;
+      padding-block: clamp(38px, 6vw, 80px);
+      background: var(--paper);
+      border-top: 1px solid var(--rule);
+    }
+    #beranda .home-location-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+      align-items: center;
+      gap: clamp(28px, 5vw, 76px);
+    }
+    #beranda .home-location-copy { min-width: 0; }
+    #beranda .home-location .title { margin-bottom: 20px; }
+    #beranda .home-location-intro {
+      max-width: 34em;
+      color: var(--muted);
+      font-size: 1.035rem;
+      line-height: 1.65;
+    }
+    #beranda .home-location-address {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      border-top: 1px solid var(--rule);
+      margin-top: 24px;
+      padding-top: 22px;
+      font-style: normal;
+    }
+    #beranda .home-location-address > .icon {
+      width: 25px;
+      height: 25px;
+      margin-top: 2px;
+      color: var(--wine);
+    }
+    #beranda .home-location-address strong {
+      display: block;
+      color: var(--dark);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    #beranda .home-location-address span { color: var(--muted); }
+    #beranda .home-location-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 20px;
+      margin-top: 24px;
+    }
+    #beranda .home-location-map {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      background: var(--cream);
+      box-shadow: 0 12px 34px #3f191a12;
+    }
+    #beranda .home-location-map iframe {
+      display: block;
+      width: 100%;
+      height: clamp(310px, 32vw, 420px);
+      border: 0;
+    }
+    #beranda .home-location-map figcaption {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--cream);
+      color: var(--dark);
+      font-size: .88rem;
+    }
+    @media (max-width: 780px) {
+      #beranda .home-location-grid { grid-template-columns: minmax(0, 1fr); }
+      #beranda .home-location-map iframe { height: 320px; }
+    }
+    @media (max-width: 420px) {
+      #beranda .home-location-actions .btn { width: 100%; }
+      #beranda .home-location-map iframe { height: 290px; }
+    }
+  </style>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" width="0" height="0" aria-hidden="true">
@@ -483,6 +567,34 @@
           </div>
         </div>
       </div>
+      <section class="home-location" id="lokasi-sekretariat" aria-labelledby="lokasi-sekretariat-title">
+        <div class="wrap home-location-grid">
+          <div class="home-location-copy">
+            <p class="eyebrow">Lokasi Sekretariat</p>
+            <h2 class="title" id="lokasi-sekretariat-title">Kunjungi <em>Margasiswa</em></h2>
+            <p class="home-location-intro">Temukan rumah persaudaraan PMKRI Cabang Makassar, tempat kader bertumbuh, berdiskusi, dan berkumpul bersama.</p>
+            <address class="home-location-address">
+              <svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>
+              <div>
+                <strong>Margasiswa PMKRI Cabang Makassar</strong>
+                <span>Jl. Dr. Sutomo No. 8, Sawerigading, Kec. Ujung Pandang, Kota Makassar, Sulawesi Selatan 90113.</span>
+              </div>
+            </address>
+            <div class="home-location-actions">
+              <a class="btn wine" href="https://www.google.com/maps/dir/?api=1&amp;destination=Perhimpunan%20Mahasiswa%20Katolik%20Republik%20Indonesia%20(PMKRI)%2C%20Jl.%20Dr.%20Sutomo%20No.%208%2C%20Sawerigading%2C%20Makassar%2C%20Sulawesi%20Selatan%2C%20Indonesia&amp;destination_place_id=ChIJqUUsE6sCvy0R-1tSGQgi9Xc" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg> Petunjuk Arah</a>
+              <a class="textlink" href="https://www.google.com/maps/search/?api=1&amp;query=Perhimpunan%20Mahasiswa%20Katolik%20Republik%20Indonesia%20(PMKRI)%2C%20Jl.%20Dr.%20Sutomo%20No.%208%2C%20Sawerigading%2C%20Makassar%2C%20Sulawesi%20Selatan%2C%20Indonesia&amp;query_place_id=ChIJqUUsE6sCvy0R-1tSGQgi9Xc" target="_blank" rel="noopener noreferrer">Buka di Google Maps</a>
+            </div>
+          </div>
+          <figure class="home-location-map">
+            <iframe
+              title="Google Maps — Lokasi Margasiswa PMKRI Cabang Makassar"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3973.7715973002114!2d119.4128472!3d-5.1404355!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dbf02ab132c45a9%3A0x77f5220819525bfb!2sPerhimpunan%20Mahasiswa%20Katolik%20Republik%20Indonesia%20(PMKRI)!5e0!3m2!1sid!2sid!4v1798900890614!5m2!1sid!2sid"
+              width="640" height="420" loading="lazy" allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <figcaption><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg> Sekretariat Margasiswa · Makassar</figcaption>
+          </figure>
+        </div>
+      </section>
     </section>
     <section id="profil" aria-labelledby="profil-title" hidden>
       <div class="wrap intro space">
