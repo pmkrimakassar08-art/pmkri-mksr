@@ -589,6 +589,290 @@
       #pengurus #people .branch > .person { min-height: 100px; padding-block: 12px; gap: 10px; }
     }
   </style>
+
+  <style id="pmkri-modern-design">
+    /* Modern public-site layer. Layout remains compact; content and routes are preserved. */
+    :root {
+      --paper: #fffdf9;
+      --wine: #851b33;
+      --dark: #4c1022;
+      --ink: #251f21;
+      --muted: #5f5759;
+      --rule: #e6ded8;
+      --gold: #f7ce81;
+      --gold-dk: #ad7737;
+      --cream: #f6f2eb;
+      --site-shadow: 0 12px 35px rgba(62,25,33,.075), 0 1px 3px rgba(62,25,33,.06);
+      --site-ease: cubic-bezier(.22,.75,.26,1);
+    }
+    #topbar { background: #fffcf8; box-shadow: 0 1px 0 #33111d15, 0 4px 16px #42132006; }
+    #topbar .brand img { width: 58px; height: 58px; transform: none; }
+    #topbar .login-anggota-btn { background: #fff8f4; color: var(--wine); border: 1px solid #ddc7c9; }
+    #topbar .login-anggota-btn:hover { background: var(--wine); color: white; border-color: var(--wine); }
+    #utama .btn, #popup .btn { border-radius: 10px; }
+    #utama .btn.gold { background: linear-gradient(110deg,#f9d995,#edbc64); color: #451022; box-shadow: 0 4px 12px #1c040e24; }
+    #utama .btn.gold:hover { background: #ffe2a8; }
+    #utama .btn.line { background: #fffdf9; border-color: #d8c6c6; }
+    #utama .btn.line:hover { border-color: var(--wine); background: #f8eeed; }
+    #utama .eyebrow { letter-spacing: .135em; }
+    #utama .eyebrow:before { border-radius: 1px; }
+    #utama .title { letter-spacing: -.035em; }
+    @media (min-width: 981px) {
+      #topbar #navigasi { gap: clamp(4px, .9vw, 16px); }
+      #topbar #navigasi a { padding: 10px 14px; border-radius: 8px; line-height: 1.45; }
+      #topbar #navigasi a:hover { background: #f5eeeb; }
+      #topbar #navigasi a[aria-current] { background: #f5e8e8; }
+      #topbar #navigasi .nav-line { inset: auto 14px 4px; height: 2px; }
+    }
+    @media (max-width: 980px) {
+      #topbar #navigasi.open { padding-block: 9px 17px; }
+      #topbar #navigasi.open a { padding-inline: 10px; border-radius: 7px; }
+      #topbar #navigasi a[aria-current] { background: #f5e8e8; }
+      #topbar .menu { margin-right: 0; border: 1px solid #dfd4d0; background: #fffdf9; }
+    }
+
+    /* Beranda — editorial split layout and accessible gallery, with no cropped photos. */
+    #beranda { background: var(--paper); }
+    #beranda .hero {
+      background: radial-gradient(ellipse at 85% 30%,#9c2e4261,transparent 52%),
+                  linear-gradient(125deg,#3f0a19 0%,#641328 48%,#71182e 100%);
+      border-bottom: 3px solid #c8924f; overflow: hidden;
+    }
+    #beranda .hero::before {
+      inset: 0; height: auto; z-index: -3;
+      background: radial-gradient(ellipse at 14% 94%,#b33f352b, transparent 46%);
+    }
+    #beranda .hero::after {
+      inset: auto -155px -360px auto; width: 740px; height: 740px;
+      background: transparent; border: 1px solid #ffdc9e1c; border-radius: 50%;
+      box-shadow: 0 0 0 65px #ffdc9e08, 0 0 0 145px #ffdc9e06; z-index: -2;
+    }
+    #beranda .hero-inner {
+      display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+      align-items: center; gap: clamp(28px, 4vw, 64px); position: relative;
+      min-height: clamp(435px, 35vw, 520px); padding-block: 32px;
+    }
+    #beranda .hero-copy { min-width: 0; padding: 0; }
+    #beranda .hero .eyebrow { color: #f7ce81; }
+    #beranda .hero h1 {
+      font-size: clamp(3.4rem, 4.8vw, 5.25rem); line-height: .99;
+      letter-spacing: -.044em; margin: 17px 0 14px; font-weight: 600;
+    }
+    #beranda .hero h1 > span { color: #fff9ef; }
+    #beranda .hero h1 em { color: #f7d18c; font-size: 1.13em; font-weight: 530; }
+    #beranda .hero-motto { margin: 16px 0 20px; text-shadow: none; line-height: 1.42; }
+    #beranda .motto-first { color: #fff0d3; font-size: clamp(22px, 2vw, 27px); }
+    #beranda .motto-second { color: #ffdf9f; font-size: clamp(21px, 1.85vw, 25px); }
+    #beranda .actions { margin-top: 22px; gap: 10px; }
+    #beranda .actions .ghost { background: #ffffff0d; border-color: #ffffff5e; }
+    #beranda .actions .ghost:hover { background: #fff9ed; color: var(--dark); border-color: #fff9ed; }
+
+    #beranda .hero-gallery {
+      position: relative; min-width: 0; display: grid; grid-template-rows: minmax(0,1fr) auto;
+      overflow: hidden; padding: 8px; gap: 6px; background: #ffffff10;
+      border: 1px solid #f8d18c69; border-radius: 20px;
+      box-shadow: 0 20px 42px #23071350, inset 0 1px 0 #ffffff19;
+    }
+    #beranda .hero-gallery .photos {
+      position: relative; inset: auto; height: clamp(260px, 25.7vw, 390px); width: 100%;
+      border-radius: 13px; isolation: isolate; z-index: 0; background: #2d0d1a;
+      container-type: normal; overflow: hidden; pointer-events: auto;
+    }
+    #beranda .hero-gallery .photos img {
+      inset: 0; margin: auto; width: 100%; height: 100%; max-width: 100%;
+      max-height: 100%; object-fit: contain; object-position: center; mask-image: none;
+      filter: none; opacity: 0; transition: opacity .68s var(--site-ease); animation: none;
+    }
+    #beranda .hero-gallery .photos img.show { opacity: 1; animation: none; }
+    #beranda .hero-gallery .latar-foto { filter: blur(25px) brightness(.51); inset: -35px; transition: opacity .68s ease; }
+    #beranda .hero .hero-gallery .slide-tools {
+      position: static; inset: auto; display: flex !important; align-items: center;
+      justify-content: space-between; gap: 6px; width: 100%; min-width: 0; padding: 0 5px;
+    }
+    #beranda .hero-gallery .indicators { flex: 1 1 auto; justify-content: flex-start; gap: 3px; min-width: 0; margin: 0; }
+    #beranda .hero-gallery .indicators button { flex: 0 0 22px; width: 22px; height: 40px; min-width: 0; }
+    #beranda .hero-gallery .indicators button::before { width: 7px; height: 7px; margin-inline: auto; background: #ffffff75; }
+    #beranda .hero-gallery .indicators button[aria-pressed=true]::before { width: 18px; background: #f7ce81; }
+    #beranda .hero-gallery .indicators button:hover::before { background: #fff7e3; }
+    #beranda .hero-gallery .lens { gap: 5px; flex: 0 0 auto; }
+    #beranda .hero-gallery .lens .round, #beranda .hero-gallery .zoom {
+      height: 36px; width: 36px; margin: 0; border: 1px solid #ffffff40;
+      background: #ffffff0b; color: #fff9ef; backdrop-filter: none;
+    }
+    #beranda .hero-gallery .lens .round:hover, #beranda .hero-gallery .zoom:hover {
+      background: #fff9ef; color: var(--dark); border-color: #fff9ef;
+    }
+    #beranda .hero-gallery .lens .icon { width: 18px; height: 18px; }
+    #beranda .hero-gallery :focus-visible, #beranda .hero-copy :focus-visible { outline-color: #ffe0a0; outline-offset: 2px; }
+
+    /* Tiga Benang Merah and map: compact cards with consistent alignment. */
+    #beranda .values { background: #fbf8f3; border-bottom: 1px solid #ece2d7; padding-block: 18px 22px; }
+    #beranda .values .ribbon { font-size: .8rem; margin-bottom: 13px; }
+    #beranda .values .trio { gap: 10px; }
+    #beranda .values .trio > div {
+      position: relative; display: flex; flex-direction: row; padding: 14px 16px; text-align: left;
+      justify-content: flex-start; align-items: center; min-height: 75px;
+      background: #fffdf9; border: 1px solid #e8ded4; border-radius: 11px;
+      box-shadow: 0 3px 9px #51232107; overflow: hidden;
+    }
+    #beranda .values .trio > div::before { content: ""; width: 3px; height: 30px; margin-right: 1px; background: linear-gradient(#b78443,#7a2133); border-radius: 2px; flex: none; }
+    #beranda .values .trio > div { gap: 12px; }
+    #beranda .values .trio h3 { font-family: var(--body); font-size: 1.07rem; font-weight: 750; color: var(--dark); margin-bottom: 3px; }
+    #beranda .values .trio p { font-size: .89rem; color: var(--muted); line-height: 1.45; }
+    #beranda .home-location { background: linear-gradient(180deg,#fffdf9,#fcf7ee); border: 0; }
+    #beranda .home-location-address { padding: 13px; border: 1px solid #e9ddd2; background: #fffdf9; border-radius: 11px; }
+    #beranda .home-location-address > .icon { color: var(--wine); }
+    #beranda .home-location-map { border-radius: 16px; box-shadow: var(--site-shadow); border-color: #e2d6cc; }
+    #beranda .home-location-map figcaption { padding: 11px 15px; background: #fffdf9; color: var(--dark); border-top: 1px solid #e7ddd3; font-weight: 620; }
+
+    /* Profil Cabang */
+    #utama #profil {
+      background: radial-gradient(ellipse at 0 0,#f1e4d7 0,transparent 46%),#faf7f2;
+    }
+    #utama #profil .intro { gap: clamp(27px, 4.4vw, 70px); }
+    #profil .portrait { width: 100%; max-width: 530px; background: #fffdf9; border: 1px solid #e6d9cf; padding: 9px; border-radius: 18px; box-shadow: var(--site-shadow); }
+    #profil .portrait img { border-radius: 10px; }
+    #profil .portrait figcaption { padding: 2px 5px 4px; margin-top: 8px; }
+    #profil .tabbar { background: #ece5dc; border: 1px solid #e1d6cd; border-radius: 10px; padding: 3px; gap: 3px; justify-content: space-between; }
+    #profil .tabbar button { flex: 1; min-width: 0; min-height: 40px; padding: 6px 4px; border: 1px solid transparent; border-radius: 7px; font-size: .91rem; color: #514649; text-align: center; }
+    #profil .tabbar button[aria-selected=true] { background: #fffdf9; color: var(--wine); border-color: #e7d9ce; box-shadow: 0 2px 5px #4822260b; }
+    #profil .tabbar button:hover { color: var(--wine); }
+    #profil .about-text { color: var(--ink); }
+
+    /* Pengurus: clean organization cards, keep the existing chart and connections. */
+    #utama:has(> #pengurus:not([hidden])) { background: radial-gradient(ellipse at 60% -30%,#f0e6d6,transparent 70%), #faf7f2; }
+    #utama #pengurus .section-head { border-color: #e2d8ce; }
+    #pengurus .search { background: #fffdf9; border-color: #e0d3c9; border-radius: 10px; box-shadow: 0 2px 8px #341a2208; }
+    #pengurus #people { --line: #c7a77d; }
+    #pengurus #people .person { border-radius: 13px; box-shadow: 0 5px 16px #4213200e; }
+    #pengurus #people .leaders .person { background: linear-gradient(125deg,#812039,#641229); border: 1px solid #8b2940; }
+    #pengurus #people .leaders .person.chair { background: linear-gradient(125deg,#501022,#741d31); border: 1px solid #d2a465; box-shadow: 0 6px 18px #41112120, inset 0 0 0 3px #ffffff0d; }
+    #pengurus #people .leaders .person .monogram { border-color: #efc883; }
+    #pengurus #people .branch > .person { background: #fffdf9; border: 1px solid #e5d9cf; border-top: 3px solid #932e46; }
+    #pengurus #people .branch .person .monogram { background: #f4e8e5; border-color: #e9d0cf; }
+    #pengurus #people button.institution { border-radius: 10px; background: #f6eadb; box-shadow: inset 0 0 0 1px #dfcfb5; color: #684020; }
+    #pengurus #people button.institution.campuses { background: #f4e5e6; color: #7e1931; box-shadow: inset 0 0 0 1px #e3c4c8; }
+    #pengurus #people button.institution:is(:hover,:focus-visible,[aria-expanded=true]) { background: #7e1931; color: #fff; box-shadow: 0 4px 12px #4c0b1920; }
+    #pengurus #people button.institution:is(:hover,:focus-visible,[aria-expanded=true]) svg { stroke: currentColor; }
+    #pengurus #people .person:is(:hover,:focus-visible,:focus-within) { filter: none; border-color: #c6a16a; box-shadow: 0 8px 18px #51212e17,0 0 0 1px #c6a16a; }
+
+    /* Kegiatan: cards with category chips, consistent media and readable hierarchy. */
+    #utama #kegiatan { background: linear-gradient(180deg,#faf7f2,#f5f0e9); }
+    #kegiatan .story-grid { align-items: stretch; }
+    #kegiatan .event {
+      display: flex; flex-direction: column; align-self: stretch; height: 100%;
+      min-width: 0; padding: 9px 9px 17px; background: #fffdf9;
+      border: 1px solid #e7dcd3; border-radius: 15px; box-shadow: 0 4px 14px #48222609;
+      transition: box-shadow .28s var(--site-ease), border-color .25s, transform .28s var(--site-ease);
+    }
+    #kegiatan .shot { width: 100%; border-radius: 9px; }
+    #kegiatan .eventmeta { padding-inline: 7px; margin: 12px 0 8px; gap: 8px; }
+    #kegiatan .eventmeta b { background: #f4e6e6; color: #7f1b34; padding: 3px 8px; border-radius: 6px; font-size: .83rem; }
+    #kegiatan .eventmeta b::after { display: none; }
+    #kegiatan .headline { padding-inline: 7px; font-weight: 640; }
+    #kegiatan .event:hover .shot { transform: none; box-shadow: none; }
+    #kegiatan .filters button { border-color: #e0d4ca; background: #fffdf9; }
+    #kegiatan .filters button:hover { border-color: var(--wine); color: var(--wine); }
+    #kegiatan .filters button[aria-pressed=true] { background: var(--wine); border-color: var(--wine); color: white; box-shadow: 0 3px 8px #5c12271c; }
+    #kegiatan .event:focus-visible { border-color: var(--wine); }
+
+    /* Kontak and dialog surfaces */
+    #kontak {
+      background: radial-gradient(ellipse at 14% 0,#a1344855,transparent 50%),
+                  linear-gradient(125deg,#430c1e,#75182e);
+    }
+    #kontak .channels { padding: 11px 19px; border: 1px solid #ffffff26; border-radius: 17px; background: #ffffff0c; box-shadow: 0 16px 40px #2006111c; }
+    #kontak .channel { align-items: flex-start; border-radius: 8px; padding-inline: 8px; }
+    #kontak .channel > .icon {
+      width: 38px; height: 38px; padding: 9px; background: #ffffff0d;
+      border: 1px solid #f7ce813b; border-radius: 10px; color: #f7ce81;
+    }
+    #kontak .channel > div { min-width: 0; flex: 1; }
+    #kontak .channel h3 { color: #f7d18c; }
+    #kontak .channel + .channel { border-top: 1px solid #ffffff1c; border-radius: 0; }
+    #kontak a.channel:hover { background: #ffffff0e; }
+    #kontak .site-end { background: #310918; border-top: 1px solid #f9deaa20; }
+    #kontak .site-end .wrap > span { color: #ead9dd; }
+    #popup { border-radius: 17px; box-shadow: 0 24px 70px #21061166; }
+    #popup::backdrop { background: #210611a8; backdrop-filter: blur(6px); }
+    #popup :is(.bio-head,.unit-head) { background: linear-gradient(125deg,#501022,#7c2036); border-bottom: 2px solid #e6bc73; }
+    #popup .close { border: 1px solid #eaddd6; }
+
+    /* Motion — brisk, restrained and opt-out respectful. */
+    #sweep.running { display: none; } /* Replace the large page wipe with the existing short page transition. */
+    @keyframes pmkri-rise { from { opacity: .3; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @keyframes pmkri-gallery-in { from { opacity: .4; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: no-preference) {
+      #beranda .hero-copy > .eyebrow { animation: pmkri-rise .45s var(--site-ease) both; }
+      #beranda .hero-copy h1 { animation: pmkri-rise .55s var(--site-ease) .06s both; }
+      #beranda .hero h1 > span, #beranda .hero h1 em { animation: none; }
+      #beranda .hero-copy .hero-motto { animation: pmkri-rise .5s var(--site-ease) .13s both; }
+      #beranda .hero-copy .actions { animation: pmkri-rise .45s var(--site-ease) .2s both; }
+      #beranda .hero-gallery { animation: pmkri-gallery-in .6s var(--site-ease) .1s both; }
+      #beranda .hero-gallery .slide-tools { animation: none; }
+      #beranda .values .trio > div { animation: pmkri-rise .38s var(--site-ease) calc(.12s + var(--i,0)*55ms) both; }
+      #pengurus #people .person { transition: box-shadow .26s var(--site-ease), border-color .26s, transform .26s var(--site-ease); }
+      #kontak a.channel { transition: background .24s, transform .24s var(--site-ease); }
+      #profil .tabbar button { transition: background .24s, color .24s, box-shadow .24s; }
+    }
+    @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+      #kegiatan .event:hover { transform: translateY(-4px); box-shadow: 0 14px 30px #55233815; border-color: #c9a8a7; }
+      #pengurus #people .person:hover { transform: translateY(-3px); }
+      #kontak a.channel:hover { transform: translateX(3px); }
+    }
+
+    @media (max-width: 980px) {
+      #topbar .brand img { width: 53px; height: 53px; }
+      #beranda .hero-inner { gap: 24px; min-height: 385px; }
+      #beranda .hero h1 { font-size: clamp(2.65rem, 4.65vw, 3.65rem); }
+      #beranda .hero-gallery .photos { height: clamp(225px, 27vw, 330px); }
+      #beranda .hero .hero-gallery .slide-tools { flex-wrap: wrap; justify-content: center; }
+      #beranda .hero-gallery .indicators { flex: 0 0 auto; justify-content: center; }
+      #beranda .hero-gallery .lens { justify-content: center; }
+      #profil .portrait { max-width: 640px; }
+      #profil .tabbar button { font-size: .95rem; }
+    }
+    @media (max-width: 740px) {
+      #topbar .brand img { width: 49px; height: 49px; }
+      #beranda .hero-inner { grid-template-columns: minmax(0,1fr); min-height: 0; padding-block: 30px 24px; gap: 23px; }
+      #beranda .hero h1 { font-size: clamp(2.7rem, 10vw, 4rem); margin-bottom: 12px; }
+      #beranda .hero-copy .hero-motto { margin: 13px 0 16px; }
+      #beranda .motto-first { font-size: 22px; }
+      #beranda .motto-second { font-size: 21px; }
+      #beranda .actions { margin-top: 16px; }
+      #beranda .hero-gallery { padding: 6px; border-radius: 14px; gap: 4px; }
+      #beranda .hero-gallery .photos { height: clamp(195px, 50vw, 320px); border-radius: 9px; }
+      #beranda .hero-gallery .lens .round, #beranda .hero-gallery .zoom { width: 42px; height: 42px; }
+      #beranda .hero-gallery .indicators button { flex-basis: 23px; width: 23px; height: 42px; }
+      #beranda .values .trio > div { padding: 12px; min-height: 64px; }
+      #beranda .values .trio > div + div { margin-top: 0; }
+      #beranda .home-location-address { margin-top: 15px; padding: 12px; }
+      #profil .tabbar button { min-height: 44px; }
+      #profil .portrait { border-radius: 14px; }
+      #kontak .channels { padding: 5px 10px; border-radius: 14px; }
+      #kontak .channel { padding-inline: 3px; gap: 12px; }
+      #kontak .channel > .icon { width: 35px; height: 35px; padding: 8px; }
+      #kegiatan .event { padding-bottom: 14px; }
+    }
+    @media (max-width: 640px) {
+      #beranda .values .trio { gap: 7px; }
+      #beranda .values .trio > div { padding: 10px 12px; min-height: 61px; border: 1px solid #e8ded4; }
+    }
+    @media (max-width: 420px) {
+      #beranda .hero .hero-gallery .slide-tools { justify-content: center; flex-wrap: wrap; gap: 0 8px; padding: 0; }
+      #beranda .hero-gallery .indicators { width: 100%; }
+      #beranda .hero-gallery .indicators button { height: 29px; }
+      #beranda .hero h1 { font-size: clamp(2.34rem, 10.05vw, 2.85rem); }
+      #beranda .motto-first { font-size: 21px; }
+      #profil .tabbar button { font-size: .78rem; overflow-wrap: anywhere; }
+      #kontak .channel > .icon { width: 32px; height: 32px; padding: 7px; }
+    }
+    @media (scripting:none) { #beranda .hero .hero-gallery .slide-tools { display: none !important; } }
+    @media (prefers-reduced-motion: reduce) {
+      #beranda .hero * { animation: none !important; transition: none !important; }
+    }
+  </style>
+
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" width="0" height="0" aria-hidden="true">
@@ -683,16 +967,6 @@
   <main id="utama">
     <section id="beranda" aria-label="Beranda" hidden>
       <div class="hero">
-        <div class="photos" aria-hidden="true">
-          <img src="assets/keluarga.png" alt="" fetchpriority="high" class="show">
-          <img src="assets/bosowa.jpg" alt="">
-          <img src="assets/pangamaseang.jpg" alt="">
-          <img src="assets/kegiatan1.png" alt="">
-          <img src="assets/kegiatan2.png" alt="">
-          <img src="assets/kegiatan3.png" alt="">
-          <img src="assets/kegiatan4.png" alt="">
-          <img src="assets/kegiatan5.png" alt="">
-        </div>
         <div class="wrap hero-inner">
           <div class="hero-copy">
             <p class="eyebrow">Sanctus Albertus Magnus</p>
@@ -709,28 +983,40 @@
               <a href="#kegiatan" class="btn ghost"><svg class="icon" aria-hidden="true"><use href="#i-calendar-days"/></svg> Lihat Kegiatan</a>
             </div>
           </div>
-          <div class="slide-tools" role="group" aria-label="Galeri foto cabang">
-            <div class="indicators">
-              <button type="button" aria-label="Foto bersama PMKRI Makassar" aria-pressed="true"></button>
-              <button type="button" aria-label="Foto penerimaan anggota baru Universitas Bosowa" aria-pressed="false"></button>
-              <button type="button" aria-label="Foto bakti sosial Pangamaseang" aria-pressed="false"></button>
-              <button type="button" aria-label="Foto kegiatan 1" aria-pressed="false"></button>
-              <button type="button" aria-label="Foto kegiatan 2" aria-pressed="false"></button>
-              <button type="button" aria-label="Foto kegiatan 3" aria-pressed="false"></button>
-              <button type="button" aria-label="Foto kegiatan 4" aria-pressed="false"></button>
-              <button type="button" aria-label="Foto kegiatan 5" aria-pressed="false"></button>
+          <div class="hero-gallery">
+            <div class="photos" aria-hidden="true">
+              <img src="assets/keluarga.png" alt="" fetchpriority="high" class="show">
+              <img src="assets/bosowa.jpg" alt="">
+              <img src="assets/pangamaseang.jpg" alt="">
+              <img src="assets/kegiatan1.png" alt="">
+              <img src="assets/kegiatan2.png" alt="">
+              <img src="assets/kegiatan3.png" alt="">
+              <img src="assets/kegiatan4.png" alt="">
+              <img src="assets/kegiatan5.png" alt="">
             </div>
-            <div class="lens">
-              <button id="putar-foto" class="round" type="button" aria-label="Jeda pergantian foto" hidden>
-                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-                  <path class="jeda" d="M5 4h5v16H5zM14 4h5v16h-5z"/>
-                  <path class="putar" d="M6 3.5 21 12 6 20.5z"/>
-                </svg>
-              </button>
-              <button class="zoom" type="button" aria-label="Perbesar foto" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button>
-              <span class="visually" aria-live="polite" id="slide-status"></span>
-              <button class="round" type="button" aria-label="Foto sebelumnya" data-slide="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
-              <button class="round" type="button" aria-label="Foto berikutnya" data-slide="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            <div class="slide-tools" role="group" aria-label="Galeri foto cabang">
+              <div class="indicators">
+                <button type="button" aria-label="Foto bersama PMKRI Makassar" aria-pressed="true"></button>
+                <button type="button" aria-label="Foto penerimaan anggota baru Universitas Bosowa" aria-pressed="false"></button>
+                <button type="button" aria-label="Foto bakti sosial Pangamaseang" aria-pressed="false"></button>
+                <button type="button" aria-label="Foto kegiatan 1" aria-pressed="false"></button>
+                <button type="button" aria-label="Foto kegiatan 2" aria-pressed="false"></button>
+                <button type="button" aria-label="Foto kegiatan 3" aria-pressed="false"></button>
+                <button type="button" aria-label="Foto kegiatan 4" aria-pressed="false"></button>
+                <button type="button" aria-label="Foto kegiatan 5" aria-pressed="false"></button>
+              </div>
+              <div class="lens">
+                <button id="putar-foto" class="round" type="button" aria-label="Jeda pergantian foto" hidden>
+                  <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+                    <path class="jeda" d="M5 4h5v16H5zM14 4h5v16h-5z"/>
+                    <path class="putar" d="M6 3.5 21 12 6 20.5z"/>
+                  </svg>
+                </button>
+                <button class="zoom" type="button" aria-label="Perbesar foto" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button>
+                <span class="visually" aria-live="polite" id="slide-status"></span>
+                <button class="round" type="button" aria-label="Foto sebelumnya" data-slide="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                <button class="round" type="button" aria-label="Foto berikutnya" data-slide="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+              </div>
             </div>
           </div>
         </div>
@@ -901,9 +1187,9 @@
     </div>
   </dialog>
   <script>
-    // Foto otomatis di Beranda. Ubah angka 5 untuk mengatur durasi tiap foto.
+    // Galeri otomatis, dengan waktu yang cukup untuk membaca dan melihat setiap foto.
     document.addEventListener("DOMContentLoaded", () => {
-      const durasiFoto = 1.2; // detik
+      const durasiFoto = 5; // detik
       const beranda = document.getElementById("beranda");
       const galeri = beranda.querySelector(".hero");
       const kontrol = galeri.querySelector(".slide-tools");
@@ -971,6 +1257,34 @@
       window.addEventListener("pageshow", jadwalkan);
       aturJeda(jeda);
     });
+
+    // Munculkan area lokasi saat pertama kali terlihat. Tidak menyembunyikan konten bila JS/motion tidak tersedia.
+    (() => {
+      if (!("IntersectionObserver" in window) || !Element.prototype.animate) return;
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (motion.matches) return;
+      const main = document.getElementById("utama");
+      const targets = document.querySelectorAll("#beranda .home-location-copy, #beranda .home-location-map");
+      const running = new Set();
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          if (motion.matches) continue;
+          const animation = entry.target.animate(
+            [{opacity: .65, transform: "translateY(12px)"}, {opacity: 1, transform: "none"}],
+            {duration: 440, easing: "cubic-bezier(.22,.75,.26,1)"}
+          );
+          running.add(animation);
+          animation.onfinish = animation.oncancel = () => running.delete(animation);
+        }
+      }, {root: main, threshold: .14});
+      targets.forEach(target => observer.observe(target));
+      motion.addEventListener("change", () => {
+        if (motion.matches) { observer.disconnect(); running.forEach(animation => animation.cancel()); }
+      });
+    })();
+
   </script>
 </body>
 </html>
