@@ -112,13 +112,9 @@ function openDetail(kind,html,trigger,direction=0) {
   $(".close").focus({preventScroll:true});
   if(!canAnimate())return;
   if(entering){
-    const from=trigger?.getBoundingClientRect();
-    const to=pop.getBoundingClientRect();
-    const dx=from?(from.x+from.width/2-to.x-to.width/2)*.32:0;
-    const dy=from?(from.y+from.height/2-to.y-to.height/2)*.32:18;
-    dialogStart={opacity:0,transform:"translate("+dx+"px,"+dy+"px) scale(.78)"};
+    dialogStart={opacity:0,transform:"translateY(8px) scale(.985)"};
     dialogMotion=pop.animate([dialogStart,{opacity:1,transform:"none"}],
-      {duration:390,easing});
+      {duration:265,easing});
   }else{
     const panel=direction?$(".bio-title",detail):detail;
     dialogMotion=panel.animate([
@@ -193,7 +189,7 @@ function indicatePage(index){
   glide=navLine.animate([
     {transform:"translateX("+(from.left-to.left)+"px) scaleX("+from.width/to.width+")",backgroundColor:"#c68e3d"},
     {transform:"none",backgroundColor:"#831128"}
-  ],{duration:460,easing});
+  ],{duration:280,easing});
 }
 
 // The page changes immediately. All motion is decorative and can be interrupted.
@@ -213,13 +209,10 @@ function showPage(index){
   if(previous===-1)return;
   page.focus({preventScroll:true});
   if(previous===index || !canAnimate())return;
-  const direction=Math.sign(index-previous);
-  sweep.classList.toggle("backward",direction<0);
-  sweep.classList.add("running");
   transition=page.animate([
-    {opacity:.34,transform:"translateX("+(direction*24)+"px)"},
+    {opacity:.72,transform:"translateY(6px)"},
     {opacity:1,transform:"none"}
-  ],{duration:425,easing});
+  ],{duration:280,easing});
 }
 reducedMotion.addEventListener("change",()=>{
   if(!reducedMotion.matches)return;
@@ -244,7 +237,7 @@ document.addEventListener("click",event=>{
   const control=event.target.closest("button,a");
   if(!control)return;
   if(control.animate && !reducedMotion.matches){
-    control.animate([{scale:".96"},{scale:"1"}],{duration:230,easing:"ease-out"});
+    control.animate([{scale:".985"},{scale:"1"}],{duration:160,easing:"ease-out"});
   }
   if(!control.matches('a[href^="#"]'))return;
   if(control.hash==="#utama"){
@@ -273,10 +266,9 @@ function changeSlide(i){
   photoMove?.cancel();
   if(canAnimate()){
     const next=shots[slide];
-    const dir=i>previous?1:-1;
     photoMove=next.animate(
-      [{translate:dir*2+"% 0",opacity:.25},{translate:"0 0",opacity:1}],
-      {duration:650,easing}
+      [{opacity:.45},{opacity:1}],
+      {duration:480,easing}
     );
   }
   shots.forEach((image,k)=>image.classList.toggle("show",k===slide));
@@ -286,8 +278,8 @@ function changeSlide(i){
 dots.forEach((button,i)=>button.addEventListener("click",()=>changeSlide(i)));
 all("[data-slide]").forEach(button=>button.addEventListener("click",()=>changeSlide(slide+Number(button.dataset.slide))));
 let point;
-$(".hero").addEventListener("touchstart",e=>{point=e.touches[0]},{passive:true});
-$(".hero").addEventListener("touchend",e=>{
+$(".hero-gallery").addEventListener("touchstart",e=>{point=e.touches[0]},{passive:true});
+$(".hero-gallery").addEventListener("touchend",e=>{
   if(!point)return;
   const x=e.changedTouches[0].clientX-point.clientX, y=e.changedTouches[0].clientY-point.clientY;
   if(Math.abs(x)>60 && Math.abs(x)>Math.abs(y)*1.65)changeSlide(slide+(x<0?1:-1));
@@ -350,6 +342,32 @@ more.addEventListener("click",()=>{
   else all(".event")[3]?.focus({preventScroll:true});
 });
 renderEvents();
+
+/* Beranda uses the same real article data as Kegiatan, ordered by date. */
+function renderHomeNews(){
+  const home=$("#home-news-list");
+  if(!home)return;
+  const months=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  const dateKey=item=>{
+    const year=Number(item.tanggal.match(/\b\d{4}\b/)?.[0]||0);
+    const lastMatch=[...item.tanggal.matchAll(new RegExp("(\\d{1,2})\\s+("+months.join("|")+")","gi"))].at(-1);
+    if(!lastMatch)return year*10000;
+    const month=months.findIndex(m=>m.toLowerCase()===lastMatch[2].toLowerCase())+1;
+    return year*10000+month*100+Number(lastMatch[1]);
+  };
+  const list=[...kegiatan].sort((a,b)=>dateKey(b)-dateKey(a)).slice(0,3);
+  home.replaceChildren(...list.map((item,i)=>{
+    const el=document.createElement("button");
+    el.type="button";
+    el.className="event home-event";
+    el.style.setProperty("--i",i);
+    el.setAttribute("aria-haspopup","dialog");
+    el.innerHTML='<span class="shot"><img loading="lazy" width="600" height="360" src="'+item.foto+'" alt="'+plain(item.alt)+'"></span>'+meta(item)+'<span class="headline">'+plain(item.judul)+'</span>';
+    el.addEventListener("click",()=>showStory(item,el));
+    return el;
+  }));
+}
+renderHomeNews();
 
 // Pemetaan berdasarkan jabatan agar data dan foto dari editor lama tetap berpasangan.
 // Pengurus dari GitHub tetap dimuat dari pengurus.js, tanpa menyalin data pribadi ke script.js.
