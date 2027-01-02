@@ -392,6 +392,203 @@
       #beranda .home-location-map iframe { height: 290px; }
     }
   </style>
+
+  <style id="pmkri-compact-layout">
+    /* Compact layout for the five public pages. No UI scaling or feature changes. */
+    :root {
+      font-size: 93.75%;
+      --head: 72px;
+      --space: clamp(52px, 6vw, 92px);
+      --gutter: clamp(24px, 7vw, 112px);
+    }
+    #topbar .navwrap { gap: 18px; }
+    #topbar .brand img { width: var(--head); height: var(--head); }
+    #topbar #navigasi { gap: clamp(19px, 2.5vw, 40px); }
+    #topbar #navigasi a { padding-block: 11px; }
+    #topbar .login-anggota-btn { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+    #topbar .login-anggota-btn svg { width: 19px; height: 19px; }
+    #utama .wrap { width: min(1120px, 100% - var(--gutter)*2); }
+    #utama .btn, #popup .btn { min-height: 44px; padding: 10px 20px; gap: 8px; }
+    #utama .title { font-size: clamp(2.35rem, 3.25vw, 3.6rem); margin-top: 10px; }
+    #utama .eyebrow { gap: 11px; }
+    #utama .eyebrow::before { width: 34px; }
+    #utama .section-head { margin-bottom: 30px; gap: 20px 32px; }
+
+    /* Beranda */
+    #beranda .hero-inner {
+      min-height: clamp(465px, 35.5vw, 610px);
+      padding-block: clamp(46px, 4.5vw, 78px) clamp(59px, 5.8vw, 98px);
+    }
+    #beranda .hero h1 { font-size: clamp(3.85rem, 5.55vw, 5.85rem); margin: 17px 0 .3em; }
+    #beranda .hero h1 em { font-size: 1.10em; }
+    #beranda .hero-motto { margin: 16px 0 20px; }
+    #beranda .motto-first { font-size: 27px; }
+    #beranda .motto-second { font-size: 25px; }
+    #beranda .actions { margin-top: 23px; gap: 10px; }
+    #beranda .values { padding-block: 16px 18px; }
+    #beranda .values .ribbon { margin-bottom: 11px; font-size: 11px; }
+    #beranda .values .trio h3 { font-size: 19px; margin-bottom: 4px; }
+    #beranda .values .trio p { font-size: 13px; }
+    #beranda .home-location { padding-block: clamp(30px, 4.6vw, 62px); }
+    #beranda .home-location-grid { gap: clamp(23px, 4vw, 52px); }
+    #beranda .home-location .title { margin-bottom: 15px; }
+    #beranda .home-location-address { gap: 11px; margin-top: 18px; padding-top: 16px; font-size: 1rem; }
+    #beranda .home-location-address > .icon { width: 22px; height: 22px; }
+    #beranda .home-location-actions { margin-top: 18px; gap: 10px 16px; }
+    #beranda .home-location-map iframe { height: clamp(265px, 27vw, 350px); }
+    #beranda .home-location-map figcaption { padding: 9px 13px; }
+
+    /* Profil Cabang */
+    #utama #profil .intro { padding-block: clamp(29px, 5.2vh, 68px); gap: clamp(30px, 4.7vw, 78px); }
+    #profil .portrait { width: 100%; max-width: 520px; margin-inline: auto; }
+    #profil .portrait img { border-radius: 12px; }
+    #profil .tabbar { margin-top: 18px; }
+    #profil .tabbar button { min-height: 44px; }
+    #profil .about-text { min-height: 228px; padding-top: 16px; }
+    #profil .about-text p { font-size: 1rem; line-height: 1.62; }
+    #profil .about-text p+p { margin-top: 11px; }
+    #profil #buku-saku .btn { min-height: 44px; padding: 9px 13px; }
+
+    /* Pengurus. Extra selector specificity is intentional because the existing
+       organization chart loads its own styles after the document is parsed. */
+    #utama #pengurus {
+      width: min(1240px, 100% - 2 * clamp(16px, 4vw, 62px));
+      padding-block: clamp(14px, 5.5vh, 32px) clamp(20px, 3vh, 34px);
+    }
+    #utama #pengurus .section-head { margin-bottom: clamp(18px, 3.2vh, 36px); padding-bottom: 12px; }
+    #utama #board-heading { margin: 0; font-size: clamp(2.2rem, min(4.35vw, 5.5vh), 3.5rem); }
+    #pengurus .search { width: 280px; padding-inline: 12px; gap: 10px; }
+    #pengurus .search input { min-height: 44px; }
+    #pengurus #people { --stem: clamp(16px, 2.8vh, 29px); --gap: clamp(5px, .6vw, 9px); }
+    #pengurus #people .more-units .person { min-height: 68px; padding: 12px 19px; }
+    #pengurus #people .attached-unit .person { padding: 11px 7px; gap: 8px; }
+    #pengurus #people .lpmb-panel .lpmb-member { padding: 12px 7px; gap: 8px; }
+    @media (min-width: 960px) {
+      #pengurus #people { --avatar: clamp(44px, 5.5vh, 58px); }
+      #pengurus #people .leaders { column-gap: clamp(26px, 4.3vw, 68px); }
+      #pengurus #people .leaders .person { min-height: clamp(88px, 11vh, 116px); padding: 13px 16px; gap: 12px; }
+      #pengurus #people .leaders .person strong { font-size: clamp(1.1rem, 1.4vw, 1.34rem); }
+      #pengurus #people .person .office, #pengurus #people .person small { font-size: clamp(.875rem, 1vw, .98rem); }
+      #pengurus #people .divisions .branch > .person {
+        min-height: clamp(168px, 21.5vh, 218px);
+        padding: clamp(13px, 2vh, 24px) 7px;
+        gap: clamp(9px, 1.35vh, 17px);
+      }
+      #pengurus #people .divisions .branch > .person strong { font-size: clamp(1.02rem, 1.2vw, 1.2rem); }
+      #pengurus #people .branch .person .office, #pengurus #people .branch .person small { margin-bottom: 6px; }
+      #pengurus #people button.institution { min-height: 46px; padding: 8px 5px; }
+    }
+    #pengurus #people.search-results { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 340px)); gap: 17px; }
+    #pengurus #people.search-results .branch .person { min-height: 90px; padding: 14px; gap: 11px; }
+
+    /* Kegiatan */
+    #utama #kegiatan { padding-block: clamp(29px, 5.2vh, 68px); }
+    #kegiatan .story-grid { gap: 29px 21px; }
+    #kegiatan .shot { border-radius: 10px; }
+    #kegiatan .eventmeta { margin: 13px 0 7px; gap: 9px; }
+    #kegiatan .headline { font-size: clamp(1.25rem, 1.55vw, 1.5rem); line-height: 1.24; }
+    #kegiatan .filters button { min-height: 40px; padding: 8px 13px; }
+    #kegiatan .more { margin-top: 32px; }
+
+    /* Kontak */
+    #utama #kontak > .split { padding-block: clamp(30px, 5.5vh, 75px); gap: clamp(30px, 5vw, 80px); }
+    #utama #kontak .title { font-size: clamp(2.75rem, 4.5vw, 4.5rem); }
+    #kontak .contact-desc { font-size: 1.065rem; margin: 15px 0 21px; }
+    #kontak .channel { gap: 15px; padding-block: 14px; }
+    #kontak .channel > .icon { width: 22px; height: 22px; }
+    #kontak .channel span, #kontak .channel address { font-size: 1.03rem; }
+    #kontak .site-end { padding-block: 22px; }
+    #kontak .site-end .brand img { width: 40px; height: 40px; }
+
+    /* Dialogs on public pages only */
+    #popup { width: min(530px, 100vw - 32px); border-radius: 13px; }
+    #popup.story-mode { width: min(630px, 100vw - 30px); }
+    #popup.gallery-mode { width: min(990px, 100vw - 30px); }
+    #popup.unit-mode { width: min(465px, 100vw - 28px); }
+    #popup .surface { --pad: clamp(18px, 2.8vw, 32px); }
+    #popup .bio-title .monogram:has(img) { width: 90px; height: 90px; }
+    #popup .bio-main dl div { padding-block: 10px; }
+    #popup .unit-head { padding: 22px 66px 22px 24px; }
+    #popup .unit-body { padding: 8px 24px 12px; }
+    #popup .unit-roles div, #popup .campus-list li { padding-block: 14px; }
+
+    @media (max-width: 1150px) {
+      :root { --head: 68px; --gutter: 5vw; }
+      #topbar #navigasi { gap: 20px; }
+      #utama #pengurus { width: calc(100% - 2 * clamp(16px, 3.4vw, 48px)); }
+    }
+    @media (max-width: 980px) {
+      #topbar #navigasi.open { gap: 0; padding-block: 8px 14px; }
+      #topbar #navigasi a { min-height: 44px; display: flex; align-items: center; }
+      #beranda .hero h1 { font-size: 6.6vw; }
+      #profil .about-text { min-height: 0; }
+      #pengurus #people { --stem: 17px; --gap: 10px; }
+      #pengurus #people .divisions .branch .institution { min-height: 46px; }
+    }
+    @media (max-width: 780px) {
+      #pengurus .search { width: 100%; }
+      #utama #board-heading { font-size: clamp(1.95rem, 7.8vw, 2.6rem); }
+      #beranda .home-location-map iframe { height: 285px; }
+    }
+    @media (max-width: 740px) {
+      :root { font-size: 100%; --head: 62px; --gutter: 6vw; --space: 46px; }
+      #topbar .navwrap { gap: 8px; }
+      #topbar .login-anggota-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+      #topbar .menu { width: 44px; height: 44px; }
+      #topbar .brand img { width: 54px; height: 54px; }
+      #beranda .hero { --photo-h: clamp(212px, 58vw, 340px); }
+      #beranda .hero-inner { min-height: auto; padding-block: 0; }
+      #beranda .hero-copy { padding: calc(var(--photo-h) - 24px) 0 34px; }
+      #beranda .hero h1 { font-size: clamp(2.55rem, 9.2vw, 3.7rem); margin: 13px 0 17px; }
+      #beranda .hero-motto { margin: 13px 0 16px; }
+      #beranda .motto-first { font-size: 21px; }
+      #beranda .motto-second { font-size: 20px; }
+      #beranda .actions { margin-top: 18px; }
+      #utama .actions .btn { min-height: 46px; padding-inline: 12px; }
+      #utama .title { font-size: clamp(1.95rem, 7vw, 2.7rem); }
+      #beranda .home-location { padding-block: 32px; }
+      #beranda .home-location-grid { gap: 22px; }
+      #beranda .home-location-intro { font-size: 1rem; line-height: 1.55; }
+      #beranda .home-location-address { margin-top: 16px; padding-top: 15px; }
+      #utama #profil .intro, #utama #kegiatan { padding-block: 28px 36px; }
+      #utama #profil .intro { gap: 26px; }
+      #profil .tabbar { margin-top: 16px; }
+      #profil .about-text { padding-top: 14px; }
+      #utama #pengurus { width: calc(100% - 28px); padding-block: 20px 28px; }
+      #utama #pengurus .section-head { gap: 12px; margin-bottom: 20px; }
+      #pengurus #people .leaders .person { padding-block: 12px; gap: 8px; }
+      #pengurus #people .branch > .person { min-height: 145px; padding-block: 12px; gap: 8px; }
+      #kegiatan .story-grid { gap: 24px; }
+      #kegiatan .headline { font-size: 1.38rem; }
+      #kegiatan .filters button { min-height: 44px; }
+      #utama #kontak > .split { padding-block: 31px; gap: 24px; }
+      #utama #kontak .title { font-size: clamp(2.45rem, 8.5vw, 3.3rem); }
+      #kontak .site-end { padding-block: 18px; }
+      #popup .bio-title .monogram:has(img) { width: 70px; height: 70px; }
+      #popup .unit-head { padding: 20px 60px 20px 20px; }
+      #popup .unit-body { padding: 6px 20px 10px; }
+      #popup input, #popup select, #popup textarea { font-size: 1rem; }
+    }
+    @media (max-width: 640px) {
+      #beranda .values { padding-block: 13px; }
+      #beranda .values .trio { gap: 7px; }
+      #beranda .values .trio > div + div { margin-top: 0; padding-top: 8px; }
+      #beranda .values .trio h3 { font-size: 17px; }
+    }
+    @media (max-width: 420px) {
+      #beranda .home-location-map iframe { height: 260px; }
+      #beranda .hero h1 { font-size: 10.7vw; }
+      #utama .actions .btn { gap: 6px; padding-inline: 8px; }
+    }
+    @media (max-width: 355px) {
+      #topbar .brand img { width: 46px; height: 46px; }
+      #utama #pengurus { width: calc(100% - 18px); }
+      #beranda .motto-first { font-size: 19px; }
+    }
+    @media (min-width: 680px) and (max-width: 959px) {
+      #pengurus #people .branch > .person { min-height: 100px; padding-block: 12px; gap: 10px; }
+    }
+  </style>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" width="0" height="0" aria-hidden="true">
